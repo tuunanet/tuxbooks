@@ -51,7 +51,7 @@ export function LinkEditionDialog({
             {currentTitle === undefined
               ? "Confirm that another book is a different edition of the same work."
               : `Confirm that another book is the same work as ${currentTitle}.`}{" "}
-            TuxBooks keeps both books as separate identities.
+            ExoShelf keeps both books as separate identities.
           </DialogDescription>
         </DialogHeader>
 
@@ -59,7 +59,7 @@ export function LinkEditionDialog({
           <p data-testid="link-edition-empty" className="text-sm text-muted-foreground">
             {busy
               ? "Loading other books…"
-              : "No other books are available to link. If the other edition is not in TuxBooks yet, import it or relink its file first, then link it here."}
+              : "No other books are available to link. If the other edition is not in ExoShelf yet, import it or relink its file first, then link it here."}
           </p>
         ) : (
           <label className="flex flex-col gap-1 text-sm">

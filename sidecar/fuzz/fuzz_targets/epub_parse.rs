@@ -7,7 +7,7 @@ use libfuzzer_sys::fuzz_target;
 #[path = "fuzz_limits.rs"]
 mod fuzz_limits;
 
-use tuxbooks_lib::epub::{build_session_reader, parse_epub_reader, read_member_reader};
+use exoshelf_lib::epub::{build_session_reader, parse_epub_reader, read_member_reader};
 
 // EPUB/ZIP surface (issue #88): the whole input is the archive for the
 // import parse; two leading mode bytes route to the member-lookup and

@@ -9,15 +9,15 @@ import { LibraryDataProvider } from "@/state/LibraryDataProvider";
 import { ThemeStateProvider } from "@/state/ThemeStateProvider";
 import { mockInvoke } from "./mocks/bridge";
 
-const CONTRIBUTORS_URL = "https://github.com/tuunanet/tuxbooks/blob/main/CONTRIBUTORS.md";
-const CONTRIBUTING_URL = "https://github.com/tuunanet/tuxbooks/blob/main/CONTRIBUTING.md";
+const CONTRIBUTORS_URL = "https://github.com/tuunanet/exoshelf/blob/main/CONTRIBUTORS.md";
+const CONTRIBUTING_URL = "https://github.com/tuunanet/exoshelf/blob/main/CONTRIBUTING.md";
 
 describe("AboutSection", () => {
   it("shows the app name, version, and creator credit", () => {
     render(<AboutSection />);
 
     const rows = screen.getByTestId("settings-rows");
-    expect(rows).toHaveTextContent(`TuxBooks ${__TUXBOOKS_VERSION__}`);
+    expect(rows).toHaveTextContent(`ExoShelf ${__EXOSHELF_VERSION__}`);
     expect(rows).toHaveTextContent("Created by Tuomo Tuunanen (2026–)");
   });
 

@@ -45,7 +45,7 @@ to explain that shadow category to the user.
   with no payoff: a flag on every payload, a fallback that redirected the
   selection when the last loose book vanished, and copy that had to explain a
   second category inside a library view.
-- Delete the files on unwatch or during the upgrade purge. Rejected. TuxBooks
+- Delete the files on unwatch or during the upgrade purge. Rejected. ExoShelf
   never destroys user files; both steps promise the files stay on disk.
 
 ## Consequences

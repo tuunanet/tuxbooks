@@ -1,6 +1,6 @@
 # Architecture
 
-tuxbooks is a local-first desktop ebook library manager. There is no backend
+exoshelf is a local-first desktop ebook library manager. There is no backend
 server and no network dependency: Chromium (via Electron) is the sole desktop
 web runtime; a native Rust service owns the database and the filesystem;
 Readium and PDFium render books. Optional cloud-folder sync (ADR 0013) writes
@@ -16,8 +16,8 @@ describes the current contract.
 ┌───────────────────────────────── Electron ──────────────────────────┐
 │  Renderer (frontend/)              Main process (electron/main/)    │
 │  React + TypeScript + Vite         window, dialogs/shell            │
-│                                    ├─ tuxbooks:// protocol handler  │
-│  window.tuxbooks (preload) ─────►  ├─ spawns + proxies the Rust     │
+│                                    ├─ exoshelf:// protocol handler  │
+│  window.exoshelf (preload) ─────►  ├─ spawns + proxies the Rust     │
 │  typed Promise result  ◄─────────  │   sidecar (JSON-RPC, stdio)    │
 │                                    └─ resource byte serving         │
 │                                                                     │
@@ -25,7 +25,7 @@ describes the current contract.
 │  ├─ services/ (application ops)    ├─ repository/ (SQL)             │
 │  ├─ worker/ (worker client,        ├─ db/ (SQLite + migrations)     │
 │  │  proto, sandbox)                │                                │
-│  └─ spawns per parse job ─────►    tuxbooks-worker (one-shot)       │
+│  └─ spawns per parse job ─────►    exoshelf-worker (one-shot)       │
 │                                    ├─ epub/ + pdf/ (parsing)        │
 │                                    └─ Landlock + seccomp + rlimits  │
 └─────────────────────────────────────────────────────────────────────┘
@@ -33,16 +33,16 @@ describes the current contract.
 
 - The renderer never touches Node.js (`nodeIntegration: false`),
   SQL, the filesystem, or ZIP archives. `electron/preload/` exposes a
-  minimal, explicitly enumerated `window.tuxbooks`; the renderer's only
+  minimal, explicitly enumerated `window.exoshelf`; the renderer's only
   consumer is `lib/bridge.ts`.
 - The main process owns plumbing only: window lifecycle, dialogs/shell,
-  the `tuxbooks://` protocol, sidecar spawn/health/restart/teardown, and
+  the `exoshelf://` protocol, sidecar spawn/health/restart/teardown, and
   the GPU-crash fallback — the one place a
   Chromium GPU flag is set, and only on recorded cause. No business logic.
 - The Rust sidecar never renders UI. Its method table only translates
   JSON-RPC payloads into service calls.
 - Book bytes, covers, and EPUB resources flow through the scoped
-  `tuxbooks://` custom protocol (range requests supported, granted to the
+  `exoshelf://` custom protocol (range requests supported, granted to the
   app's origin only) — never an arbitrary local HTTP server; paths never
   cross into the renderer.
 
@@ -56,7 +56,7 @@ in `frontend/tests/security/`:
   absolute-path shape checks, range headers, fixed MIME tables, the sidecar
   method allowlist, IPC channel names, the privileged-scheme table, and the
   sender-origin policy.
-- `electron/main/protocolHandler.ts` — the pure `tuxbooks://` handler:
+- `electron/main/protocolHandler.ts` — the pure `exoshelf://` handler:
   scheme/host allowlist (`book`, `cover` only), strict URL parsing that
   fails closed (400/404/405/416), and fixed MIME types. Cover URLs carry
   the artwork-cache file name, never a path; main resolves the name inside
@@ -66,7 +66,7 @@ in `frontend/tests/security/`:
   upstream messages never leak. Typed sidecar codes keep their meaning at
   the protocol boundary: limit 413, sandbox 503, deadline 504, and 404
   only for genuine misses.
-- `electron/main/ipcPolicy.ts` — the `tuxbooks:invoke` policy: sender must
+- `electron/main/ipcPolicy.ts` — the `exoshelf:invoke` policy: sender must
   be the app page (`app://bundle` or the dev server), method allowlist,
   per-method param schemas, and an 8 MB params cap. `scan_library`,
   `reconnect_book`, `relink_book`, `locate_book`, and `set_book_cover` accept
@@ -108,7 +108,7 @@ modules (`frontend/tests/security/`):
   dev variant adds the three allowances HMR needs). The reader's blob:
   section frames inherit this policy, so it carries the frame grants the
   reader architecture requires (blob: toolkit scripts, ReadiumCSS inline
-  and blob: styles, the `tuxbooks://` publication base URI). The shipped
+  and blob: styles, the `exoshelf://` publication base URI). The shipped
   policy must not be stricter than the frame CSP in `contentPolicy.ts`,
   or the reader renders broken.
 - `electron/shared/linkPolicy.ts`: the X-5 seam. The only inputs that
@@ -134,7 +134,7 @@ the sync tab's Copy details carry book titles and paths, bounded by
 `MAX_CLIPBOARD_TEXT_BYTES`, and never book contents, annotation text, or
 notes (ADR 0015). The single URL-carrying
 sink is the stored cover path, which `lib/bridge.ts coverFileUrl` reduces to a
-percent-encoded file name under the fixed `tuxbooks://cover/` scheme. Reader
+percent-encoded file name under the fixed `exoshelf://cover/` scheme. Reader
 profile values from localStorage are snapped back onto the supported scales on
 read (`lib/readerSettings.ts`). Attack side: parse-time caps bound the strings
 (`docs/RESOURCE_LIMITS.md`, including the attribute-derived calibre series
@@ -147,7 +147,7 @@ External navigation stays behind the X-5 `linkPolicy` gate.
 
 ### Document worker (issue #81, ADR 0001)
 
-The sidecar spawns `tuxbooks-worker` one process per parse job, hands the
+The sidecar spawns `exoshelf-worker` one process per parse job, hands the
 document over as a pre-opened read-only fd (fd 3, no path crosses the
 boundary), enforces the wall-clock deadline by killing, and treats any
 worker outcome as a typed per-job error (deadline -32001, limit -32002,
@@ -165,7 +165,7 @@ Each has bitten before (or is a known trap of the Electron stack):
 
 - Electron security defaults are non-negotiable; no arbitrary
   `ipcRenderer` passthrough — the preload exposes only the enumerated
-  `window.tuxbooks` API, consumed solely by `lib/bridge.ts`.
+  `window.exoshelf` API, consumed solely by `lib/bridge.ts`.
 - Sidecar lifecycle: the sidecar survives a renderer reload and is shut
   down on quit — no orphaned processes. E2E arms `PR_SET_PDEATHSIG` on the
   sidecar for the same reason; see [TESTING.md](TESTING.md).
@@ -226,7 +226,7 @@ Reader rendering belongs to **Readium TS Toolkit** in the
 renderer, behind the single-module seam `lib/epub/readiumEngine.ts` —
 publication parsing, navigator state, pagination, locators, selection, and
 navigation are Readium's; React owns only the surrounding UI. EPUB
-resources load through `tuxbooks://`. See [EPUB.md](EPUB.md).
+resources load through `exoshelf://`. See [EPUB.md](EPUB.md).
 
 ## PDF layer
 
@@ -237,7 +237,7 @@ rendering belongs to **PDFium-WASM** in the renderer behind the
 `lib/pdf/pdfEngine.ts` seam (`pdfiumCore.ts` is the only PDFium import site);
 `components/reader/pdf/` owns layout, virtualization,
 the render queue, and persistence. Byte access flows through
-`tuxbooks://`. See [PDF.md](PDF.md).
+`exoshelf://`. See [PDF.md](PDF.md).
 
 ## Format registry
 
@@ -274,7 +274,7 @@ is an import path plus a registry entry: see [FORMATS.md](FORMATS.md) and
   pairing; one reconciler thread, never blocks the app.
 - `reader`: controlled file-byte access — resolves a book id to its stored
   path via the repository and answers byte (range) requests for the
-  `tuxbooks://` protocol handler; paths never cross the IPC boundary.
+  `exoshelf://` protocol handler; paths never cross the IPC boundary.
 - `search`: library full-text search; sanitizes the raw user query into
   FTS5 MATCH syntax and queries `books_fts` (Ctrl/Cmd+K global search).
 - `annotations`: persistent bookmarks/highlights; validates locators
@@ -321,7 +321,7 @@ and cover-override blobs.
 - Identity: a shared uuid per book, discovered through SHA-256 content-hash
   aliases. A rewritten file keeps its uuid; independently imported copies
   converge on the smallest uuid.
-- Transport: immutable per-device operation files under `TuxBooks/ops/`, temp
+- Transport: immutable per-device operation files under `ExoShelf/ops/`, temp
   then rename. Duplicate or conflict-copy files dedupe by operation id.
 - Merge: hybrid logical clocks, field-level LWW for annotations/metadata/
   collections, entity-level LWW for progress/membership/last-opened, and
@@ -339,7 +339,7 @@ and cover-override blobs.
 frontend/src/
     types/domain.ts       TS mirrors of the Rust domain models (wire format)
     state/                app shell state (library/detail/reader) + providers
-    lib/bridge.ts         the only window.tuxbooks consumer (typed wrappers)
+    lib/bridge.ts         the only window.exoshelf consumer (typed wrappers)
     lib/shortcuts.ts      centralized keyboard shortcut registry
     lib/theme.ts          global light/dark theme logic (parse/resolve/apply)
     lib/themeScope.tsx    app/reader theme scopes and portaled token style
@@ -387,7 +387,7 @@ view, global search, and import flows); `ImportProvider` streams
 `import-progress` events and listens to `library-changed` so watcher
 reconciliations reach the UI live. `ThemeStateProvider` owns the global
 light/dark theme: the System/Light/Dark preference persists in
-`localStorage` (`tuxbooks.theme`), resolves against the OS color-scheme,
+`localStorage` (`exoshelf.theme`), resolves against the OS color-scheme,
 and applies as a `.dark` class on `<html>`; the inline bootstrap in
 `index.html` mirrors that apply so startup never flashes the wrong theme.
 The reading surface follows the global theme too (`autoReaderTheme` in
@@ -397,7 +397,7 @@ publisher colors against the app: Default keeps following the app theme, so
 a dark app renders the dark preset even when Default is selected; the menu
 shows the stored selection while `effectiveReaderTheme` supplies the preset
 the surfaces paint. Reader appearance preferences persist on device in
-`localStorage` (`tuxbooks.reader`, `lib/readerSettings.ts`): the reader and
+`localStorage` (`exoshelf.reader`, `lib/readerSettings.ts`): the reader and
 Settings → Viewer settings both read and write one subscribed store, so an
 edit on either side cannot leave a stale copy that overwrites the other.
 Defaults apply to every book. Values are re-validated and snapped onto the

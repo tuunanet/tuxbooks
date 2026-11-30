@@ -7,24 +7,24 @@ pub use std::path::{Path, PathBuf};
 pub use std::sync::{Arc, Mutex};
 pub use std::time::{Duration, Instant, UNIX_EPOCH};
 
+pub use exoshelf_lib::db::connection::init_pool;
+pub use exoshelf_lib::domain::{Book, NewBook, ProgressUpdate};
+pub use exoshelf_lib::repository::{books, lifecycle, metadata as metadata_repo, reading_progress};
+pub use exoshelf_lib::rpc::{handle_request_line, EventEmitter, RequestLineOutcome};
+pub use exoshelf_lib::services::library_reconciler::Reconciler;
+pub use exoshelf_lib::services::library_watcher::{LibraryWatcher, WatcherConfig};
+pub use exoshelf_lib::services::metadata;
+pub use exoshelf_lib::sync::capture;
+pub use exoshelf_lib::sync::clock::device_id;
+pub use exoshelf_lib::sync::engine::{SyncService, SyncState};
+pub use exoshelf_lib::sync::identity::record_issue;
+pub use exoshelf_lib::sync::merge::retry_book_lifecycle;
+pub use exoshelf_lib::sync::model::EntityKind;
+pub use exoshelf_lib::sync::store;
+pub use exoshelf_lib::{AppState, ImportRegistry};
 pub use serde_json::{json, Value};
 pub use sqlx::{Connection, SqlitePool};
 pub use tempfile::TempDir;
-pub use tuxbooks_lib::db::connection::init_pool;
-pub use tuxbooks_lib::domain::{Book, NewBook, ProgressUpdate};
-pub use tuxbooks_lib::repository::{books, lifecycle, metadata as metadata_repo, reading_progress};
-pub use tuxbooks_lib::rpc::{handle_request_line, EventEmitter, RequestLineOutcome};
-pub use tuxbooks_lib::services::library_reconciler::Reconciler;
-pub use tuxbooks_lib::services::library_watcher::{LibraryWatcher, WatcherConfig};
-pub use tuxbooks_lib::services::metadata;
-pub use tuxbooks_lib::sync::capture;
-pub use tuxbooks_lib::sync::clock::device_id;
-pub use tuxbooks_lib::sync::engine::{SyncService, SyncState};
-pub use tuxbooks_lib::sync::identity::record_issue;
-pub use tuxbooks_lib::sync::merge::retry_book_lifecycle;
-pub use tuxbooks_lib::sync::model::EntityKind;
-pub use tuxbooks_lib::sync::store;
-pub use tuxbooks_lib::{AppState, ImportRegistry};
 
 pub fn minimal_epub() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../tests/fixtures/books/minimal.epub")
@@ -48,7 +48,7 @@ pub struct Env {
 
 pub async fn setup() -> Env {
     let tmp = tempfile::tempdir().unwrap();
-    let db_path = tmp.path().join("tuxbooks.db");
+    let db_path = tmp.path().join("exoshelf.db");
     let library = tmp.path().join("library");
     std::fs::create_dir_all(&library).unwrap();
     let pool = init_pool(&db_path).await.unwrap();
@@ -330,7 +330,7 @@ impl Env {
         )
         .await
         .unwrap();
-        tuxbooks_lib::sync::identity::ensure_book_identity(&self.pool, upserted.file_id)
+        exoshelf_lib::sync::identity::ensure_book_identity(&self.pool, upserted.file_id)
             .await
             .unwrap();
         books::durable_id_for_file(&self.pool, upserted.file_id)

@@ -35,7 +35,7 @@ async fn connect_disconnect_and_rename_are_visible_in_status() {
     assert_eq!(renamed.device_name.as_deref(), Some("Study"));
     let device_file = sync_dir
         .path()
-        .join("TuxBooks/devices")
+        .join("ExoShelf/devices")
         .join(renamed.device_id.as_deref().unwrap())
         .join("device.json");
     let device_json: Value =
@@ -121,7 +121,7 @@ async fn connect_rejects_bad_paths_names_and_read_only_folders() {
     {
         use std::os::unix::fs::PermissionsExt;
 
-        let root = sync_dir.path().join("TuxBooks");
+        let root = sync_dir.path().join("ExoShelf");
         let original = std::fs::metadata(&root).unwrap().permissions();
         let mut read_only = original.clone();
         read_only.set_mode(0o555);
@@ -160,7 +160,7 @@ async fn a_pass_reports_syncing_then_idle_and_refreshes_aggregate_counts() {
     annotations::delete_annotation(&a.pool, bookmark)
         .await
         .unwrap();
-    let op_dir = sync_dir.path().join("TuxBooks/ops").join("f".repeat(32));
+    let op_dir = sync_dir.path().join("ExoShelf/ops").join("f".repeat(32));
     std::fs::create_dir_all(&op_dir).unwrap();
     std::fs::write(op_dir.join("broken.json"), b"{not json").unwrap();
     a.events.lock().unwrap().clear();
@@ -228,7 +228,7 @@ async fn a_missing_or_corrupt_library_file_fails_the_pass_and_recovers() {
     connect(&a, sync_dir.path()).await;
     run(&a).await;
 
-    let library = sync_dir.path().join("TuxBooks/library.json");
+    let library = sync_dir.path().join("ExoShelf/library.json");
     let saved = std::fs::read(&library).unwrap();
 
     std::fs::remove_file(&library).unwrap();
@@ -279,7 +279,7 @@ async fn sync_issues_can_be_dismissed_only_when_they_are_informational() {
     let a = device().await;
     connect(&a, sync_dir.path()).await;
 
-    let op_dir = sync_dir.path().join("TuxBooks/ops").join("f".repeat(32));
+    let op_dir = sync_dir.path().join("ExoShelf/ops").join("f".repeat(32));
     std::fs::create_dir_all(&op_dir).unwrap();
     std::fs::write(op_dir.join("one.json"), b"{not json").unwrap();
     std::fs::write(op_dir.join("two.json"), b"{still not json").unwrap();
@@ -386,7 +386,7 @@ async fn the_background_loop_starts_and_stops() {
     // Setup needs real time: sqlx pool acquisition has its own 30 s timer that a paused runtime would fast-forward.
     tokio::time::resume();
     let dir = tempfile::tempdir().unwrap();
-    let db_path = dir.path().join("tuxbooks.db");
+    let db_path = dir.path().join("exoshelf.db");
     let pool = init_pool(&db_path).await.unwrap();
     let events = EventEmitter::new(|_name: &'static str, _payload: Value| {});
     let service = Arc::new(SyncService::new(pool, &db_path, events).await.unwrap());

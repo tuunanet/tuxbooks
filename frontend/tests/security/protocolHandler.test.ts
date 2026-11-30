@@ -68,7 +68,7 @@ async function status(url: string, sources: BookSources, range?: string): Promis
 }
 
 describe("scheme and host allowlist (T-2)", () => {
-  it("answers 404 for every non-tuxbooks or non-book/cover URL", async () => {
+  it("answers 404 for every non-exoshelf or non-book/cover URL", async () => {
     for (const url of SCHEME_CONFUSION_URLS) {
       const response = await status(url, makeSources());
       expect(response.status, `expected 404 for ${url}`).toBe(404);
@@ -161,7 +161,7 @@ describe("book bytes route (T-1, T-2, T-4)", () => {
     const sources = makeSources({
       getBookBytes: vi
         .fn()
-        .mockRejectedValue(new Error("read failed at /home/user/.local/share/tuxbooks.db")),
+        .mockRejectedValue(new Error("read failed at /home/user/.local/share/exoshelf.db")),
     });
     const response = await status(bookBytesUrl("5"), sources);
     expect(response.status).toBe(500);
@@ -218,7 +218,7 @@ describe("book resource route (T-2, T-4)", () => {
 
   it("rejects an empty member path with 400", async () => {
     const sources = makeSources();
-    const response = await status("tuxbooks://book/7/", sources);
+    const response = await status("exoshelf://book/7/", sources);
     expect(response.status).toBe(400);
     expect(sources.getBookResource).not.toHaveBeenCalled();
   });

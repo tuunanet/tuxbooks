@@ -50,7 +50,7 @@ const CATALOG_ROWS = [
 ] as const;
 
 /**
- * The Application Data tab (data-management spec): where TuxBooks keeps its
+ * The Application Data tab (data-management spec): where ExoShelf keeps its
  * own data and how large it is. Main resolves every path; the renderer
  * displays the report and acts on rows by stable id, never by a path it
  * supplies.
@@ -209,7 +209,7 @@ export function DataSettings() {
     <div data-testid="settings-rows" className="mt-6 flex flex-col gap-6">
       <div className="rounded-lg border p-4">
         <p data-testid="storage-total" className="text-sm font-medium">
-          TuxBooks app data: {formatMb(report.appDataBytes)} · Your book files:{" "}
+          ExoShelf app data: {formatMb(report.appDataBytes)} · Your book files:{" "}
           {formatMb(report.bookTotalBytes)}
         </p>
         <p className="mt-1 text-xs text-muted-foreground">
@@ -274,7 +274,7 @@ export function DataSettings() {
       <div data-testid="storage-clear-cache" className="rounded-lg border p-4">
         <p className="text-sm font-medium">Clear cache</p>
         <p className="mt-1 text-xs text-muted-foreground">
-          Frees the browser caches and the GPU fallback marker, the data TuxBooks rebuilds by
+          Frees the browser caches and the GPU fallback marker, the data ExoShelf rebuilds by
           itself. Your catalog, cover cache, settings, and books stay.
         </p>
         <Button

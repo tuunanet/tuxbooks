@@ -78,7 +78,7 @@ type AppWrite = { t: number; from: number; to: number };
 type Collected = { samples: Sample[]; appWrites: AppWrite[]; t0: number };
 
 type CaptureGlobals = typeof globalThis & {
-  __tuxbooksThumbDrag?: {
+  __exoshelfThumbDrag?: {
     stopAndCollect: () => Collected;
   };
 };
@@ -257,7 +257,7 @@ async function installInstruments(page: Page, selector: string): Promise<void> {
       },
     });
 
-    globals.__tuxbooksThumbDrag = {
+    globals.__exoshelfThumbDrag = {
       stopAndCollect() {
         state.running = false;
         window.clearInterval(sampler);
@@ -357,7 +357,7 @@ export async function importLibrary(page: Page): Promise<void> {
   let skipped = 0;
   for (const partDir of partDirs) {
     const report = (await page.evaluate(
-      (dir) => window.tuxbooks!.invoke("import_paths", { paths: [dir] }),
+      (dir) => window.exoshelf!.invoke("import_paths", { paths: [dir] }),
       partDir,
     )) as Record<string, number>;
     imported += report.imported;
@@ -407,7 +407,7 @@ export async function dragThumb(
   await page.waitForTimeout(400);
 
   const collected: Collected = await page.evaluate(() => {
-    const handle = (globalThis as CaptureGlobals).__tuxbooksThumbDrag;
+    const handle = (globalThis as CaptureGlobals).__exoshelfThumbDrag;
     if (handle) return handle.stopAndCollect();
     return { samples: [], appWrites: [], t0: 0 };
   });

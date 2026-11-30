@@ -37,7 +37,7 @@ import { APP_ORIGIN, PRIVILEGED_SCHEMES } from "../shared/pathSchema";
 
 /**
  * Electron main process (docs/ARCHITECTURE.md): window lifecycle, native
- * dialogs/shell, the scoped `tuxbooks://` resource protocol, and the Rust
+ * dialogs/shell, the scoped `exoshelf://` resource protocol, and the Rust
  * sidecar. Plumbing only — no business logic.
  */
 
@@ -76,7 +76,7 @@ if (!cliHandled && !app.requestSingleInstanceLock()) {
   try {
     fs.writeSync(
       2,
-      `[startup] another TuxBooks instance already owns this profile (${app.getPath("userData")}); exiting\n`,
+      `[startup] another ExoShelf instance already owns this profile (${app.getPath("userData")}); exiting\n`,
     );
   } catch {}
   app.exit(0);
@@ -121,8 +121,8 @@ function appDataDir(): string {
           process.env.XDG_DATA_HOME && process.env.XDG_DATA_HOME.length > 0
             ? process.env.XDG_DATA_HOME
             : path.join(app.getPath("home"), ".local/share"),
-          "com.tuxbooks.app",
-          "tuxbooks.db",
+          "com.exoshelf.app",
+          "exoshelf.db",
         );
   return path.dirname(dbPath);
 }
@@ -182,7 +182,7 @@ const APP_MIME_BY_EXTENSION: Record<string, string> = {
 /**
  * Serve the built renderer over the `app` scheme: `app://bundle/<path>`
  * maps onto the dist directory, unknown paths fall back to index.html (the
- * renderer is a single page). Registered next to `tuxbooks://` in main;
+ * renderer is a single page). Registered next to `exoshelf://` in main;
  * every malformed URL fails closed to 404.
  */
 function registerAppProtocol(): void {
@@ -221,9 +221,9 @@ function registerAppProtocol(): void {
 
 function registerProtocol(sidecar: Sidecar): void {
   const sources = makeProtocolSources(sidecar, coversDir());
-  protocol.handle("tuxbooks", (request) => {
-    if (process.env.TUXBOOKS_DEBUG_IPC === "1") {
-      console.log(`[tuxbooks://] ${request.method} ${request.url}`);
+  protocol.handle("exoshelf", (request) => {
+    if (process.env.EXOSHELF_DEBUG_IPC === "1") {
+      console.log(`[exoshelf://] ${request.method} ${request.url}`);
     }
     return handleProtocolRequest(request, sources);
   });
@@ -273,7 +273,7 @@ function createWindow(forward: (name: string, payload: unknown) => void): Browse
   const window = new BrowserWindow({
     ...WINDOW_DEFAULTS,
     center: true,
-    title: "TuxBooks",
+    title: "ExoShelf",
     resizable: true,
     maximizable: true,
     minimizable: true,
@@ -332,25 +332,25 @@ function createWindow(forward: (name: string, payload: unknown) => void): Browse
   window.webContents.on("did-finish-load", () => {
     if (
       app.isPackaged &&
-      process.env.TUXBOOKS_BOOT_PROBE !== "1" &&
+      process.env.EXOSHELF_BOOT_PROBE !== "1" &&
       process.env.VITE_DEV_SERVER_URL === undefined
     ) {
       return;
     }
     const probe =
-      process.env.TUXBOOKS_BOOT_PROBE === "1"
+      process.env.EXOSHELF_BOOT_PROBE === "1"
         ? `Promise.all([
-              fetch("tuxbooks://book/1")
+              fetch("exoshelf://book/1")
                 .then((r) => r.arrayBuffer().then((b) => "fetch-book:" + r.status + ":" + b.byteLength))
                 .catch((e) => "fetch-book failed: " + e.message),
-              fetch("tuxbooks://cover/x")
+              fetch("exoshelf://cover/x")
                 .then((r) => "fetch-cover:" + r.status)
                 .catch((e) => "fetch-cover failed: " + e.message),
               new Promise((resolve) => {
                 const img = new Image();
                 img.onload = () => resolve("img-book:loaded " + img.naturalWidth);
                 img.onerror = () => resolve("img-book:error");
-                img.src = "tuxbooks://book/1";
+                img.src = "exoshelf://book/1";
               }),
             ]).then((results) => results.join(" | "))`
         : "null";
@@ -375,7 +375,7 @@ function createWindow(forward: (name: string, payload: unknown) => void): Browse
         console.log("[boot] renderer mounted");
         bootElapsed("renderer mounted");
         if (state.probe !== undefined) {
-          console.log(`[boot] tuxbooks://book/1 -> ${state.probe}`);
+          console.log(`[boot] exoshelf://book/1 -> ${state.probe}`);
         }
       })
       .catch((error: unknown) => console.error("[boot] check failed:", error));
@@ -397,7 +397,7 @@ function registerIpc(sidecar: Sidecar, debugLog: (line: string) => void): void {
       shell,
       clipboard,
       storageDirs: appStorageDirs(),
-      debugIpc: process.env.TUXBOOKS_DEBUG_IPC === "1",
+      debugIpc: process.env.EXOSHELF_DEBUG_IPC === "1",
       debugLog,
     },
   );
@@ -407,9 +407,9 @@ app.whenReady().then(() => {
   if (cliHandled) return;
   bootElapsed("app ready");
   const debugLogPath =
-    process.env.TUXBOOKS_DEBUG_IPC === "1" && process.env.E2E_RUN_ID
+    process.env.EXOSHELF_DEBUG_IPC === "1" && process.env.E2E_RUN_ID
       ? path.join(
-          fs.mkdtempSync(path.join(os.tmpdir(), `tuxbooks-main-debug-${process.env.E2E_RUN_ID}-`)),
+          fs.mkdtempSync(path.join(os.tmpdir(), `exoshelf-main-debug-${process.env.E2E_RUN_ID}-`)),
           "main-debug.log",
         )
       : null;
@@ -426,7 +426,7 @@ app.whenReady().then(() => {
     for (const window of windows) {
       if (window.isDestroyed() || window.webContents.isDestroyed()) continue;
       try {
-        window.webContents.send("tuxbooks:event", name, payload);
+        window.webContents.send("exoshelf:event", name, payload);
       } catch {}
     }
   };

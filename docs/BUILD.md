@@ -12,7 +12,7 @@ any frontend precondition.
 - `just dev` — Vite dev server (port 1420, hot reload) + debug sidecar +
   the Electron shell pointed at `VITE_DEV_SERVER_URL`. Dev runs use their
   own profile under `.build/dev/` (`XDG_CONFIG_HOME`, `XDG_DATA_HOME`, and
-  `XDG_CACHE_HOME`), so they start while an installed TuxBooks is running
+  `XDG_CACHE_HOME`), so they start while an installed ExoShelf is running
   instead of losing the single-instance lock and quitting, and the two
   never share a database. Delete `.build/dev/` to reset the dev library,
   settings, and caches. A stale dev server still holding port 1420 is
@@ -51,7 +51,7 @@ any frontend precondition.
   floor, build-script allowlists, audit/SBOM workflow wiring, pinned fuzz
   toolchain. Runs as part of `just check`.
 - `just sbom` — writes the CycloneDX SBOM
-  (`dist-packages/SBOM-tuxbooks-<version>.cdx.json`) over the npm and Rust
+  (`dist-packages/SBOM-exoshelf-<version>.cdx.json`) over the npm and Rust
   trees; releases publish it (docs/RELEASE.md).
 
 ## Electron runtime binary
@@ -103,7 +103,7 @@ dies the moment it starts the sidecar on Ubuntu 22.04 / Debian 12 with
 unversioned, so the binary's floor is 2.34.
 
 `just build` (and therefore `just package`) goes through the container, so
-docker or podman is required for packaging. `TUXBOOKS_SIDECAR_HOST_BUILD=1`
+docker or podman is required for packaging. `EXOSHELF_SIDECAR_HOST_BUILD=1`
 forces a host build for a quick local check (not portable).
 `scripts/check-glibc-floor.sh` (called by `check-deb.sh` and
 `check-pacman.sh`) enforces the 2.35 ceiling on the packaged binaries and
@@ -118,17 +118,17 @@ and the deb, pacman and AppImage artifact names encode that architecture.
 Layout in every bundle:
 
 - `app.asar`: `electron/dist/**` + `frontend/dist/**` + `package.json`.
-- `resources/sidecar/tuxbooks`: the release sidecar binary (kept outside
+- `resources/sidecar/exoshelf`: the release sidecar binary (kept outside
   the asar — it is a real process), with `libpdfium.so` next to it; the
   sidecar probes the executable's directory for PDFium
   (`sidecar/src/lib.rs pdfium_library_dirs`).
-- `resources/sidecar/tuxbooks-worker`: the sandboxed document worker
+- `resources/sidecar/exoshelf-worker`: the sandboxed document worker
   (ADR 0001). It is built by the same `cargo build` as the sidecar (a
   second `[[bin]]` in the `sidecar/` crate) and located at runtime via the
-  `TUXBOOKS_WORKER` override or next to the sidecar binary
+  `EXOSHELF_WORKER` override or next to the sidecar binary
   (`worker::client::locate`).
-- Linux installs to `/opt/tuxbooks`, with the desktop entry at
-  `usr/share/applications/tuxbooks.desktop` and hicolor icons from
+- Linux installs to `/opt/exoshelf`, with the desktop entry at
+  `usr/share/applications/exoshelf.desktop` and hicolor icons from
   `build/icons/` (regenerate from `scripts/icon-source.png`, see
   brand/README.md).
 
@@ -158,8 +158,8 @@ launcher (`e2e/fixtures/electron-app.ts`) spawns the `electron` binary from
 attaches to it directly. The only runtime dependency is the OS-level
 `xvfb` package for headless Linux runs (see docs/TESTING.md).
 `just test-e2e-release` exercises the release sidecar path via
-`TUXBOOKS_SIDECAR`; packaged-build smoke tests run the probe:
-`TUXBOOKS_BOOT_PROBE=1 dist-packages/linux-unpacked/tuxbooks` with
+`EXOSHELF_SIDECAR`; packaged-build smoke tests run the probe:
+`EXOSHELF_BOOT_PROBE=1 dist-packages/linux-unpacked/exoshelf` with
 `TEST_DATABASE_PATH`/`TEST_LIBRARY_PATH` set (the boot check is dev-only
 except for that probe).
 
@@ -182,7 +182,7 @@ native PDFium stays the import-time cover engine (docs/PDF.md).
 ## Debug-build performance
 
 `[profile.dev.package."*"] opt-level = 2` compiles dependencies optimized
-while tuxbooks code stays unoptimized for fast iteration. Without it,
+while exoshelf code stays unoptimized for fast iteration. Without it,
 unoptimized `lopdf`/`image`/`png` made a 25-PDF import take ~15s in dev
 builds (vs ~3s release); with it, ~5s and cover rasterization stops being
 the bottleneck. The same rationale applies to the sidecar under Electron.

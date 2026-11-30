@@ -7,7 +7,7 @@
  * Protocol is `{ id, method, params }` in and `{ id, ok, result | error }`
  * out, driven by the shared `WorkerClient`.
  * `open` accepts either transferred bytes or a `bookUrl`
- * (`tuxbooks://book/<id>`), which opens through `FPDF_LoadCustomDocument`
+ * (`exoshelf://book/<id>`), which opens through `FPDF_LoadCustomDocument`
  * with an `FPDF_FILEACCESS` range callback, so a document opens (and page 1
  * renders) long before the whole file crosses the bridge.
  *

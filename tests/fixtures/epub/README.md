@@ -85,7 +85,7 @@ i18n (RTL, CJK, ruby, vertical writing).
 
 ## Licensing
 
-All core fixtures are TuxBooks-authored original content with no third-party
+All core fixtures are ExoShelf-authored original content with no third-party
 material; the repository license (GPLv3) applies. Every `[[fixture]]` entry
 in `fixtures.toml` records this. Third-party material must never be
 committed here — it belongs in the extended/conformance tiers with full

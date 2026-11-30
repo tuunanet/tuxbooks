@@ -2,7 +2,7 @@
  * Random-access source for a range-backed PDF open. PDFium's
  * `FPDF_FILEACCESS.m_GetBlock` callback is synchronous and asks for arbitrary
  * byte spans, so reads go through synchronous XHR (legal only inside a
- * worker) against the `tuxbooks://book/<id>` protocol handler, which seeks
+ * worker) against the `exoshelf://book/<id>` protocol handler, which seeks
  * through the Rust sidecar. A bounded read-ahead chunk cache turns PDFium's
  * scattered object reads into a handful of range requests instead of one per
  * object (docs/PDF.md).
@@ -24,7 +24,7 @@ export interface RangeResponse {
 
 /**
  * One range request. Injectable so the cache can be unit-tested without a
- * worker or the `tuxbooks://` handler.
+ * worker or the `exoshelf://` handler.
  */
 export type RangeFetcher = (url: string, range: string) => RangeResponse;
 
@@ -51,14 +51,14 @@ function xhrRangeFetcher(url: string, range: string): RangeResponse {
  * trusted as a string (CWE-918: never take a request host from untrusted
  * input).
  */
-const BOOK_URL = /^tuxbooks:\/\/book\/(\d+)\?format=(pdf|epub)$/;
+const BOOK_URL = /^exoshelf:\/\/book\/(\d+)\?format=(pdf|epub)$/;
 
 function canonicalBookUrl(url: string): string {
   const match = BOOK_URL.exec(url);
   if (!match) throw new Error(`refusing to read from ${url}: not a book URL`);
   const id = Number(match[1]);
   const format = match[2] === "epub" ? "epub" : "pdf";
-  return `tuxbooks://book/${id}?format=${format}`;
+  return `exoshelf://book/${id}?format=${format}`;
 }
 
 export class PdfRangeSource {

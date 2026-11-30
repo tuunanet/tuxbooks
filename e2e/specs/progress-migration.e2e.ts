@@ -38,7 +38,7 @@ const PDF_TITLE = "A Minimal Manual";
 
 function scratchDatabase(): DatabaseSync {
   const databasePath = process.env.TEST_DATABASE_PATH;
-  if (!databasePath || !databasePath.includes("tuxbooks-e2e-")) {
+  if (!databasePath || !databasePath.includes("exoshelf-e2e-")) {
     throw new Error(
       "TEST_DATABASE_PATH must point at this run's scratch dir — refusing to touch anything else",
     );
@@ -110,7 +110,7 @@ async function waitForEpubSection(page: Page, section: string): Promise<void> {
   await expect(host).toHaveAttribute("data-epub-section", section, { timeout: 30000 });
 }
 
-test.describe("tuxbooks reading-progress migration (foliate rows)", () => {
+test.describe("exoshelf reading-progress migration (foliate rows)", () => {
   let db: DatabaseSync;
   let epubUid = "";
   let pdfUid = "";

@@ -48,9 +48,9 @@ test.describe("settings data tab", () => {
     const fresh = (await page.evaluate(() => {
       const api = (
         window as unknown as {
-          tuxbooks?: { invoke?: (method: string, params?: unknown) => unknown };
+          exoshelf?: { invoke?: (method: string, params?: unknown) => unknown };
         }
-      ).tuxbooks;
+      ).exoshelf;
       return api?.invoke?.("sync_diagnostics", {});
     })) as Record<string, unknown>;
     expect(fresh).toHaveProperty("versions");

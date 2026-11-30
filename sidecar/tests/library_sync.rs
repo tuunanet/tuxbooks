@@ -14,18 +14,18 @@ use std::sync::mpsc;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
+use exoshelf_lib::db::connection::init_pool;
+use exoshelf_lib::domain::{AnnotationKind, Book, NewAnnotation, NewBook, ProgressUpdate};
+use exoshelf_lib::repository::{
+    annotations, books as book_repo, collections, library_locations, reading_progress,
+};
+use exoshelf_lib::rpc::{handle_request_line, EventEmitter, RequestLineOutcome};
+use exoshelf_lib::services::library_reconciler::{LibraryChange, PathChange, Reconciler};
+use exoshelf_lib::services::library_watcher::{LibraryWatcher, WatcherConfig};
+use exoshelf_lib::{AppState, ImportRegistry};
 use serde_json::Value;
 use sqlx::SqlitePool;
 use tempfile::TempDir;
-use tuxbooks_lib::db::connection::init_pool;
-use tuxbooks_lib::domain::{AnnotationKind, Book, NewAnnotation, NewBook, ProgressUpdate};
-use tuxbooks_lib::repository::{
-    annotations, books as book_repo, collections, library_locations, reading_progress,
-};
-use tuxbooks_lib::rpc::{handle_request_line, EventEmitter, RequestLineOutcome};
-use tuxbooks_lib::services::library_reconciler::{LibraryChange, PathChange, Reconciler};
-use tuxbooks_lib::services::library_watcher::{LibraryWatcher, WatcherConfig};
-use tuxbooks_lib::{AppState, ImportRegistry};
 
 const DEBOUNCE: Duration = Duration::from_millis(50);
 const WAIT: Duration = Duration::from_secs(15);
@@ -620,7 +620,7 @@ async fn non_book_files_never_produce_changes() {
     std::fs::write(env.path("notes.txt"), b"not a book").unwrap();
     std::fs::write(env.path("data.json"), b"{}").unwrap();
     std::fs::write(env.path("book.epub.bak"), b"pre-embed backup").unwrap();
-    std::fs::write(env.path(".book.epub.tuxbooks-0.tmp"), b"in flight").unwrap();
+    std::fs::write(env.path(".book.epub.exoshelf-0.tmp"), b"in flight").unwrap();
 
     let deadline = Instant::now() + Duration::from_millis(1000);
     while Instant::now() < deadline {

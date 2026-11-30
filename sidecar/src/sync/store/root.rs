@@ -12,8 +12,8 @@ use super::{
 };
 use crate::sync::model::{is_hex_id, OP_SCHEMA};
 
-/// Resolve the sync root. A chosen folder that is already a TuxBooks sync
-/// folder is used directly; anything else gets a `TuxBooks` child. That keeps
+/// Resolve the sync root. A chosen folder that is already a ExoShelf sync
+/// folder is used directly; anything else gets a `ExoShelf` child. That keeps
 /// a Drive/Dropbox root clean and makes the folder self-describing.
 pub fn resolve_root(folder: &Path) -> Result<PathBuf, AppError> {
     if !folder.is_absolute() {
@@ -31,14 +31,14 @@ pub fn resolve_root(folder: &Path) -> Result<PathBuf, AppError> {
     fs::canonicalize(&root).map_err(AppError::Io)
 }
 
-/// The TuxBooks child a chosen folder maps to, without touching the disk. A
-/// folder already named `TuxBooks` is its own root.
+/// The ExoShelf child a chosen folder maps to, without touching the disk. A
+/// folder already named `ExoShelf` is its own root.
 fn root_path(folder: &Path) -> PathBuf {
-    let named_tuxbooks = folder
+    let named_exoshelf = folder
         .file_name()
         .and_then(|name| name.to_str())
         .is_some_and(|name| name == SYNC_DIR_NAME);
-    if named_tuxbooks {
+    if named_exoshelf {
         folder.to_path_buf()
     } else {
         folder.join(SYNC_DIR_NAME)
@@ -89,7 +89,7 @@ pub fn archive_existing_library(folder: &Path, stamp: &str) -> Result<Option<Pat
         suffix += 1;
     }
     fs::rename(&root, &target).map_err(AppError::Io)?;
-    // The chosen folder can itself be the `TuxBooks` root. Recreate it so the
+    // The chosen folder can itself be the `ExoShelf` root. Recreate it so the
     // caller can immediately create the fresh library there.
     fs::create_dir_all(folder)?;
     Ok(Some(target))
@@ -119,7 +119,7 @@ pub fn connect(
     };
     if library.schema > OP_SCHEMA {
         return Err(AppError::InvalidInput(format!(
-            "sync folder uses schema {}, but this TuxBooks understands up to {}",
+            "sync folder uses schema {}, but this ExoShelf understands up to {}",
             library.schema, OP_SCHEMA
         )));
     }
@@ -166,7 +166,7 @@ pub fn connect(
 }
 
 fn probe_writable(root: &Path) -> Result<(), AppError> {
-    let probe = root.join(format!(".tuxbooks-write-{}.tmp", std::process::id()));
+    let probe = root.join(format!(".exoshelf-write-{}.tmp", std::process::id()));
     match fs::write(&probe, b"probe") {
         Ok(()) => {
             let _ = fs::remove_file(&probe);
@@ -198,7 +198,7 @@ fn random_library_id() -> String {
         now.rotate_left(17),
         std::process::id(),
         sequence,
-        "tuxbooks",
+        "exoshelf",
     )
         .hash(&mut second);
     format!("{:016x}{:016x}", first.finish(), second.finish())

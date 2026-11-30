@@ -114,7 +114,7 @@ describe("isAllowedAppNavigation (X-3: top-frame navigation restricted to the ap
   });
 
   it("blocks other schemes and origins", () => {
-    expect(isAllowedAppNavigation("tuxbooks://book/1", undefined)).toBe(false);
+    expect(isAllowedAppNavigation("exoshelf://book/1", undefined)).toBe(false);
     expect(isAllowedAppNavigation("javascript:alert(1)", undefined)).toBe(false);
     expect(isAllowedAppNavigation("data:text/html,<p>x</p>", undefined)).toBe(false);
     expect(isAllowedAppNavigation("https://evil.example/", undefined)).toBe(false);

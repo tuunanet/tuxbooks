@@ -26,7 +26,7 @@ describe("EmptyLibraryState", () => {
     );
 
     expect(screen.getByText("Your library is empty")).toBeInTheDocument();
-    expect(screen.getByText(/Point tuxbooks at a folder of EPUB files/i)).toBeInTheDocument();
+    expect(screen.getByText(/Point exoshelf at a folder of EPUB files/i)).toBeInTheDocument();
     expect(screen.getByTestId("empty-library-import")).toHaveTextContent("Import Folder…");
   });
 });
@@ -38,12 +38,12 @@ describe("BookCover", () => {
     expect(screen.getByText("A")).toBeInTheDocument();
   });
 
-  it("renders the extracted cover through the tuxbooks protocol", () => {
+  it("renders the extracted cover through the exoshelf protocol", () => {
     const { container } = render(
       <BookCover book={makeBook({ coverPath: "/data/covers/1.png" })} />,
     );
     const img = container.querySelector("img");
-    expect(img).toHaveAttribute("src", "tuxbooks://cover/1.png");
+    expect(img).toHaveAttribute("src", "exoshelf://cover/1.png");
   });
 
   it("falls back to the placeholder when the cover fails to load", () => {

@@ -367,8 +367,8 @@ jobs:
 
       - name: Build app bundles and release sidecar
         env:
-          TUXBOOKS_SIDECAR_CACHE: ${{ needs.changes.outputs.packaging == 'true' && 'gha' || '' }}
-          TUXBOOKS_SIDECAR_HOST_BUILD: ${{ needs.changes.outputs.packaging == 'true' && '0' || '1' }}
+          EXOSHELF_SIDECAR_CACHE: ${{ needs.changes.outputs.packaging == 'true' && 'gha' || '' }}
+          EXOSHELF_SIDECAR_HOST_BUILD: ${{ needs.changes.outputs.packaging == 'true' && '0' || '1' }}
         run: just build
 
       # fpm builds Arch packages with bsdtar (for .MTREE) and zstd (the

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Build the release sidecar (tuxbooks) and the sandboxed worker
-# (tuxbooks-worker) against a pinned glibc floor, inside a container.
+# Build the release sidecar (exoshelf) and the sandboxed worker
+# (exoshelf-worker) against a pinned glibc floor, inside a container.
 #
 # Why a container: on the ubuntu-24.04 CI runner (glibc 2.39), Rust's weak
 # references to pidfd_spawnp/pidfd_getpid get bound to glibc's versioned
@@ -13,17 +13,17 @@
 #
 # CARGO_HOME is the host's (~/.cargo) so crate downloads are shared with
 # normal cargo builds and the CI cargo cache. Set
-# TUXBOOKS_SIDECAR_HOST_BUILD=1 to skip the container and build on the host
+# EXOSHELF_SIDECAR_HOST_BUILD=1 to skip the container and build on the host
 # (fast, but not portable; the packaging gate rejects the result on a
 # newer host).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DOCKERFILE="$ROOT/scripts/sidecar-build.Dockerfile"
-IMAGE="${TUXBOOKS_SIDECAR_IMAGE:-tuxbooks-sidecar-build:22.04}"
+IMAGE="${EXOSHELF_SIDECAR_IMAGE:-exoshelf-sidecar-build:22.04}"
 
-if [ "${TUXBOOKS_SIDECAR_HOST_BUILD:-0}" = "1" ]; then
-  echo "build-sidecar-release: TUXBOOKS_SIDECAR_HOST_BUILD=1, host build (not portable)" >&2
+if [ "${EXOSHELF_SIDECAR_HOST_BUILD:-0}" = "1" ]; then
+  echo "build-sidecar-release: EXOSHELF_SIDECAR_HOST_BUILD=1, host build (not portable)" >&2
   cargo build --manifest-path "$ROOT/sidecar/Cargo.toml" --release
   exit 0
 fi
@@ -37,7 +37,7 @@ else
 build-sidecar-release: no docker or podman found.
 The release sidecar is built against glibc 2.35 in a container so the
 packaged app runs on Ubuntu 22.04 / Debian 12 (docs/BUILD.md). Install
-docker or podman, or set TUXBOOKS_SIDECAR_HOST_BUILD=1 for a host build
+docker or podman, or set EXOSHELF_SIDECAR_HOST_BUILD=1 for a host build
 (not portable; `just check-deb` will reject it on a newer glibc).
 EOF
   exit 1
@@ -66,17 +66,17 @@ retry() {
 CARGO_HOME_HOST="${CARGO_HOME:-$HOME/.cargo}"
 mkdir -p "$CARGO_HOME_HOST"
 
-# Optional BuildKit layer cache. CI sets TUXBOOKS_SIDECAR_CACHE=gha after
+# Optional BuildKit layer cache. CI sets EXOSHELF_SIDECAR_CACHE=gha after
 # `docker/setup-buildx-action`; buildx then stores and restores the pinned
 # image's layers in the GitHub Actions cache, so the apt and dependency layers
 # are reused across runs. Local builds leave it unset and use the plain
 # builder.
 image_build=( "$ENGINE" build )
-if [ "${TUXBOOKS_SIDECAR_CACHE:-}" = "gha" ]; then
+if [ "${EXOSHELF_SIDECAR_CACHE:-}" = "gha" ]; then
   if [ "$ENGINE" = "docker" ] && "$ENGINE" buildx version >/dev/null 2>&1; then
     image_build=( "$ENGINE" buildx build --cache-from type=gha --cache-to "type=gha,mode=max" --load )
   else
-    echo "build-sidecar-release: TUXBOOKS_SIDECAR_CACHE=gha needs docker buildx; building without cache" >&2
+    echo "build-sidecar-release: EXOSHELF_SIDECAR_CACHE=gha needs docker buildx; building without cache" >&2
   fi
 fi
 

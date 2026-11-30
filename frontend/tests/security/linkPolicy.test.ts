@@ -35,7 +35,7 @@ describe("parseExternalHttpUrl (X-5: only validated http(s) URLs reach shell.ope
     expect(parseExternalHttpUrl("data:text/html,<script>alert(1)</script>")).toBeNull();
     expect(parseExternalHttpUrl("file:///etc/passwd")).toBeNull();
     expect(parseExternalHttpUrl("chrome://settings")).toBeNull();
-    expect(parseExternalHttpUrl("tuxbooks://book/1")).toBeNull();
+    expect(parseExternalHttpUrl("exoshelf://book/1")).toBeNull();
     expect(parseExternalHttpUrl("app://bundle/index.html")).toBeNull();
   });
 

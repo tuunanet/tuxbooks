@@ -179,13 +179,13 @@ export const HOSTILE_EPUB_CORPUS: readonly HostileEpub[] = [
     invariant: "E-4",
     chapter: xhtml(
       `<p>text</p><a href="file:///home/user/.ssh/id_rsa">probe</a>` +
-        `<a href="tuxbooks://book/999/chapter1.xhtml">cross-book</a>`,
+        `<a href="exoshelf://book/999/chapter1.xhtml">cross-book</a>`,
     ),
     bytes: epub(
       "Hostile Path Probe Book",
       xhtml(
         `<p>text</p><a href="file:///home/user/.ssh/id_rsa">probe</a>` +
-          `<a href="tuxbooks://book/999/chapter1.xhtml">cross-book</a>`,
+          `<a href="exoshelf://book/999/chapter1.xhtml">cross-book</a>`,
       ),
     ),
   },

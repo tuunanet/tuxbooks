@@ -272,7 +272,7 @@ export async function openPdfiumDocument(data: Uint8Array): Promise<PdfDocument>
 /**
  * Open a stored book's PDF through `FPDF_LoadCustomDocument`, so the worker
  * pulls only the ranges PDFium needs (xref trail, then page 1 content) off
- * `tuxbooks://book/<id>`.
+ * `exoshelf://book/<id>`.
  */
 export async function openPdfiumDocumentFromBook(
   bookId: number,
@@ -281,7 +281,7 @@ export async function openPdfiumDocumentFromBook(
   const client = takePrewarmedClient() ?? new WorkerClient(workerUrl, "PDFium");
   const request: PdfiumOpenRequest = {
     wasmUrl: resolvePdfiumWasmUrl(),
-    bookUrl: `tuxbooks://book/${bookId}?format=${format}`,
+    bookUrl: `exoshelf://book/${bookId}?format=${format}`,
   };
   try {
     const { pageCount } = (await client.request("open", request)) as { pageCount: number };

@@ -1,7 +1,7 @@
 use crate::common::*;
 use crate::support::*;
+use exoshelf_lib::sync::file_version;
 use serde_json::json;
-use tuxbooks_lib::sync::file_version;
 
 #[tokio::test(flavor = "multi_thread")]
 async fn a_rejected_operation_closes_when_it_is_applied_or_removed() {
@@ -11,7 +11,7 @@ async fn a_rejected_operation_closes_when_it_is_applied_or_removed() {
     let uid = book_uid(&a, book).await;
     connect(&a, sync_dir.path()).await;
     let device_id = "f".repeat(32);
-    let op_dir = sync_dir.path().join("TuxBooks/ops").join(&device_id);
+    let op_dir = sync_dir.path().join("ExoShelf/ops").join(&device_id);
     std::fs::create_dir_all(&op_dir).unwrap();
     std::fs::write(op_dir.join("one.json"), b"{not json").unwrap();
     std::fs::write(op_dir.join("two.json"), b"{still not json").unwrap();
@@ -51,7 +51,7 @@ async fn retrying_a_still_broken_operation_keeps_the_issue_open() {
     let a = device().await;
     connect(&a, sync_dir.path()).await;
     let device_id = "f".repeat(32);
-    let op_dir = sync_dir.path().join("TuxBooks/ops").join(&device_id);
+    let op_dir = sync_dir.path().join("ExoShelf/ops").join(&device_id);
     std::fs::create_dir_all(&op_dir).unwrap();
     std::fs::write(op_dir.join("broken.json"), b"{not json").unwrap();
     run(&a).await;
@@ -92,7 +92,7 @@ async fn an_operation_issue_ignores_a_stale_applied_row() {
     let uid = book_uid(&a, book).await;
     connect(&a, sync_dir.path()).await;
     let device_id = "f".repeat(32);
-    let op_dir = sync_dir.path().join("TuxBooks/ops").join(&device_id);
+    let op_dir = sync_dir.path().join("ExoShelf/ops").join(&device_id);
     std::fs::create_dir_all(&op_dir).unwrap();
 
     let first = review_op(
@@ -224,7 +224,10 @@ async fn conflicts_are_never_dismissed() {
     .execute(&a.pool)
     .await
     .unwrap();
-    insert_review_conflict(&a, "annotation", &uid, "note", "2026-10-30T00:00:00.000Z").await;
+    // The review row must be live: the expire sweep deletes conflicts older
+    // than 30 days (and closes their paired issue) on the next refresh, so a
+    // hardcoded date here silently becomes an expiry test over time.
+    insert_review_conflict(&a, "annotation", &uid, "note", &clock::now_rfc3339()).await;
     let conflict = insert_issue(&a, &format!("conflict:annotation:{uid}:note"), "conflict").await;
     let informational = insert_issue(&a, "dirty-kind:mystery", "invalid_dirty_kind").await;
 
@@ -292,7 +295,7 @@ async fn still_unsettled(device: &Device, uid: &str) -> bool {
 /// Put `bytes` under the winning book-blob address in the sync folder, so
 /// the arrival half of the self-close can be staged.
 fn write_book_blob(sync_root: &Path, hash: &str, bytes: &[u8]) {
-    let blob_dir = sync_root.join("TuxBooks").join("blobs").join("books");
+    let blob_dir = sync_root.join("ExoShelf").join("blobs").join("books");
     std::fs::create_dir_all(&blob_dir).unwrap();
     std::fs::write(blob_dir.join(format!("{hash}.epub")), bytes).unwrap();
 }

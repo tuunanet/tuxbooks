@@ -180,18 +180,18 @@ test.describe("reading annotations", () => {
   }) => {
     // Shared scratch library: clear earlier highlights before the reader loads its annotations.
     await page.evaluate(async () => {
-      const books = (await window.tuxbooks!.invoke("list_books")) as {
+      const books = (await window.exoshelf!.invoke("list_books")) as {
         id: number;
         format: string;
       }[];
       const epub = books.find((book) => book.format === "epub");
       if (!epub) throw new Error("no epub book in the scratch library");
-      const annotations = (await window.tuxbooks!.invoke("list_annotations", {
+      const annotations = (await window.exoshelf!.invoke("list_annotations", {
         bookId: epub.id,
       })) as { id: number; kind: string }[];
       for (const annotation of annotations) {
         if (annotation.kind === "highlight") {
-          await window.tuxbooks!.invoke("delete_annotation", { id: annotation.id });
+          await window.exoshelf!.invoke("delete_annotation", { id: annotation.id });
         }
       }
     });
@@ -289,13 +289,13 @@ test.describe("reading annotations", () => {
   }) => {
     const marker = "very-long-chapter-href-".padEnd(180, "x");
     const created = (await page.evaluate(async (marker) => {
-      const books = (await window.tuxbooks!.invoke("list_books")) as {
+      const books = (await window.exoshelf!.invoke("list_books")) as {
         id: number;
         format: string;
       }[];
       const epub = books.find((book) => book.format === "epub");
       if (!epub) throw new Error("no epub book in the scratch library");
-      return window.tuxbooks!.invoke("create_annotation", {
+      return window.exoshelf!.invoke("create_annotation", {
         bookId: epub.id,
         annotation: {
           kind: "bookmark",
@@ -343,7 +343,7 @@ test.describe("reading annotations", () => {
     expect(rowChecks.rowInsideSheet).toBe(true);
 
     await page.evaluate(async (id) => {
-      await window.tuxbooks!.invoke("delete_annotation", { id });
+      await window.exoshelf!.invoke("delete_annotation", { id });
     }, created.id);
     await closeReaderNavigation(page);
     await returnToLibrary(page);
@@ -353,19 +353,19 @@ test.describe("reading annotations", () => {
     page,
   }) => {
     await page.evaluate(async () => {
-      const books = (await window.tuxbooks!.invoke("list_books")) as {
+      const books = (await window.exoshelf!.invoke("list_books")) as {
         id: number;
         format: string;
         title: string;
       }[];
       const pdf = books.find((book) => book.format === "pdf" && book.title === "A Minimal Manual");
       if (!pdf) throw new Error("A Minimal Manual is not in the scratch library");
-      const annotations = (await window.tuxbooks!.invoke("list_annotations", {
+      const annotations = (await window.exoshelf!.invoke("list_annotations", {
         bookId: pdf.id,
       })) as { id: number; kind: string }[];
       for (const annotation of annotations) {
         if (annotation.kind === "highlight") {
-          await window.tuxbooks!.invoke("delete_annotation", { id: annotation.id });
+          await window.exoshelf!.invoke("delete_annotation", { id: annotation.id });
         }
       }
     });
@@ -423,22 +423,22 @@ test.describe("reading annotations", () => {
     await ensureLibrary(page);
 
     const seeded = await page.evaluate(async () => {
-      const books = (await window.tuxbooks!.invoke("list_books")) as {
+      const books = (await window.exoshelf!.invoke("list_books")) as {
         id: number;
         format: string;
         title: string;
       }[];
       const pdf = books.find((book) => book.format === "pdf" && book.title === "A Minimal Manual");
       if (!pdf) throw new Error("no A Minimal Manual PDF in the scratch library");
-      const existing = (await window.tuxbooks!.invoke("list_annotations", {
+      const existing = (await window.exoshelf!.invoke("list_annotations", {
         bookId: pdf.id,
       })) as { id: number; kind: string }[];
       for (const annotation of existing) {
         if (annotation.kind === "highlight") {
-          await window.tuxbooks!.invoke("delete_annotation", { id: annotation.id });
+          await window.exoshelf!.invoke("delete_annotation", { id: annotation.id });
         }
       }
-      const created = (await window.tuxbooks!.invoke("create_annotation", {
+      const created = (await window.exoshelf!.invoke("create_annotation", {
         bookId: pdf.id,
         annotation: {
           kind: "highlight",
@@ -459,7 +459,7 @@ test.describe("reading annotations", () => {
           page.evaluate(
             async ({ bookId, id }) =>
               (
-                (await window.tuxbooks!.invoke("list_annotations", {
+                (await window.exoshelf!.invoke("list_annotations", {
                   bookId,
                 })) as { id: number }[]
               ).some((annotation) => annotation.id === id),
@@ -488,7 +488,7 @@ test.describe("reading annotations", () => {
         .waitFor({ state: "attached", timeout: 10000 });
     } finally {
       await page.evaluate(async (id) => {
-        await window.tuxbooks!.invoke("delete_annotation", { id });
+        await window.exoshelf!.invoke("delete_annotation", { id });
       }, seeded.id);
       // Even a failed run must leave the library at page 1: closing the reader at
       // page 2 saves that position by design (issue tuxbooks-k5m).

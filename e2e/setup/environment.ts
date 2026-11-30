@@ -53,9 +53,9 @@ export const artifactsDir = path.join(repoRoot, "artifacts", "e2e", runId);
 
 /** Isolated scratch environment the app runs against. */
 // pid+timestamp keeps the name unique; a 0700 tree with "wx"/0600 files is what makes shared-tmp writes safe.
-export const scratchDir = path.join(os.tmpdir(), `tuxbooks-e2e-${runId}`);
+export const scratchDir = path.join(os.tmpdir(), `exoshelf-e2e-${runId}`);
 export const libraryDir = path.join(scratchDir, "library");
-export const databasePath = path.join(scratchDir, "tuxbooks.db");
+export const databasePath = path.join(scratchDir, "exoshelf.db");
 export const configDir = path.join(scratchDir, "config");
 
 /**
@@ -90,7 +90,7 @@ function pruneOldScratchDirs(): void {
   }
   const cutoff = Date.now() - SCRATCH_RETENTION_MS;
   for (const entry of entries) {
-    if (!entry.startsWith("tuxbooks-e2e-")) continue;
+    if (!entry.startsWith("exoshelf-e2e-")) continue;
     const dir = path.join(os.tmpdir(), entry);
     try {
       if (statSync(dir).mtimeMs < cutoff) {

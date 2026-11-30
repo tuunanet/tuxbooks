@@ -10,7 +10,7 @@ export type AppThemePreference = "system" | "light" | "dark";
 
 export type ResolvedTheme = "light" | "dark";
 
-export const THEME_STORAGE_KEY = "tuxbooks.theme";
+export const THEME_STORAGE_KEY = "exoshelf.theme";
 
 const DARK_MEDIA_QUERY = "(prefers-color-scheme: dark)";
 

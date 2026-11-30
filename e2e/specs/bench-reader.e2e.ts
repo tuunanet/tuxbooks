@@ -386,8 +386,8 @@ const dragScroll = (
 const startRapidScrollSampler = (page: Page): Promise<void> =>
   page.evaluate(
     ({ sampleMs, stopTimeoutMs, lifetimeMs }) => {
-      const globals = globalThis as typeof globalThis & { __tuxbooksBenchRapid?: RapidHandle };
-      globals.__tuxbooksBenchRapid?.stop();
+      const globals = globalThis as typeof globalThis & { __exoshelfBenchRapid?: RapidHandle };
+      globals.__exoshelfBenchRapid?.stop();
       const container = document.querySelector<HTMLElement>("[data-testid=reader-content]");
       if (!container) throw new Error("reader-content not found");
 
@@ -496,7 +496,7 @@ const startRapidScrollSampler = (page: Page): Promise<void> =>
         }
       }, sampleMs);
 
-      globals.__tuxbooksBenchRapid = {
+      globals.__exoshelfBenchRapid = {
         stop() {
           stopped = true;
           stopRequestedAt = performance.now();
@@ -517,8 +517,8 @@ const startRapidScrollSampler = (page: Page): Promise<void> =>
  */
 const finishRapidScroll = (page: Page): Promise<RapidSampled> =>
   page.evaluate(() => {
-    const globals = globalThis as typeof globalThis & { __tuxbooksBenchRapid?: RapidHandle };
-    const handle = globals.__tuxbooksBenchRapid;
+    const globals = globalThis as typeof globalThis & { __exoshelfBenchRapid?: RapidHandle };
+    const handle = globals.__exoshelfBenchRapid;
     if (!handle) throw new Error("rapid-scroll sampler was never started");
     handle.stop();
     return handle.done;

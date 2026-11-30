@@ -150,7 +150,7 @@ describe("hostile EPUB corpus documents fail closed at the publication fence", (
 
   it.each([
     ["file:///home/user/.ssh/id_rsa", "blocked"],
-    ["tuxbooks://book/999/chapter1.xhtml", "blocked"],
+    ["exoshelf://book/999/chapter1.xhtml", "blocked"],
     ["https://evil.example/track.png", "external"],
   ])("classifies the path-probe targets: %s → %s", (href, expected) => {
     expect(classifyPublicationHref(href)).toBe(expected);

@@ -176,7 +176,7 @@ function quarantineHarness(reported: unknown): {
 
 describe("startup database quarantine", () => {
   it("accepts only a non-empty from/to pair", () => {
-    const report = { from: "/d/tuxbooks.db", to: "/d/tuxbooks.db.corrupt-1" };
+    const report = { from: "/d/exoshelf.db", to: "/d/exoshelf.db.corrupt-1" };
     expect(parseQuarantineReport(report)).toEqual(report);
     expect(parseQuarantineReport(null)).toBeNull();
     expect(parseQuarantineReport({ from: "", to: "/d/x" })).toBeNull();
@@ -186,16 +186,16 @@ describe("startup database quarantine", () => {
   });
 
   it("names where the broken file went and returns the report", async () => {
-    const moved = "/app/data/tuxbooks.db.corrupt-20260922T080000.000Z";
+    const moved = "/app/data/exoshelf.db.corrupt-20260922T080000.000Z";
     const { deps, showMessageBox, openPath, stderr, call } = quarantineHarness({
-      from: "/app/data/tuxbooks.db",
+      from: "/app/data/exoshelf.db",
       to: moved,
     });
 
     const report = await surfaceStartupQuarantine(deps);
 
     expect(call).toHaveBeenCalledWith("get_startup_recovery");
-    expect(report).toEqual({ from: "/app/data/tuxbooks.db", to: moved });
+    expect(report).toEqual({ from: "/app/data/exoshelf.db", to: moved });
     expect(showMessageBox).toHaveBeenCalledOnce();
     const options = showMessageBox.mock.calls[0]![0] as DialogOptions;
     expect(options.type).toBe("warning");
@@ -235,7 +235,7 @@ describe("startup database quarantine", () => {
   });
 
   it("still reports the quarantine when the dialog fails", async () => {
-    const report = { from: "/a/tuxbooks.db", to: "/a/tuxbooks.db.corrupt-1" };
+    const report = { from: "/a/exoshelf.db", to: "/a/exoshelf.db.corrupt-1" };
     const { deps } = quarantineHarness(report);
     deps.dialog.showMessageBox = vi.fn(async () => {
       throw new Error("no display");

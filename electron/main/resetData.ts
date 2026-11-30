@@ -25,7 +25,7 @@ import type { LibraryStorageStats, StorageReport } from "../shared/storageReport
  */
 
 /** The copy-paste command shown after a reset, to start the app again. */
-export const LAUNCH_COMMAND = "tuxbooks";
+export const LAUNCH_COMMAND = "exoshelf";
 
 /** The fs calls the reset needs; injected so the policy tests without Electron. */
 export interface ResetFsSurface {
@@ -159,7 +159,7 @@ function bytes(value: number): string {
 }
 
 export function formatDryRun(report: StorageReport): string {
-  const lines: string[] = ["TuxBooks dry run: no files were changed."];
+  const lines: string[] = ["ExoShelf dry run: no files were changed."];
   for (const root of report.roots) {
     lines.push(`${root.label}: ${root.path} (${bytes(root.sizeBytes)})`);
     for (const entry of root.entries) {
@@ -172,7 +172,7 @@ export function formatDryRun(report: StorageReport): string {
 
 export function formatResetReport(report: ResetReport): string {
   const lines: string[] = [
-    "TuxBooks reset complete. No book files were touched.",
+    "ExoShelf reset complete. No book files were touched.",
     `App data: ${report.dirs.dataDir}`,
     `App settings and caches: ${report.dirs.configDir}`,
   ];
@@ -182,7 +182,7 @@ export function formatResetReport(report: ResetReport): string {
   lines.push(
     `Removed ${report.removed.length} app data entries (${bytes(report.freedBytes)} freed).`,
   );
-  lines.push(`To start TuxBooks again, run: ${LAUNCH_COMMAND}`);
+  lines.push(`To start ExoShelf again, run: ${LAUNCH_COMMAND}`);
   return lines.join("\n");
 }
 

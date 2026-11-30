@@ -2,9 +2,9 @@
 //! worker. When the kernel lacks Landlock the tests skip with a notice,
 //! mirroring the PDFium convention; production still fails closed there.
 
-use tuxbooks_lib::limits::ResourceLimits;
-use tuxbooks_lib::worker::client::{WorkerClient, WorkerError};
-use tuxbooks_lib::worker::proto::LandlockStatus;
+use exoshelf_lib::limits::ResourceLimits;
+use exoshelf_lib::worker::client::{WorkerClient, WorkerError};
+use exoshelf_lib::worker::proto::LandlockStatus;
 
 fn client() -> WorkerClient {
     WorkerClient::locate().expect("worker binary built by cargo test")
@@ -12,7 +12,7 @@ fn client() -> WorkerClient {
 
 #[test]
 fn selftest_reports_denials_when_landlock_is_supported() {
-    if !tuxbooks_lib::worker::sandbox::landlock_supported() {
+    if !exoshelf_lib::worker::sandbox::landlock_supported() {
         eprintln!("skipping: kernel lacks Landlock (5.13+)");
         return;
     }

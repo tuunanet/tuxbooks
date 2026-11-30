@@ -344,8 +344,8 @@ async fn get_startup_recovery_reports_the_quarantine_paths() {
     let state = test_state(tmp.path()).await;
     let mut recovered = (*state).clone();
     recovered.startup_recovery = Some(crate::domain::StartupRecovery {
-        from: "/data/tuxbooks.db".into(),
-        to: "/data/tuxbooks.db.corrupt-20260922T080000.000Z".into(),
+        from: "/data/exoshelf.db".into(),
+        to: "/data/exoshelf.db.corrupt-20260922T080000.000Z".into(),
     });
     let recovered = Arc::new(recovered);
 
@@ -357,10 +357,10 @@ async fn get_startup_recovery_reports_the_quarantine_paths() {
     )
     .await
     .unwrap();
-    assert_eq!(result["from"], json!("/data/tuxbooks.db"));
+    assert_eq!(result["from"], json!("/data/exoshelf.db"));
     assert_eq!(
         result["to"],
-        json!("/data/tuxbooks.db.corrupt-20260922T080000.000Z")
+        json!("/data/exoshelf.db.corrupt-20260922T080000.000Z")
     );
 }
 

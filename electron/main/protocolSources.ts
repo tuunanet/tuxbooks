@@ -5,7 +5,7 @@ import { NotFoundError, SourceStatusError, type BookSources } from "./protocolHa
 import { RpcFailure, type Sidecar } from "./sidecar";
 
 /**
- * The sidecar-backed byte sources the `tuxbooks://` handler serves from
+ * The sidecar-backed byte sources the `exoshelf://` handler serves from
  * (issue #84 T-1..T-4). This adapter is where sidecar and cover-file
  * rejections are translated into the handler's protocol errors. The
  * sidecar's typed JSON-RPC codes (sidecar/src/rpc.rs) map to protocol

@@ -6,7 +6,7 @@ import { expect, test } from "../fixtures/electron-app.js";
  * and Settings navigation. This is also the Playwright harness smoke: a
  * launch + BrowserWindow + React query proves the fixture end to end.
  */
-test.describe("tuxbooks app shell", () => {
+test.describe("exoshelf app shell", () => {
   // Test A — the real desktop window launches headlessly and shows the
   // application shell.
   test("launches the native window and shows the application shell", async ({ page }) => {
@@ -15,7 +15,7 @@ test.describe("tuxbooks app shell", () => {
     await expect(page.locator('[aria-label="Library sidebar"]')).toBeVisible();
     await expect(page.locator('[aria-label="Library navigation"]')).toBeVisible();
     const title = await page.title();
-    expect(title).toBe("TuxBooks");
+    expect(title).toBe("ExoShelf");
   });
 
   test("shows the empty library state when no books are imported", async ({ page }) => {

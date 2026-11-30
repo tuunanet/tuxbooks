@@ -4,9 +4,9 @@
 
 use std::path::PathBuf;
 
-use tuxbooks_lib::epub::EpubMetadata;
-use tuxbooks_lib::limits::ResourceLimits;
-use tuxbooks_lib::worker::client::{WorkerClient, WorkerError};
+use exoshelf_lib::epub::EpubMetadata;
+use exoshelf_lib::limits::ResourceLimits;
+use exoshelf_lib::worker::client::{WorkerClient, WorkerError};
 
 fn client() -> WorkerClient {
     WorkerClient::locate().expect("worker binary built by cargo test")
@@ -45,7 +45,7 @@ fn epub_embed_returns_a_valid_epub_with_new_metadata() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("rewritten.epub");
     std::fs::write(&path, &rewritten).unwrap();
-    let book = tuxbooks_lib::epub::parse_epub(&path, &ResourceLimits::DEFAULTS).unwrap();
+    let book = exoshelf_lib::epub::parse_epub(&path, &ResourceLimits::DEFAULTS).unwrap();
     assert_eq!(book.metadata.title, "Rewritten Title");
     assert!(book.metadata.authors.contains(&"A. Author".to_string()));
     // The rewrite preserves the document's spine, not just its metadata.
@@ -69,7 +69,7 @@ fn embed_sources_over_the_cap_are_refused_without_reading() {
     // together, so oversized embeds are refused up front with a typed
     // limit error naming the cap.
     let (limit, _) =
-        tuxbooks_lib::worker::embed_source_error(513 << 20).expect("513 MiB exceeds the embed cap");
+        exoshelf_lib::worker::embed_source_error(513 << 20).expect("513 MiB exceeds the embed cap");
     assert_eq!(limit, "max_embed_source_bytes");
-    assert!(tuxbooks_lib::worker::embed_source_error(511 << 20).is_none());
+    assert!(exoshelf_lib::worker::embed_source_error(511 << 20).is_none());
 }

@@ -51,7 +51,7 @@ Papers guards private geometry symbols with hidden visibility. The oracle reads
 `pps_view_get_page_extents` and `_get_page_size_for_scale_and_rotation`, so the
 test-only Papers build sets `-Dc_args=-fvisibility=default` to export them. The
 product never links these libraries, and no target from `vendor/papers` enters
-any TuxBooks build, bundler, or package manifest.
+any ExoShelf build, bundler, or package manifest.
 
 The build tree lives under `oracle/harness/build/papers-build/`, which is
 git-ignored.
@@ -97,7 +97,7 @@ rebuild drifts from the committed file.
 ## Output
 
 `oracle/expected/geometry.json` carries `schema:
-"tuxbooks.papers-oracle/2"`, `harness: "pps_view_gtk"`, the pinned
+"exoshelf.papers-oracle/2"`, `harness: "pps_view_gtk"`, the pinned
 `papers_commit`, the viewport, the widget `spacing` (12), and one entry per
 fixture:
 
@@ -133,5 +133,5 @@ is deleted. The results differ in two ways:
 ## Licence and provenance
 
 The pinned Papers source is Copyright the Papers authors, GPL-2.0-or-later,
-compatible with TuxBooks' GPL-3.0-or-later. `vendor/papers` is reference-only
+compatible with ExoShelf' GPL-3.0-or-later. `vendor/papers` is reference-only
 and never enters the product build. See `vendor/README.md`.

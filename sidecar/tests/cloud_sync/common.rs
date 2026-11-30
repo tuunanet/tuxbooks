@@ -11,21 +11,21 @@ pub use sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};
 pub use sqlx::SqlitePool;
 pub use tempfile::TempDir;
 
-pub use tuxbooks_lib::db::connection::init_pool;
-pub use tuxbooks_lib::domain::{
+pub use exoshelf_lib::db::connection::init_pool;
+pub use exoshelf_lib::domain::{
     AnnotationKind, AnnotationPatch, NewAnnotation, NewBook, ProgressUpdate, RestoreMode,
     RestoreStatus,
 };
-pub use tuxbooks_lib::error::AppError;
-pub use tuxbooks_lib::repository::{
+pub use exoshelf_lib::error::AppError;
+pub use exoshelf_lib::repository::{
     annotations, books, collections, lifecycle, metadata as metadata_repo, reading_progress,
 };
-pub use tuxbooks_lib::rpc::EventEmitter;
-pub use tuxbooks_lib::services::metadata;
-pub use tuxbooks_lib::sync::clock;
-pub use tuxbooks_lib::sync::engine::{SyncIssueAction, SyncService, SyncState};
-pub use tuxbooks_lib::sync::model::{EntityKind, Hlc, Op, OP_SCHEMA};
-pub use tuxbooks_lib::sync::waiting;
+pub use exoshelf_lib::rpc::EventEmitter;
+pub use exoshelf_lib::services::metadata;
+pub use exoshelf_lib::sync::clock;
+pub use exoshelf_lib::sync::engine::{SyncIssueAction, SyncService, SyncState};
+pub use exoshelf_lib::sync::model::{EntityKind, Hlc, Op, OP_SCHEMA};
+pub use exoshelf_lib::sync::waiting;
 
 pub type EmittedEvents = Arc<Mutex<Vec<(&'static str, Value)>>>;
 
@@ -41,7 +41,7 @@ pub struct Device {
 
 pub async fn device() -> Device {
     let dir = tempfile::tempdir().unwrap();
-    let db_path = dir.path().join("tuxbooks.db");
+    let db_path = dir.path().join("exoshelf.db");
     let pool = init_pool(&db_path).await.unwrap();
     let events: EmittedEvents = Arc::new(Mutex::new(Vec::new()));
     let sink = events.clone();
@@ -85,7 +85,7 @@ pub async fn run(device: &Device) {
 }
 
 pub fn write_manual_op(folder: &Path, device: &str, name: &str, op: &Op) {
-    let dir = folder.join("TuxBooks").join("ops").join(device);
+    let dir = folder.join("ExoShelf").join("ops").join(device);
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join(name), serde_json::to_vec(op).unwrap()).unwrap();
 }
@@ -126,7 +126,7 @@ pub async fn add_book(device: &Device, name: &str, bytes: &[u8]) -> i64 {
     .await
     .unwrap();
     // Import hashes before the row is published (ADR 0014 D8).
-    tuxbooks_lib::sync::identity::ensure_book_identity(&device.pool, upserted.file_id)
+    exoshelf_lib::sync::identity::ensure_book_identity(&device.pool, upserted.file_id)
         .await
         .unwrap();
     books::durable_id_for_file(&device.pool, upserted.file_id)
@@ -222,7 +222,7 @@ pub async fn update_book_bytes(device: &Device, book_id: i64, bytes: &[u8]) {
         .await
         .unwrap()
         .expect("rewritten file row");
-    tuxbooks_lib::sync::identity::ensure_book_identity(&device.pool, file_id)
+    exoshelf_lib::sync::identity::ensure_book_identity(&device.pool, file_id)
         .await
         .unwrap();
 }

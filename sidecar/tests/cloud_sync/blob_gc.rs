@@ -8,10 +8,10 @@
 //! shape under the 500-line push gate.
 
 use crate::common::*;
+use exoshelf_lib::services::library_reconciler::Reconciler;
+use exoshelf_lib::sync::clock;
 use sha2::{Digest, Sha256};
 use std::time::{Duration, SystemTime};
-use tuxbooks_lib::services::library_reconciler::Reconciler;
-use tuxbooks_lib::sync::clock;
 
 fn epub_v1() -> Vec<u8> {
     fixture_epub("../tests/fixtures/books/minimal.epub")
@@ -71,14 +71,14 @@ fn backdate_past_window(path: &Path) {
 
 fn blob_path(folder: &Path, bytes: &[u8], extension: &str) -> PathBuf {
     folder
-        .join("TuxBooks")
+        .join("ExoShelf")
         .join("blobs")
         .join("books")
         .join(format!("{}.{extension}", sha(bytes)))
 }
 
 fn blob_dir(folder: &Path) -> PathBuf {
-    folder.join("TuxBooks").join("blobs").join("books")
+    folder.join("ExoShelf").join("blobs").join("books")
 }
 
 fn blob_names(folder: &Path) -> Vec<String> {
@@ -220,7 +220,7 @@ async fn gc_prunes_superseded_artifacts_and_keeps_the_winner_forever() {
         "recent debris is inside the window and stays"
     );
     assert!(
-        std::fs::read_dir(sync_dir.path().join("TuxBooks").join("ops"))
+        std::fs::read_dir(sync_dir.path().join("ExoShelf").join("ops"))
             .unwrap()
             .next()
             .is_some(),

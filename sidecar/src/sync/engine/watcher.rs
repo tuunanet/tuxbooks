@@ -264,7 +264,7 @@ impl SyncService {
 mod tests {
     use super::*;
 
-    const ROOT: &str = "/cloud/TuxBooks";
+    const ROOT: &str = "/cloud/ExoShelf";
 
     #[test]
     fn operation_files_wake_the_engine() {
@@ -302,7 +302,7 @@ mod tests {
         let root = Path::new(ROOT);
         assert!(!wakes_engine(root, &root.join("library.json")));
         assert!(!wakes_engine(root, &root.join("devices/abc/device.json")));
-        assert!(!wakes_engine(root, &root.join(".tuxbooks-write-1.tmp")));
+        assert!(!wakes_engine(root, &root.join(".exoshelf-write-1.tmp")));
         assert!(!wakes_engine(root, &root.join("unrelated/chapter.epub")));
         assert!(!wakes_engine(root, &root.join("blobs")));
         assert!(!wakes_engine(root, &root.join("blobs/.arriving.part")));

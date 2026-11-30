@@ -161,7 +161,7 @@ async function addBookToCollection(
 
 async function bookIdByTitle(page: Page, title: string): Promise<number | null> {
   return page.evaluate(async (needle) => {
-    const books = (await window.tuxbooks!.invoke("list_books")) as {
+    const books = (await window.exoshelf!.invoke("list_books")) as {
       id: number;
       title: string;
     }[];
@@ -171,7 +171,7 @@ async function bookIdByTitle(page: Page, title: string): Promise<number | null> 
 
 async function membershipDates(page: Page, id: number): Promise<Record<string, string>> {
   return page.evaluate(async (collectionId) => {
-    const collections = (await window.tuxbooks!.invoke("list_collections")) as {
+    const collections = (await window.exoshelf!.invoke("list_collections")) as {
       id: number;
       memberships: { bookId: number; addedAt: string }[];
     }[];
@@ -206,9 +206,9 @@ async function selectSort(page: Page, label: string): Promise<void> {
  */
 async function resetCollections(page: Page): Promise<void> {
   await page.evaluate(async () => {
-    const collections = (await window.tuxbooks!.invoke("list_collections")) as { id: number }[];
+    const collections = (await window.exoshelf!.invoke("list_collections")) as { id: number }[];
     for (const collection of collections) {
-      await window.tuxbooks!.invoke("delete_collection", { collectionId: collection.id });
+      await window.exoshelf!.invoke("delete_collection", { collectionId: collection.id });
     }
   });
   await page.reload();

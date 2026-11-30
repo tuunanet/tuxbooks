@@ -23,7 +23,7 @@ import {
   waitForRendered,
 } from "./helpers.js";
 
-test.describe("tuxbooks continuous PDF reader", () => {
+test.describe("exoshelf continuous PDF reader", () => {
   // Upper bound on live canvases; a regression guard, not an exact contract.
   const RENDER_BUDGET_LIMIT = 15;
   const THUMBNAIL_BUDGET_LIMIT = 20;

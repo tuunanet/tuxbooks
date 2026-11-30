@@ -111,16 +111,16 @@ function expectDefaultSize(snap: WindowSnapshot): void {
   expect(Math.abs(snap.bounds.height - 820)).toBeLessThanOrEqual(FRAME_TOLERANCE_PX);
 }
 
-test.describe("TuxBooks desktop shell", () => {
-  test("brands the native window title and sidebar heading as TuxBooks", async ({
+test.describe("ExoShelf desktop shell", () => {
+  test("brands the native window title and sidebar heading as ExoShelf", async ({
     electronApp,
     page,
   }) => {
     await expect(page.getByTestId("app-shell")).toBeVisible({ timeout: 30000 });
-    expect((await snapshot(electronApp)).title).toBe("TuxBooks");
+    expect((await snapshot(electronApp)).title).toBe("ExoShelf");
     // The document title overrides the BrowserWindow title once the page loads; the two must agree.
-    expect(await page.title()).toBe("TuxBooks");
-    await expect(page.locator('[data-testid="sidebar"] h1')).toHaveText("TuxBooks");
+    expect(await page.title()).toBe("ExoShelf");
+    await expect(page.locator('[data-testid="sidebar"] h1')).toHaveText("ExoShelf");
   });
 
   test("gives the sidebar a minimum width wide enough for the search placeholder", async ({

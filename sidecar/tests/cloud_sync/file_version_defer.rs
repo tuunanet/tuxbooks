@@ -9,10 +9,10 @@
 //! the uids the assertions hold stay stable afterwards.
 
 use crate::common::*;
+use exoshelf_lib::services::library_reconciler::Reconciler;
+use exoshelf_lib::sync::engine::MISSING_BLOB_ISSUE_THRESHOLD;
+use exoshelf_lib::sync::file_version;
 use sha2::{Digest, Sha256};
-use tuxbooks_lib::services::library_reconciler::Reconciler;
-use tuxbooks_lib::sync::engine::MISSING_BLOB_ISSUE_THRESHOLD;
-use tuxbooks_lib::sync::file_version;
 
 fn epub_v1() -> Vec<u8> {
     fixture_epub("../tests/fixtures/books/minimal.epub")
@@ -33,7 +33,7 @@ async fn uid_of(device: &Device, name: &str) -> String {
 
 /// The uid as the device's merge table resolves it.
 async fn canonical_uid(device: &Device, uid: &str) -> String {
-    tuxbooks_lib::sync::identity::canonical_book_uid(&device.pool, uid)
+    exoshelf_lib::sync::identity::canonical_book_uid(&device.pool, uid)
         .await
         .unwrap()
 }
@@ -97,7 +97,7 @@ async fn adopt_issue_detail(device: &Device, uid: &str) -> Option<String> {
 
 fn staged_blob(folder: &Path, hash: &str, extension: &str) -> Option<PathBuf> {
     let blob = folder
-        .join("TuxBooks")
+        .join("ExoShelf")
         .join("blobs")
         .join("books")
         .join(format!("{hash}.{extension}"));

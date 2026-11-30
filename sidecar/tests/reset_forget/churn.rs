@@ -1,5 +1,5 @@
 use crate::common::*;
-use tuxbooks_lib::sync::kind::SyncIssueKind;
+use exoshelf_lib::sync::kind::SyncIssueKind;
 
 /// A shared Forget replayed onto an already-forgotten durable book rebuilds
 /// the local trash snapshot with book_id 0 (the record was absent at apply

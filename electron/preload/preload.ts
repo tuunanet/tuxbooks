@@ -140,13 +140,13 @@ const api = {
 
   /**
    * Raw bytes of a stored book's source file, fetched over the scoped
-   * `tuxbooks://` protocol (range-capable, never base64 through IPC).
+   * `exoshelf://` protocol (range-capable, never base64 through IPC).
    */
   async fetchBookBytes(bookId: number, format: string): Promise<ArrayBuffer> {
     if (!isValidBookId(bookId) || !isValidBookFormat(format)) {
       throw new TypeError(`invalid book request: ${String(bookId)} ${String(format)}`);
     }
-    const response = await fetch(`tuxbooks://book/${bookId}?format=${format}`);
+    const response = await fetch(`exoshelf://book/${bookId}?format=${format}`);
     if (!response.ok) {
       throw new Error(`failed to load book ${bookId}: ${response.status}`);
     }
@@ -159,6 +159,6 @@ const api = {
   },
 };
 
-export type TuxbooksPreloadApi = typeof api;
+export type ExoShelfPreloadApi = typeof api;
 
-contextBridge.exposeInMainWorld("tuxbooks", api);
+contextBridge.exposeInMainWorld("exoshelf", api);

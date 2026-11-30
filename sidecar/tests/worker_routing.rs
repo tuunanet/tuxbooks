@@ -5,13 +5,13 @@
 use std::path::PathBuf;
 use std::sync::{Mutex, MutexGuard, OnceLock};
 
-use tuxbooks_lib::services::library_scanner;
+use exoshelf_lib::services::library_scanner;
 
 fn fixture(name: &str) -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(format!("../tests/fixtures/books/{name}"))
 }
 
-/// Serializes the one test that mutates process env (TUXBOOKS_WORKER).
+/// Serializes the one test that mutates process env (EXOSHELF_WORKER).
 fn env_lock() -> MutexGuard<'static, ()> {
     static LOCK: OnceLock<Mutex<()>> = OnceLock::new();
     let lock = LOCK.get_or_init(|| Mutex::new(()));
@@ -21,7 +21,7 @@ fn env_lock() -> MutexGuard<'static, ()> {
 
 #[test]
 fn parse_book_routes_epub_through_the_worker() {
-    // locate() reads TUXBOOKS_WORKER, which the missing-binary test below
+    // locate() reads EXOSHELF_WORKER, which the missing-binary test below
     // mutates; every test here holds the same lock while doing so.
     let _guard = env_lock();
     let scanned = library_scanner::parse_book(&fixture("minimal.epub")).unwrap();
@@ -42,9 +42,9 @@ fn parse_book_fails_typed_when_the_worker_binary_is_missing() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("minimal.epub");
     std::fs::write(&path, std::fs::read(fixture("minimal.epub")).unwrap()).unwrap();
-    std::env::set_var("TUXBOOKS_WORKER", dir.path().join("absent-worker"));
+    std::env::set_var("EXOSHELF_WORKER", dir.path().join("absent-worker"));
     let result = library_scanner::parse_book(&path);
-    std::env::remove_var("TUXBOOKS_WORKER");
+    std::env::remove_var("EXOSHELF_WORKER");
     match result {
         Err(err) => assert!(
             err.to_string().contains("document worker"),

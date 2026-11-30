@@ -13,10 +13,10 @@
 use std::io::{BufRead, Write};
 use std::os::unix::io::FromRawFd;
 
-use tuxbooks_lib::worker::proto::{WorkerErrorKind, WorkerJob, WorkerOp, WorkerResponse};
+use exoshelf_lib::worker::proto::{WorkerErrorKind, WorkerJob, WorkerOp, WorkerResponse};
 
 fn main() {
-    tuxbooks_lib::worker::setup_parent_death_signal();
+    exoshelf_lib::worker::setup_parent_death_signal();
     let code = run();
     std::process::exit(code);
 }
@@ -29,9 +29,9 @@ fn run() -> i32 {
     if job.op == WorkerOp::PdfCover {
         // dlopen opens files: load before the filesystem lockdown (Task 6
         // pins this ordering as part of the sandbox contract).
-        tuxbooks_lib::pdf::render::probe_and_load(&job.pdfium_dirs);
+        exoshelf_lib::pdf::render::probe_and_load(&job.pdfium_dirs);
     }
-    if let Err(message) = tuxbooks_lib::worker::sandbox::prepare(&job.limits) {
+    if let Err(message) = exoshelf_lib::worker::sandbox::prepare(&job.limits) {
         return fail(WorkerErrorKind::Sandbox, message);
     }
     let mut document = if job.op == WorkerOp::SelfTest {
@@ -42,7 +42,7 @@ fn run() -> i32 {
             Err(message) => return fail(WorkerErrorKind::Worker, message),
         }
     };
-    let response = tuxbooks_lib::worker::run_job(&job, document.as_mut());
+    let response = exoshelf_lib::worker::run_job(&job, document.as_mut());
     let line = serde_json::to_string(&response).expect("worker response serializes");
     let mut stdout = std::io::stdout().lock();
     // C1 exit contract (ADR 0001 D1): exit 0 whenever a well-formed response

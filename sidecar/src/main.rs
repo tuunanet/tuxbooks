@@ -22,5 +22,5 @@ fn setup_parent_death_signal() {}
 async fn main() {
     setup_parent_death_signal();
     // The service runs until the client (Electron main) closes stdin.
-    std::process::exit(tuxbooks_lib::run().await);
+    std::process::exit(exoshelf_lib::run().await);
 }

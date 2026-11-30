@@ -5,12 +5,12 @@
  * so the user can reproduce in the real app and hand back one JSON file.
  *
  * Enable in the running app (DevTools console):
- *   tuxbooksPdfZoomLog.enable()          // then reproduce
- *   tuxbooksPdfZoomLog.note("zoom in")   // optional phase markers
- *   tuxbooksPdfZoomLog.download()        // save tuxbooks-pdf-zoom-log.json
+ *   exoshelfPdfZoomLog.enable()          // then reproduce
+ *   exoshelfPdfZoomLog.note("zoom in")   // optional phase markers
+ *   exoshelfPdfZoomLog.download()        // save exoshelf-pdf-zoom-log.json
  *
  * Or launch with `VITE_PDF_ZOOM_LOG=1`, or persist across reloads with
- * localStorage.setItem("tuxbooks.pdfZoomLog", "1").
+ * localStorage.setItem("exoshelf.pdfZoomLog", "1").
  *
  * While enabled, the reader's imperative scroll helpers
  * (`setScrollTop`/`setScrollLeft`) also record every app-driven scroll
@@ -84,7 +84,7 @@ export interface PdfZoomNote {
   text: string;
 }
 
-const STORAGE_KEY = "tuxbooks.pdfZoomLog";
+const STORAGE_KEY = "exoshelf.pdfZoomLog";
 const MAX_SAMPLES = 6000;
 const MAX_NOTES = 200;
 const MAX_WRITES = 2000;
@@ -132,7 +132,7 @@ export function setPdfZoomTelemetryEnabled(next: boolean): void {
   }
   if (next) {
     console.info(
-      "[pdf-zoom] telemetry enabled; reproduce, then call tuxbooksPdfZoomLog.download()",
+      "[pdf-zoom] telemetry enabled; reproduce, then call exoshelfPdfZoomLog.download()",
     );
   }
 }
@@ -226,7 +226,7 @@ export function downloadPdfZoomLog(): void {
   const anchor = globalThis.document?.createElement("a");
   if (!anchor) return;
   anchor.href = url;
-  anchor.download = "tuxbooks-pdf-zoom-log.json";
+  anchor.download = "exoshelf-pdf-zoom-log.json";
   anchor.click();
   URL.revokeObjectURL(url);
 }
@@ -257,7 +257,7 @@ function installGlobal(): void {
     dump: dumpPdfZoomLog,
     download: downloadPdfZoomLog,
   };
-  (globalThis as unknown as { tuxbooksPdfZoomLog?: PdfZoomLogGlobal }).tuxbooksPdfZoomLog = api;
+  (globalThis as unknown as { exoshelfPdfZoomLog?: PdfZoomLogGlobal }).exoshelfPdfZoomLog = api;
 }
 
 installGlobal();

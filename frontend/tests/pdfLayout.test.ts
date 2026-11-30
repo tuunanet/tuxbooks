@@ -289,7 +289,7 @@ describe("computePdfScale", () => {
 
 /**
  * The committed native oracle (oracle/expected/geometry.json, schema
- * tuxbooks.papers-oracle/2) is the authority for the port. It records what
+ * exoshelf.papers-oracle/2) is the authority for the port. It records what
  * the real Papers `PpsView` computes at a 1024x768 viewport with `spacing`
  * reserved on each side: the three fit scales and the integer page sizes at
  * the fit-width scale. The formulas here must reproduce both.

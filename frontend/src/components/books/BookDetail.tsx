@@ -441,7 +441,7 @@ function IndexingWarning({ busy, error, onRetry }: IndexingWarningProps) {
     >
       <p className="text-sm font-medium text-destructive">This book could not be indexed</p>
       <p className="mt-1 text-xs text-muted-foreground">
-        TuxBooks could not read the file to build its content hash. The book and your reading data
+        ExoShelf could not read the file to build its content hash. The book and your reading data
         are safe.
       </p>
       <Button

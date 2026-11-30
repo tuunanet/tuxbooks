@@ -354,8 +354,8 @@ describe("cache clear channel (data-management spec)", () => {
     write(path.join(configDir, "GPUCache", "b"), 100);
     write(path.join(configDir, "Preferences"), 7);
     write(path.join(configDir, "Local Storage", "state"), 8);
-    write(path.join(dataDir, "tuxbooks.db"), 1000);
-    write(path.join(dataDir, "tuxbooks.db-wal"), 40);
+    write(path.join(dataDir, "exoshelf.db"), 1000);
+    write(path.join(dataDir, "exoshelf.db-wal"), 40);
     write(path.join(dataDir, "covers", "cover.png"), 300);
     write(path.join(dataDir, GPU_FALLBACK_MARKER), 5);
     write(path.join(dataDir, "book.epub"), 500);
@@ -369,8 +369,8 @@ describe("cache clear channel (data-management spec)", () => {
 
     expect(fs.existsSync(path.join(configDir, "Preferences"))).toBe(true);
     expect(fs.existsSync(path.join(configDir, "Local Storage", "state"))).toBe(true);
-    expect(fs.existsSync(path.join(dataDir, "tuxbooks.db"))).toBe(true);
-    expect(fs.existsSync(path.join(dataDir, "tuxbooks.db-wal"))).toBe(true);
+    expect(fs.existsSync(path.join(dataDir, "exoshelf.db"))).toBe(true);
+    expect(fs.existsSync(path.join(dataDir, "exoshelf.db-wal"))).toBe(true);
     expect(fs.existsSync(path.join(dataDir, "covers", "cover.png"))).toBe(true);
     expect(fs.existsSync(path.join(dataDir, "book.epub"))).toBe(true);
   });

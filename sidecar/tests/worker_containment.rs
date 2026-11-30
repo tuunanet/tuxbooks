@@ -6,9 +6,9 @@ use std::os::unix::fs::PermissionsExt;
 use std::path::PathBuf;
 use std::time::Duration;
 
-use tuxbooks_lib::limits::ResourceLimits;
-use tuxbooks_lib::worker::client::{WorkerClient, WorkerError};
-use tuxbooks_lib::worker::proto::{WorkerJob, WorkerOp};
+use exoshelf_lib::limits::ResourceLimits;
+use exoshelf_lib::worker::client::{WorkerClient, WorkerError};
+use exoshelf_lib::worker::proto::{WorkerJob, WorkerOp};
 
 fn client() -> WorkerClient {
     WorkerClient::locate().unwrap()
@@ -96,7 +96,7 @@ fn a_flooded_worker_response_hits_the_cap_not_a_hang() {
 
 #[test]
 fn worker_with_missing_binary_fails_closed() {
-    let result = WorkerClient::new(PathBuf::from("/nonexistent/tuxbooks-worker"))
+    let result = WorkerClient::new(PathBuf::from("/nonexistent/exoshelf-worker"))
         .epub_parse(&fixture("minimal.epub"), &ResourceLimits::DEFAULTS);
     assert!(matches!(result, Err(WorkerError::Unavailable(_))));
 }

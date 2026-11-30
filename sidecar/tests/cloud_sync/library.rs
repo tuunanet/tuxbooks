@@ -111,7 +111,7 @@ async fn a_fresh_folder_is_adopted_without_a_mismatch() {
     assert_ne!(library_id, old_id);
     assert!(result.status.enabled);
     let library: Value = serde_json::from_str(
-        &std::fs::read_to_string(sync_dir.path().join("TuxBooks/library.json")).unwrap(),
+        &std::fs::read_to_string(sync_dir.path().join("ExoShelf/library.json")).unwrap(),
     )
     .unwrap();
     assert_eq!(library["library_id"], library_id);
@@ -146,9 +146,9 @@ async fn starting_a_new_library_archives_the_existing_one() {
     )
     .unwrap();
     assert_eq!(archived_library["library_id"], old_id);
-    assert!(sync_dir.path().join("TuxBooks/library.json").exists());
+    assert!(sync_dir.path().join("ExoShelf/library.json").exists());
     let current: Value = serde_json::from_str(
-        &std::fs::read_to_string(sync_dir.path().join("TuxBooks/library.json")).unwrap(),
+        &std::fs::read_to_string(sync_dir.path().join("ExoShelf/library.json")).unwrap(),
     )
     .unwrap();
     assert_eq!(current["library_id"], new_id);

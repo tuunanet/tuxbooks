@@ -166,7 +166,7 @@ describe("the publication frame CSP", () => {
   it("confines resource loads to the publication protocol", () => {
     for (const directive of ["img-src", "font-src", "media-src", "style-src"]) {
       const sources = new RegExp(`${directive} ([^;]+);`).exec(PUBLICATION_FRAME_CSP)?.[1] ?? "";
-      expect(sources).toContain("tuxbooks:");
+      expect(sources).toContain("exoshelf:");
       expect(sources).not.toMatch(/https?:/);
       expect(sources).not.toContain("file:");
     }
@@ -408,7 +408,7 @@ describe("the mounted-frame belt", () => {
 
 describe("the publication base URL (E-4)", () => {
   it("is the opaque book-id resource space", () => {
-    expect(publicationBaseUrl(7)).toBe("tuxbooks://book/7/");
+    expect(publicationBaseUrl(7)).toBe("exoshelf://book/7/");
   });
 
   it.each([0, -1, 1.5, Number.NaN, Number.MAX_SAFE_INTEGER + 1])(
@@ -425,6 +425,6 @@ describe("the publication base URL (E-4)", () => {
     expect(isPublicationResourceUrl(publicationBaseUrl(8), base)).toBe(false);
     expect(isPublicationResourceUrl("https://evil.example/x", base)).toBe(false);
     expect(isPublicationResourceUrl("file:///etc/passwd", base)).toBe(false);
-    expect(isPublicationResourceUrl("tuxbooks://cover/a.png", base)).toBe(false);
+    expect(isPublicationResourceUrl("exoshelf://cover/a.png", base)).toBe(false);
   });
 });

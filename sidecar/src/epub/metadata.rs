@@ -434,7 +434,7 @@ mod tests {
     <dc:subject>Victorian science</dc:subject>
     <dc:date>1843</dc:date>
     <dc:language>en</dc:language>
-    <dc:publisher>Tuxbooks Press</dc:publisher>
+    <dc:publisher>ExoShelf Press</dc:publisher>
     <dc:description>A tiny EPUB used as a test fixture.</dc:description>
     <dc:identifier opf:scheme="ISBN" xmlns:opf="http://www.idpf.org/2007/opf">978-3-16-148410-0</dc:identifier>
     <meta name="cover" content="cover-image"/>
@@ -468,7 +468,7 @@ mod tests {
         );
         assert_eq!(opf.metadata.publication_date.as_deref(), Some("1843"));
         assert_eq!(opf.metadata.language.as_deref(), Some("en"));
-        assert_eq!(opf.metadata.publisher.as_deref(), Some("Tuxbooks Press"));
+        assert_eq!(opf.metadata.publisher.as_deref(), Some("ExoShelf Press"));
         assert_eq!(
             opf.metadata.description.as_deref(),
             Some("A tiny EPUB used as a test fixture.")

@@ -234,7 +234,7 @@ fn failure_key(durable_id: i64) -> String {
 
 fn failure_detail(path: &str) -> String {
     format!(
-        "TuxBooks could not index \"{path}\". The book keeps its record; \
+        "ExoShelf could not index \"{path}\". The book keeps its record; \
          Retry indexing now, or reconnect the file if it moved."
     )
 }

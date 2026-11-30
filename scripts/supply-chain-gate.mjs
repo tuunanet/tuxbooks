@@ -149,7 +149,7 @@ function selfTest() {
   const wf = read(".github/workflows/release.yml");
   check(
     "release workflow generates and uploads the SBOM",
-    wf !== null && wf.includes("just sbom") && wf.includes("SBOM-tuxbooks"),
+    wf !== null && wf.includes("just sbom") && wf.includes("SBOM-exoshelf"),
   );
 }
 

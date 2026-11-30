@@ -1,6 +1,6 @@
 # AGENTS.md
 
-TuxBooks is a local-first ebook library and reader: an Electron + React +
+ExoShelf is a local-first ebook library and reader: an Electron + React +
 TypeScript frontend, a Rust sidecar, and Readium/PDFium reader layers.
 
 ## Preparing for a task

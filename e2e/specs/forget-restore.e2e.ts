@@ -27,7 +27,7 @@ interface BookTrashEntry {
 }
 
 async function invoke<T>(page: Page, method: string, params: Record<string, unknown>): Promise<T> {
-  return (await page.evaluate(([name, args]) => window.tuxbooks!.invoke(name as string, args), [
+  return (await page.evaluate(([name, args]) => window.exoshelf!.invoke(name as string, args), [
     method,
     params,
   ] as [string, Record<string, unknown>])) as T;
@@ -73,11 +73,11 @@ async function seedForgottenEntry(page: Page): Promise<ForgetSeed> {
   const annotationsBefore = (await invoke<unknown[]>(page, "list_annotations", { bookId: book.id }))
     .length;
   await page.evaluate(async (bookId) => {
-    await window.tuxbooks!.invoke("save_reading_progress", {
+    await window.exoshelf!.invoke("save_reading_progress", {
       bookId,
       progress: { chapterHref: "chapter1.xhtml", characterOffset: 20, progressPercent: 13 },
     });
-    await window.tuxbooks!.invoke("create_annotation", {
+    await window.exoshelf!.invoke("create_annotation", {
       bookId,
       annotation: {
         kind: "bookmark",
@@ -86,8 +86,8 @@ async function seedForgottenEntry(page: Page): Promise<ForgetSeed> {
         text: "forgotten journey bookmark",
       },
     });
-    await window.tuxbooks!.invoke("remove_book", { bookId });
-    await window.tuxbooks!.invoke("forget_book", { bookId });
+    await window.exoshelf!.invoke("remove_book", { bookId });
+    await window.exoshelf!.invoke("forget_book", { bookId });
   }, book.id);
   return {
     path: book.path,
@@ -106,7 +106,7 @@ async function stubBookFileDialog(electronApp: ElectronApplication, picked: stri
     const patchable = dialog as unknown as {
       showOpenDialog: (options: unknown) => Promise<{ canceled: boolean; filePaths: string[] }>;
     };
-    (globalThis as { __tuxbooksE2EOpenDialog?: unknown }).__tuxbooksE2EOpenDialog =
+    (globalThis as { __exoshelfE2EOpenDialog?: unknown }).__exoshelfE2EOpenDialog =
       patchable.showOpenDialog;
     patchable.showOpenDialog = async () => ({ canceled: false, filePaths: [filePath] });
   }, picked);
@@ -116,8 +116,8 @@ async function stubBookFileDialog(electronApp: ElectronApplication, picked: stri
 async function restoreBookFileDialog(electronApp: ElectronApplication): Promise<void> {
   await electronApp
     .evaluate(({ dialog }) => {
-      const original = (globalThis as { __tuxbooksE2EOpenDialog?: unknown })
-        .__tuxbooksE2EOpenDialog;
+      const original = (globalThis as { __exoshelfE2EOpenDialog?: unknown })
+        .__exoshelfE2EOpenDialog;
       if (typeof original === "function") {
         (dialog as unknown as { showOpenDialog: unknown }).showOpenDialog = original;
       }
@@ -137,11 +137,11 @@ test.describe("forget and restore", () => {
 
     // Give the old identity state worth restoring.
     await page.evaluate(async (bookId) => {
-      await window.tuxbooks!.invoke("save_reading_progress", {
+      await window.exoshelf!.invoke("save_reading_progress", {
         bookId,
         progress: { chapterHref: "chapter1.xhtml", characterOffset: 20, progressPercent: 13 },
       });
-      await window.tuxbooks!.invoke("create_annotation", {
+      await window.exoshelf!.invoke("create_annotation", {
         bookId,
         annotation: {
           kind: "bookmark",
@@ -178,11 +178,11 @@ test.describe("forget and restore", () => {
 
     // New reading on the fresh identity makes restore a deliberate choice.
     await page.evaluate(async (bookId) => {
-      await window.tuxbooks!.invoke("save_reading_progress", {
+      await window.exoshelf!.invoke("save_reading_progress", {
         bookId,
         progress: { chapterHref: "chapter2.xhtml", characterOffset: 50, progressPercent: 71 },
       });
-      await window.tuxbooks!.invoke("create_annotation", {
+      await window.exoshelf!.invoke("create_annotation", {
         bookId,
         annotation: {
           kind: "highlight",
@@ -296,7 +296,7 @@ test.describe("forget and restore", () => {
 
     // Later suites pin the seeded five-book library; put a fresh copy back.
     await page.evaluate(async (path) => {
-      await window.tuxbooks!.invoke("import_paths", { paths: [path] });
+      await window.exoshelf!.invoke("import_paths", { paths: [path] });
     }, seed.path);
     await expect(page.locator(`[aria-label="${seededBookTitles.epub} (EPUB)"]`)).toHaveCount(1, {
       timeout: 30000,

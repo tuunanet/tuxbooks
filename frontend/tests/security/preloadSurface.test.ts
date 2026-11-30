@@ -14,7 +14,7 @@ function readRepoFile(relative: string): string {
 const PRELOAD_SOURCE = readRepoFile("electron/preload/preload.ts");
 const MAIN_SOURCE = readRepoFile("electron/main/index.ts");
 
-/** Every function the preload exposes on window.tuxbooks, in order. */
+/** Every function the preload exposes on window.exoshelf, in order. */
 function exposedApiKeys(): string[] {
   const block = PRELOAD_SOURCE.slice(
     PRELOAD_SOURCE.indexOf("const api = {"),
@@ -34,7 +34,7 @@ function rawBridgeConsumers(): string[] {
         walk(full);
       } else if (/\.(ts|tsx)$/.test(entry.name)) {
         const text = fs.readFileSync(full, "utf8");
-        if (text.includes("window.tuxbooks") || text.includes("tuxbooks().")) {
+        if (text.includes("window.exoshelf") || text.includes("exoshelf().")) {
           hits.push(path.relative(srcDir, full));
         }
       }
@@ -46,11 +46,11 @@ function rawBridgeConsumers(): string[] {
 
 describe("cover URLs name covers, not paths (T-1, T-3)", () => {
   it("builds the URL from the basename of the stored cover path", () => {
-    expect(coverFileUrl("/home/user/.local/share/com.tuxbooks.app/covers/9f2c1a.png")).toBe(
-      "tuxbooks://cover/9f2c1a.png",
+    expect(coverFileUrl("/home/user/.local/share/com.exoshelf.app/covers/9f2c1a.png")).toBe(
+      "exoshelf://cover/9f2c1a.png",
     );
-    expect(coverFileUrl("relative/covers/abc.webp")).toBe("tuxbooks://cover/abc.webp");
-    expect(coverFileUrl("/etc/shadow")).toBe("tuxbooks://cover/shadow");
+    expect(coverFileUrl("relative/covers/abc.webp")).toBe("exoshelf://cover/abc.webp");
+    expect(coverFileUrl("/etc/shadow")).toBe("exoshelf://cover/shadow");
   });
 });
 
@@ -87,7 +87,7 @@ describe("preload surface audit (T-5)", () => {
       expect(channel.startsWith("IPC_CHANNELS."), `raw channel use: ${channel}`).toBe(true);
     }
     expect(PRELOAD_SOURCE).not.toMatch(/ipcRenderer\.send(Sync)?\(/);
-    expect(PRELOAD_SOURCE).toMatch(/contextBridge\.exposeInMainWorld\("tuxbooks", api\)/);
+    expect(PRELOAD_SOURCE).toMatch(/contextBridge\.exposeInMainWorld\("exoshelf", api\)/);
   });
 
   it("has lib/bridge.ts as the only raw bridge consumer in the renderer", () => {
@@ -100,11 +100,11 @@ describe("protocol registration audit (T-5: exactly the privileged schemes)", ()
     expect(MAIN_SOURCE).toContain("registerSchemesAsPrivileged([...PRIVILEGED_SCHEMES])");
   });
 
-  it("handles exactly the tuxbooks and app protocols", () => {
+  it("handles exactly the exoshelf and app protocols", () => {
     const handled = [...MAIN_SOURCE.matchAll(/protocol\.handle\("([^"]+)"/g)].map(
       (match) => match[1] ?? "",
     );
-    expect(handled.sort()).toEqual(["app", "tuxbooks"]);
-    expect(PRIVILEGED_SCHEMES.map((entry) => entry.scheme).sort()).toEqual(["app", "tuxbooks"]);
+    expect(handled.sort()).toEqual(["app", "exoshelf"]);
+    expect(PRIVILEGED_SCHEMES.map((entry) => entry.scheme).sort()).toEqual(["app", "exoshelf"]);
   });
 });

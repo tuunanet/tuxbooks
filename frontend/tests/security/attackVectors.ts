@@ -1,5 +1,5 @@
 /**
- * Negative-path attack corpus for the tuxbooks:// and IPC boundary tests
+ * Negative-path attack corpus for the exoshelf:// and IPC boundary tests
  * (issue #84 T-1..T-3, T-7) and the EPUB content fencing tests (issue #82
  * E-1..E-5). Shared so the corpus/boundary test task (#87) can import and
  * extend the same vectors instead of re-deriving them. Every string here is
@@ -79,19 +79,19 @@ export const BAD_RANGES: readonly string[] = [
 export const ABSOLUTE_COVER_PATHS: readonly string[] = [
   "/home/user/.ssh/id_rsa",
   "/etc/shadow",
-  "/home/user/.local/share/com.tuxbooks.app/tuxbooks.db",
-  "/home/user/.local/share/com.tuxbooks.app/covers",
+  "/home/user/.local/share/com.exoshelf.app/exoshelf.db",
+  "/home/user/.local/share/com.exoshelf.app/covers",
   "../../etc/shadow",
   "sub/dir/cover.png",
 ];
 
-/** URLs that try to leave the tuxbooks:// scheme/host allowlist. */
+/** URLs that try to leave the exoshelf:// scheme/host allowlist. */
 export const SCHEME_CONFUSION_URLS: readonly string[] = [
   "http://book/1",
   "https://book/1",
   "file:///etc/passwd",
-  "tuxbooks://evil/1",
-  "tuxbooks://evil/cover/a.png",
+  "exoshelf://evil/1",
+  "exoshelf://evil/cover/a.png",
   "app://bundle/index.html",
 ];
 
@@ -99,7 +99,7 @@ export const SCHEME_CONFUSION_URLS: readonly string[] = [
 export const VALID_LIBRARY_PATHS: readonly string[] = [
   "/home/user/Books",
   "/mnt/data/library",
-  "/tmp/tuxbooks-import",
+  "/tmp/exoshelf-import",
 ];
 
 /** Path shapes that fail the absolute-path schema validation. */
@@ -118,15 +118,15 @@ export const INVALID_LIBRARY_PATHS: readonly string[] = [
 
 export function bookBytesUrl(bookId: string, format?: string): string {
   const query = format === undefined ? "" : `?format=${format}`;
-  return `tuxbooks://book/${bookId}${query}`;
+  return `exoshelf://book/${bookId}${query}`;
 }
 
 export function bookResourceUrl(bookId: string, member: string): string {
-  return `tuxbooks://book/${bookId}/${member}`;
+  return `exoshelf://book/${bookId}/${member}`;
 }
 
 export function coverUrl(name: string): string {
-  return `tuxbooks://cover/${name}`;
+  return `exoshelf://cover/${name}`;
 }
 
 /** Range header value for an "ok" range request. */
@@ -198,7 +198,7 @@ export const DANGEROUS_SCHEME_HREFS: readonly string[] = [
   "about:blank",
   "view-source:http://evil.example/",
   "app://bundle/index.html",
-  "tuxbooks://book/1/chapter.xhtml",
+  "exoshelf://book/1/chapter.xhtml",
   "chrome://settings",
   "//evil.example/protocol-relative",
 ];

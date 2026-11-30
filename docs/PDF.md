@@ -72,7 +72,7 @@ follow-up, so `/Keywords` stays a read-only file property for now. A one-time
 `<file>.bak` copy of the original is made before the first write
 (later embeds keep it), so the pre-embed file is always recoverable. If the
 book folder is cloud-synced, the client carries the backup with the book, and
-deleting it there removes it on every machine. TuxBooks never deletes or
+deleting it there removes it on every machine. ExoShelf never deletes or
 overwrites an existing backup. Once every copy of the backup is gone, the
 original cannot be recovered; the next embed backs up the file as it is then.
 
@@ -97,14 +97,14 @@ emitted by a small Vite plugin (`virtual:pdfium-wasm-url` in
 `vite.config.ts`) because the engine glue's own chunk-relative resolution
 never finds the asset in a bundled build; the main thread resolves the URL
 and passes it into the open request. Byte access flows through the
-`tuxbooks://` custom protocol (range requests supported) — paths never
+`exoshelf://` custom protocol (range requests supported) — paths never
 cross the boundary.
 
 ### Opening (range-backed, never whole-file)
 
 Documents open through **`FPDF_LoadCustomDocument` with
 `FPDF_FILEACCESS`** (`openPdfDocumentFromBook`): the worker wraps
-`tuxbooks://book/<id>` in a `PdfRangeSource` whose `m_GetBlock` reads are
+`exoshelf://book/<id>` in a `PdfRangeSource` whose `m_GetBlock` reads are
 synchronous XHR **HTTP Range requests** (legal only inside a worker) against
 the Electron protocol handler, which seeks/reads through the Rust sidecar.
 PDFium therefore pulls only the ranges it needs — the xref trail first, page

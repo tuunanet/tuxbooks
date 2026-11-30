@@ -60,7 +60,7 @@ function gpuDisabled(electronApp: ElectronApplication): Promise<boolean> {
   return electronApp.evaluate(({ app }) => app.commandLine.hasSwitch("disable-gpu"));
 }
 
-test.describe("TuxBooks GPU-crash fallback", () => {
+test.describe("ExoShelf GPU-crash fallback", () => {
   // The worker-scoped app fixture launches lazily on first use, after this
   // marker is placed, so its first launch is the degraded one.
   fs.mkdirSync(path.dirname(markerPath), { recursive: true });

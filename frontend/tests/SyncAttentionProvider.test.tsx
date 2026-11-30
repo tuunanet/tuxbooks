@@ -11,7 +11,7 @@ import { LibraryDataProvider } from "@/state/LibraryDataProvider";
 import { SyncAttentionProvider } from "@/state/SyncAttentionProvider";
 import { useAppState, type AppState } from "@/state/appState";
 import { useSyncAttention } from "@/state/syncAttentionState";
-import { emitBridgeEvent, installTuxbooksMock, mockInvoke } from "./mocks/bridge";
+import { emitBridgeEvent, installExoShelfMock, mockInvoke } from "./mocks/bridge";
 
 const IDLE: SyncStatus = {
   enabled: true,
@@ -103,7 +103,7 @@ function emitStatus(status: SyncStatus) {
 }
 
 beforeEach(() => {
-  installTuxbooksMock();
+  installExoShelfMock();
 });
 
 afterEach(() => {
@@ -271,8 +271,8 @@ describe("SyncAttentionProvider", () => {
 
   it("unsubscribes from sync-status on unmount", async () => {
     const stop = vi.fn();
-    const originalOnEvent = window.tuxbooks!.onEvent;
-    vi.spyOn(window.tuxbooks!, "onEvent").mockImplementation((name, callback) => {
+    const originalOnEvent = window.exoshelf!.onEvent;
+    vi.spyOn(window.exoshelf!, "onEvent").mockImplementation((name, callback) => {
       const unlisten = originalOnEvent(name, callback);
       if (name !== "sync-status") return unlisten;
       return () => {

@@ -43,9 +43,9 @@ export function SyncMismatchDialog({
     <Dialog open={mismatch !== null} onOpenChange={(open) => !open && onCancel()}>
       <DialogContent data-testid="sync-mismatch">
         <DialogHeader>
-          <DialogTitle>This folder already has a TuxBooks library</DialogTitle>
+          <DialogTitle>This folder already has a ExoShelf library</DialogTitle>
           <DialogDescription>
-            TuxBooks found an existing sync library here. Use it to merge this device&apos;s reading
+            ExoShelf found an existing sync library here. Use it to merge this device&apos;s reading
             state into it, or start a new library here. Starting a new one keeps the old library in
             a backup folder beside it. Your books and files are not moved. Other devices using this
             folder will need to reconnect to the backup.

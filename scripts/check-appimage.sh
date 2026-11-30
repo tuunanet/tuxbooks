@@ -13,10 +13,10 @@ CONF="$ROOT/package.json"
 
 shopt -s nullglob
 declared_version="$(jq -r .version "$CONF")"
-images=("$IMAGE_DIR"/tuxbooks-"$declared_version".AppImage)
+images=("$IMAGE_DIR"/exoshelf-"$declared_version".AppImage)
 shopt -u nullglob
 if [ "${#images[@]}" -ne 1 ]; then
-  echo "check-appimage: expected exactly one tuxbooks-${declared_version}.AppImage in $IMAGE_DIR, found ${#images[@]}" >&2
+  echo "check-appimage: expected exactly one exoshelf-${declared_version}.AppImage in $IMAGE_DIR, found ${#images[@]}" >&2
   echo "check-appimage: run \`just package\` first" >&2
   exit 1
 fi
@@ -64,21 +64,21 @@ mkdir "$work/payload"
 appdir="$work/payload/squashfs-root"
 
 [ -x "$appdir/AppRun" ] || fail "AppRun missing or not executable"
-[ -x "$appdir/tuxbooks" ] || fail "tuxbooks binary missing or not executable"
-[ -x "$appdir/resources/sidecar/tuxbooks" ] ||
-  fail "bundled sidecar missing or not executable (resources/sidecar/tuxbooks)"
-[ -x "$appdir/resources/sidecar/tuxbooks-worker" ] ||
-  fail "bundled document worker missing or not executable (resources/sidecar/tuxbooks-worker)"
+[ -x "$appdir/exoshelf" ] || fail "exoshelf binary missing or not executable"
+[ -x "$appdir/resources/sidecar/exoshelf" ] ||
+  fail "bundled sidecar missing or not executable (resources/sidecar/exoshelf)"
+[ -x "$appdir/resources/sidecar/exoshelf-worker" ] ||
+  fail "bundled document worker missing or not executable (resources/sidecar/exoshelf-worker)"
 [ -f "$appdir/resources/sidecar/libpdfium.so" ] ||
   fail "bundled PDFium resource missing (resources/sidecar/libpdfium.so)"
 [ -f "$appdir/resources/icons/512x512.png" ] ||
   fail "bundled window icon missing (resources/icons/512x512.png)"
 
-desktop="$appdir/tuxbooks.desktop"
-[ -f "$desktop" ] || fail "desktop entry missing (tuxbooks.desktop)"
+desktop="$appdir/exoshelf.desktop"
+[ -f "$desktop" ] || fail "desktop entry missing (exoshelf.desktop)"
 grep -q '^Exec=AppRun ' "$desktop" || fail "desktop entry does not launch through AppRun"
-grep -q '^Name=TuxBooks' "$desktop" || fail "desktop entry Name is not TuxBooks"
-grep -q '^Icon=tuxbooks' "$desktop" || fail "desktop entry has no Icon=tuxbooks"
+grep -q '^Name=ExoShelf' "$desktop" || fail "desktop entry Name is not ExoShelf"
+grep -q '^Icon=exoshelf' "$desktop" || fail "desktop entry has no Icon=exoshelf"
 grep -q '^Type=Application' "$desktop" || fail "desktop entry is not Type=Application"
 grep -q '^Terminal=false' "$desktop" || fail "desktop entry does not set Terminal=false"
 grep -q "^X-AppImage-Version=$declared_version\$" "$desktop" ||

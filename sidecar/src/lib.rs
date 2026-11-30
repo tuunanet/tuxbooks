@@ -246,7 +246,7 @@ pub(crate) fn backup_file_once(path: &Path) -> std::io::Result<Option<PathBuf>> 
     }
     let parent = path.parent().unwrap_or_else(|| Path::new("."));
     let unique = ATOMIC_COUNTER.fetch_add(1, Ordering::Relaxed);
-    let temp = parent.join(format!(".tuxbooks-backup-{unique}.tmp"));
+    let temp = parent.join(format!(".exoshelf-backup-{unique}.tmp"));
     std::fs::copy(path, &temp)?;
     if let Err(err) = std::fs::rename(&temp, &backup) {
         let _ = std::fs::remove_file(&temp);
@@ -270,7 +270,7 @@ pub(crate) fn atomic_replace(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
         .map(|name| name.to_string_lossy().into_owned())
         .unwrap_or_else(|| "book".to_string());
     let unique = ATOMIC_COUNTER.fetch_add(1, Ordering::Relaxed);
-    let temp = parent.join(format!(".{file_name}.tuxbooks-{unique}.tmp"));
+    let temp = parent.join(format!(".{file_name}.exoshelf-{unique}.tmp"));
 
     let write = (|| -> std::io::Result<()> {
         let mut handle = std::fs::File::create(&temp)?;
@@ -323,7 +323,7 @@ fn resolve_db_path() -> PathBuf {
             return PathBuf::from(path);
         }
     }
-    app_data_dir().join("tuxbooks.db")
+    app_data_dir().join("exoshelf.db")
 }
 
 /// The per-user app-data directory. On Linux this is the XDG data home
@@ -341,7 +341,7 @@ fn app_data_dir() -> PathBuf {
                 .map(|home| PathBuf::from(home).join(".local/share"))
         })
         .unwrap_or_else(|| PathBuf::from("."));
-    base.join("com.tuxbooks.app")
+    base.join("com.exoshelf.app")
 }
 
 /// Initialize the service state: database pool, test-library seeding,

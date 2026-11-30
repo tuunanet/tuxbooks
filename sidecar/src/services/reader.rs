@@ -20,7 +20,7 @@ pub async fn load_book_file(pool: &SqlitePool, book_id: i64) -> Result<Vec<u8>, 
 
 /// Build the EPUB reading session (Readium manifest + positions list) for a
 /// stored book. Called when the reader opens an EPUB; the renderer consumes
-/// the two documents over the `tuxbooks://` protocol like any Readium webpub.
+/// the two documents over the `exoshelf://` protocol like any Readium webpub.
 /// The session build runs in the sandboxed document worker (W-1).
 pub async fn load_epub_session(
     pool: &SqlitePool,
@@ -37,7 +37,7 @@ pub async fn load_epub_session(
 }
 
 /// Extract one EPUB ZIP member by (decoded, normalized) path, with its
-/// media type. Backs per-resource requests on the `tuxbooks://` protocol:
+/// media type. Backs per-resource requests on the `exoshelf://` protocol:
 /// chapter documents, images, stylesheets, and fonts referenced by the
 /// reading session's manifest. The extraction runs in the sandboxed
 /// document worker (W-1).
@@ -72,7 +72,7 @@ async fn epub_book(pool: &SqlitePool, book_id: i64) -> Result<crate::domain::Boo
 }
 
 /// Load a byte range of a stored book's source file, with the file's total
-/// size. Backs range requests on the `tuxbooks://` protocol (the reader
+/// size. Backs range requests on the `exoshelf://` protocol (the reader
 /// engines seek into large documents instead of reading them whole).
 ///
 /// An empty range (`length == 0`) reads to end of file; offsets beyond the

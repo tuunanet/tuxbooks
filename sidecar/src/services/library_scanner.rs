@@ -241,7 +241,7 @@ mod tests {
         write_file(&root.join("book.epub"), b"PK\x03\x04");
         write_file(&root.join("book.epub.bak"), b"PK\x03\x04");
         write_file(&root.join("book.pdf.bak"), b"%PDF-1.7");
-        write_file(&root.join(".book.epub.tuxbooks-0.tmp"), b"PK\x03\x04");
+        write_file(&root.join(".book.epub.exoshelf-0.tmp"), b"PK\x03\x04");
 
         let entries = scan_directory(root).unwrap();
         assert_eq!(entries.len(), 1);

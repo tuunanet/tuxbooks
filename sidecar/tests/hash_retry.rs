@@ -7,11 +7,11 @@ use chrono::{DateTime, Utc};
 use sqlx::SqlitePool;
 use tempfile::TempDir;
 
-use tuxbooks_lib::db::connection::init_pool;
-use tuxbooks_lib::domain::{IndexingRetry, NewBook};
-use tuxbooks_lib::repository::{books, identity_backfill, sync_issues};
-use tuxbooks_lib::services::hash_backfill;
-use tuxbooks_lib::sync::kind::SyncIssueKind;
+use exoshelf_lib::db::connection::init_pool;
+use exoshelf_lib::domain::{IndexingRetry, NewBook};
+use exoshelf_lib::repository::{books, identity_backfill, sync_issues};
+use exoshelf_lib::services::hash_backfill;
+use exoshelf_lib::sync::kind::SyncIssueKind;
 
 struct Env {
     _tmp: TempDir,
@@ -22,7 +22,7 @@ struct Env {
 impl Env {
     async fn new() -> Self {
         let tmp = tempfile::tempdir().unwrap();
-        let pool = init_pool(&tmp.path().join("tuxbooks.db")).await.unwrap();
+        let pool = init_pool(&tmp.path().join("exoshelf.db")).await.unwrap();
         let dir = tmp.path().join("library");
         std::fs::create_dir_all(&dir).unwrap();
         Self {

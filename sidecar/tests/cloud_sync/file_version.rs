@@ -3,10 +3,10 @@
 //! `blobs/books/` staging channel, and entity-level convergence.
 
 use crate::common::*;
+use exoshelf_lib::services::library_reconciler::{ImportOutcome, Reconciler};
+use exoshelf_lib::sync::file_version;
+use exoshelf_lib::sync::kind::SyncIssueKind;
 use sha2::{Digest, Sha256};
-use tuxbooks_lib::services::library_reconciler::{ImportOutcome, Reconciler};
-use tuxbooks_lib::sync::file_version;
-use tuxbooks_lib::sync::kind::SyncIssueKind;
 
 /// Three distinct, parseable committed EPUBs, so a rewrite is a genuine
 /// content change the real parser accepts.
@@ -33,7 +33,7 @@ async fn uid_of(device: &Device, name: &str) -> String {
 
 /// The identity both devices converge on after the aliases meet.
 async fn canonical_uid(device: &Device, uid: &str) -> String {
-    tuxbooks_lib::sync::identity::canonical_book_uid(&device.pool, uid)
+    exoshelf_lib::sync::identity::canonical_book_uid(&device.pool, uid)
         .await
         .unwrap()
 }
@@ -108,7 +108,7 @@ async fn mirrored_version(device: &Device, uid: &str) -> Option<(String, i64)> {
 
 fn staged_blob(folder: &Path, hash: &str, extension: &str) -> Option<PathBuf> {
     let blob = folder
-        .join("TuxBooks")
+        .join("ExoShelf")
         .join("blobs")
         .join("books")
         .join(format!("{hash}.{extension}"));
@@ -271,7 +271,7 @@ async fn local_file_deletion_publishes_nothing() {
 /// written or read.
 #[tokio::test(flavor = "multi_thread")]
 async fn oversize_file_records_an_issue_and_publishes_nothing() {
-    use tuxbooks_lib::sync::store::MAX_BOOK_BLOB_BYTES;
+    use exoshelf_lib::sync::store::MAX_BOOK_BLOB_BYTES;
 
     let sync_dir = tempfile::tempdir().unwrap();
     let device = device().await;

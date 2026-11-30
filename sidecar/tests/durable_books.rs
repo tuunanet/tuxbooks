@@ -7,15 +7,15 @@
 
 use std::path::{Path, PathBuf};
 
-use sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};
-use sqlx::SqlitePool;
-use tuxbooks_lib::db::connection::{init_pool, init_pool_recovering};
-use tuxbooks_lib::domain::NewBook;
-use tuxbooks_lib::error::AppError;
-use tuxbooks_lib::repository::{
+use exoshelf_lib::db::connection::{init_pool, init_pool_recovering};
+use exoshelf_lib::domain::NewBook;
+use exoshelf_lib::error::AppError;
+use exoshelf_lib::repository::{
     annotations, books, collections, metadata as metadata_repo, reading_progress,
 };
-use tuxbooks_lib::services::hash_backfill;
+use exoshelf_lib::services::hash_backfill;
+use sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};
+use sqlx::SqlitePool;
 
 const SHARED_UID: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 const RECOVERED_UID: &str = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
@@ -49,7 +49,7 @@ async fn pre_change_migrator(dir: &Path) -> sqlx::migrate::Migrator {
 }
 
 async fn pre_change_pool(dir: &Path) -> (PathBuf, SqlitePool) {
-    let db_path = dir.join("tuxbooks.db");
+    let db_path = dir.join("exoshelf.db");
     let pool = SqlitePoolOptions::new()
         .max_connections(1)
         .connect_with(
@@ -345,7 +345,7 @@ async fn upgrade_preserves_user_state_assigns_identity_and_writes_a_backup() {
 #[tokio::test]
 async fn migration_0026_resolves_identity_notices_and_0028_resolves_hash_failures() {
     let tmp = tempfile::tempdir().unwrap();
-    let db_path = tmp.path().join("tuxbooks.db");
+    let db_path = tmp.path().join("exoshelf.db");
     let fixture = SqlitePoolOptions::new()
         .max_connections(1)
         .connect_with(
@@ -427,7 +427,7 @@ async fn migration_0026_resolves_identity_notices_and_0028_resolves_hash_failure
 #[tokio::test]
 async fn migration_0028_resolves_only_the_hash_failure_rows() {
     let tmp = tempfile::tempdir().unwrap();
-    let db_path = tmp.path().join("tuxbooks.db");
+    let db_path = tmp.path().join("exoshelf.db");
     let fixture = SqlitePoolOptions::new()
         .max_connections(1)
         .connect_with(
@@ -490,7 +490,7 @@ async fn migration_0028_resolves_only_the_hash_failure_rows() {
 #[tokio::test]
 async fn the_0018_upgrade_unions_duplicate_progress_and_annotations() {
     let tmp = tempfile::tempdir().unwrap();
-    let db_path = tmp.path().join("tuxbooks.db");
+    let db_path = tmp.path().join("exoshelf.db");
     let fixture = SqlitePoolOptions::new()
         .max_connections(1)
         .connect_with(
@@ -697,7 +697,7 @@ fn sample(path: &str, title: &str, file_size: i64) -> NewBook {
 #[tokio::test]
 async fn background_hash_backfill_is_resumable_and_collapses_duplicate_bytes() {
     let tmp = tempfile::tempdir().unwrap();
-    let pool = init_pool(&tmp.path().join("tuxbooks.db")).await.unwrap();
+    let pool = init_pool(&tmp.path().join("exoshelf.db")).await.unwrap();
 
     let first_path = tmp.path().join("first.epub");
     let second_path = tmp.path().join("second.epub");
@@ -809,7 +809,7 @@ async fn background_hash_backfill_is_resumable_and_collapses_duplicate_bytes() {
 #[tokio::test]
 async fn an_unreadable_file_becomes_a_retrying_failure_without_a_relink_row() {
     let tmp = tempfile::tempdir().unwrap();
-    let pool = init_pool(&tmp.path().join("tuxbooks.db")).await.unwrap();
+    let pool = init_pool(&tmp.path().join("exoshelf.db")).await.unwrap();
 
     let missing = tmp.path().join("vanished.epub");
     let id = books::insert_book(&pool, &sample(&missing.to_string_lossy(), "Gone", 4))
@@ -844,7 +844,7 @@ async fn an_unreadable_file_becomes_a_retrying_failure_without_a_relink_row() {
 #[tokio::test]
 async fn the_0019_upgrade_unions_collections_metadata_and_last_opened() {
     let tmp = tempfile::tempdir().unwrap();
-    let db_path = tmp.path().join("tuxbooks.db");
+    let db_path = tmp.path().join("exoshelf.db");
     let fixture = SqlitePoolOptions::new()
         .max_connections(1)
         .connect_with(

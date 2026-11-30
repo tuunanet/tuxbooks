@@ -8,7 +8,7 @@ reading; `vendor/pagecurl-gl` is a first-party build input (see below).
 The GNOME Papers view source, kept at `vendor/papers` as a git submodule so the
 view-geometry port (ADR 0003) can read `libview/pps-view.c` and its callers.
 
-- Upstream: <https://github.com/tuxbooks/papers>, a fork of `GNOME/papers`.
+- Upstream: <https://github.com/exoshelf/papers>, a fork of `GNOME/papers`.
 - Pinned commit: `dd693ee21726fdc08b135183e104b67c0e59b332`, branch `tuxbooks`.
 - Licence: GPL-2.0-or-later. Compatible with TuxBooks' GPL-3.0-or-later.
 - Clone it with `git submodule update --init vendor/papers`.
@@ -31,4 +31,4 @@ before release.
 - Pinned commit: `8b72c2607c47f8f54cbfb34b346f21dd50baa714`, branch `main`.
 - Clone it with `git submodule update --init vendor/pagecurl-gl`.
 - The engine, texture, and shader decisions it must honor are recorded in its
-  `docs/research/tuxbooks-integration-findings.md`.
+  `docs/research/exoshelf-integration-findings.md`.

@@ -1,6 +1,6 @@
 # Cloud-folder sync
 
-TuxBooks can synchronize user-authored state between machines through a folder
+ExoShelf can synchronize user-authored state between machines through a folder
 that a cloud client already keeps in sync. Google Drive and Dropbox are the
 first targets; the app never calls either API. Any client that materializes a
 local folder works, including Nextcloud and Syncthing. Ubuntu One file storage
@@ -46,29 +46,29 @@ The catalog remains derived from the files each machine can see. A machine that
 has never imported a book can still hold that book's shared state; it applies
 the state when the content appears. A watched folder may itself be a mounted
 drive or a folder the cloud client syncs, and the client then copies the book
-files while TuxBooks syncs reading state separately. Each machine adds the
+files while ExoShelf syncs reading state separately. Each machine adds the
 folder once, because watched locations and absolute paths stay local.
 
 ## Choosing a sync folder
 
-A folder without a TuxBooks library is adopted directly. TuxBooks creates
-`TuxBooks/library.json`, binds this device to it, and re-baselines the local
+A folder without a ExoShelf library is adopted directly. ExoShelf creates
+`ExoShelf/library.json`, binds this device to it, and re-baselines the local
 durable state. This covers the normal first connection and the normal
 "detach, then choose a new folder" path. It does not show a mismatch prompt.
 
-A folder that already contains `TuxBooks/library.json` with a different
+A folder that already contains `ExoShelf/library.json` with a different
 library id belongs to an existing library. Settings offers two explicit
 choices:
 
 - **Use this library** merges this device's durable state into it. The local
   sync mirror, aliases, and operation bookkeeping are reset and re-baselined;
   local books, files, progress, annotations, and metadata stay.
-- **Start a new library here** moves the existing `TuxBooks` directory to a
-  sibling `TuxBooks.before-<timestamp>` and creates a fresh library at the
+- **Start a new library here** moves the existing `ExoShelf` directory to a
+  sibling `ExoShelf.before-<timestamp>` and creates a fresh library at the
   chosen path. Nothing is deleted. Other devices using the old folder must
   reconnect to the archived path.
 
-Detaching a device does not delete `TuxBooks/library.json`. Reconnecting to the
+Detaching a device does not delete `ExoShelf/library.json`. Reconnecting to the
 same folder is a normal reconnect. A copied sync folder is a different library
 only when its `library.json` id differs.
 
@@ -87,9 +87,9 @@ edit stays on the machine that wrote it; only library-side overrides, the
 values the format cannot store, travel through the state folder.
 
 The scanner, watcher, and identity sweep ignore `.bak` files and the hidden
-`*.tuxbooks-*.tmp` files. TuxBooks never deletes or overwrites an existing
+`*.exoshelf-*.tmp` files. ExoShelf never deletes or overwrites an existing
 backup. One deleted in a cloud-synced folder is gone everywhere that client
-syncs it, and TuxBooks cannot recreate the original; the next embed backs up
+syncs it, and ExoShelf cannot recreate the original; the next embed backs up
 the file as it exists at that moment, not its first version.
 
 ## Book identity
@@ -132,11 +132,11 @@ is failed when any of its locations failed.
 
 ## Folder layout
 
-The user picks a folder. TuxBooks uses a `TuxBooks` child unless the picked
-folder is already a TuxBooks sync folder:
+The user picks a folder. ExoShelf uses a `ExoShelf` child unless the picked
+folder is already a ExoShelf sync folder:
 
 ```
-<chosen folder>/TuxBooks/
+<chosen folder>/ExoShelf/
   library.json                 # schema, random library id, created_at
   devices/<device id>/device.json
   ops/<device id>/<wall>-<counter>-<op id>.json
@@ -158,7 +158,7 @@ Settings > Sync shows the stored name, or `This device` when none is stored.
 Its **Edit** dialog saves through `sync_set_device_name`. The sidecar trims
 it, rejects an empty name or over 80 characters, and stores it in `sync_meta`
 under `device_name`; connect defaults an unset name to the host name, else
-`TuxBooks`. Connect, every pass, and a name change rewrite the name in
+`ExoShelf`. Connect, every pass, and a name change rewrite the name in
 `devices/<device id>/device.json`. The name is display state, not identity.
 Operations and clocks key on the device id, and no merge or issue path reads
 it.
@@ -429,7 +429,7 @@ state unrecoverable, so it is not bolted on silently.
 
 ## Recovery
 
-The operation log is the backup. If a local database is lost, install TuxBooks,
+The operation log is the backup. If a local database is lost, install ExoShelf,
 connect the same folder, and import the books. Identity aliases and shared state
 reattach by content hash. Local state that never reached the folder is lost with
 the database, as with any local-first app; the 2-second dirty poll, the

@@ -8,7 +8,7 @@
  * `docs/PERFORMANCE.md` and are never asserted here.
  *
  * The import is driven through the renderer's own bridge (`page.evaluate`
- * → `window.tuxbooks.invoke`): the native folder dialog cannot be operated
+ * → `window.exoshelf.invoke`): the native folder dialog cannot be operated
  * from the automation surface (same rule as library-sync's "Locate File"
  * note), and this exercises the exact command the UI's Import Folder flow
  * issues, with progress events landing in the live grid.
@@ -62,9 +62,9 @@ test.describe("library scale (issue #61)", () => {
       (dir) =>
         (
           window as unknown as {
-            tuxbooks: { invoke(method: string, params: unknown): Promise<unknown> };
+            exoshelf: { invoke(method: string, params: unknown): Promise<unknown> };
           }
-        ).tuxbooks.invoke("import_paths", { paths: [dir] }),
+        ).exoshelf.invoke("import_paths", { paths: [dir] }),
       scaleCorpusDir,
     )) as Record<string, number>;
     expect(report).toMatchObject({ imported: SCALE_CORPUS_SIZE, skipped: 0 });
@@ -95,9 +95,9 @@ test.describe("library scale (issue #61)", () => {
       (dir) =>
         (
           window as unknown as {
-            tuxbooks: { invoke(method: string, params: unknown): Promise<unknown> };
+            exoshelf: { invoke(method: string, params: unknown): Promise<unknown> };
           }
-        ).tuxbooks.invoke("import_paths", { paths: [dir] }),
+        ).exoshelf.invoke("import_paths", { paths: [dir] }),
       scaleCorpusDir,
     )) as Record<string, number>;
     expect(second).toMatchObject({

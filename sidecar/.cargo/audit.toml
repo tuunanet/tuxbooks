@@ -17,7 +17,7 @@ ignore = [
   # page size differs (medium, fixed in libsqlite3-sys >=0.39.0). No sqlx
   # release admits 0.39 yet, so the fix rides a later sqlx upgrade. The
   # catalog defaults to the per-user
-  # `$XDG_DATA_HOME/com.tuxbooks.app/tuxbooks.db`; `TEST_DATABASE_PATH`
+  # `$XDG_DATA_HOME/com.exoshelf.app/exoshelf.db`; `TEST_DATABASE_PATH`
   # overrides it for tests and boot probes, and an unset XDG_DATA_HOME and
   # HOME fall back to the process cwd. Imported books are parsed as
   # EPUB/PDF and never opened as SQLite. Reaching the vulnerable path needs

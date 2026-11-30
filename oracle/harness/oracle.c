@@ -11,7 +11,7 @@
  * integer page sizes, page extents, GtkAdjustment values, and the document
  * point under the viewport centre (the focal anchor).
  *
- * Test-only. Never built or shipped with TuxBooks. See oracle/README.md.
+ * Test-only. Never built or shipped with ExoShelf. See oracle/README.md.
  *
  * Build: oracle/harness/build.sh
  * Run:   oracle/harness/build/oracle <fixtures-dir> [output.json]
@@ -522,7 +522,7 @@ main (int argc, char **argv)
   }
 
   fprintf (out, "{\n");
-  fprintf (out, "  \"schema\": \"tuxbooks.papers-oracle/2\",\n");
+  fprintf (out, "  \"schema\": \"exoshelf.papers-oracle/2\",\n");
   fprintf (out, "  \"papers_commit\": \"%s\",\n", ORACLE_PAPERS_COMMIT);
   fprintf (out, "  \"harness\": \"pps_view_gtk\",\n");
   fprintf (out, "  \"viewport\": {\"width\": %d, \"height\": %d},\n",

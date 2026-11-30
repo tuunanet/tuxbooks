@@ -53,7 +53,7 @@ function collectCargo() {
   const found = new Map();
   for (const line of raw.split("\n")) {
     const m = line.match(/^(\S+) v(\S+)/);
-    if (!m || m[1] === "tuxbooks") continue;
+    if (!m || m[1] === "exoshelf") continue;
     found.set(`${m[1]}@${m[2]}`, { name: m[1], version: m[2] });
   }
   return [...found.values()];
@@ -86,10 +86,10 @@ function buildBom(npmPackages, cargoPackages, timestamp) {
       timestamp,
       tools: {
         components: [
-          { type: "application", name: "tuxbooks-generate-sbom", version: packageJson.version },
+          { type: "application", name: "exoshelf-generate-sbom", version: packageJson.version },
         ],
       },
-      component: { type: "application", name: "tuxbooks", version: packageJson.version },
+      component: { type: "application", name: "exoshelf", version: packageJson.version },
     },
     components,
   };
@@ -128,7 +128,7 @@ function main() {
   const cargoPackages = collectCargo();
   const outDir = path.join(root, "dist-packages");
   mkdirSync(outDir, { recursive: true });
-  const outFile = path.join(outDir, `SBOM-tuxbooks-${packageJson.version}.cdx.json`);
+  const outFile = path.join(outDir, `SBOM-exoshelf-${packageJson.version}.cdx.json`);
   writeFileSync(
     outFile,
     `${JSON.stringify(buildBom(npmPackages, cargoPackages, new Date().toISOString()), null, 2)}\n`,

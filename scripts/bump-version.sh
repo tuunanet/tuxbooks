@@ -52,8 +52,8 @@ fi
 #   site/index.html — the homepage badge's version token (the badge text may
 #     wrap across lines, so match only the `vX.Y.Z &middot;` token); a
 #     prerelease skips this file.
-# sidecar/Cargo.lock is handled separately below (the tuxbooks package's own
-# entry is located by its preceding `name = "tuxbooks"` line).
+# sidecar/Cargo.lock is handled separately below (the exoshelf package's own
+# entry is located by its preceding `name = "exoshelf"` line).
 TARGET_FILES=()
 TARGET_PATTERNS=()
 TARGET_OLDVERS=()
@@ -90,21 +90,21 @@ for i in "${!TARGET_FILES[@]}"; do
     exit 1
   fi
 done
-LOCK_VERSION="$(awk '$0 == "name = \"tuxbooks\"" { getline; print $0 }' "$ROOT/sidecar/Cargo.lock")"
+LOCK_VERSION="$(awk '$0 == "name = \"exoshelf\"" { getline; print $0 }' "$ROOT/sidecar/Cargo.lock")"
 if [ "$LOCK_VERSION" != "version = \"$CURRENT\"" ]; then
-  echo "bump-version: sidecar/Cargo.lock tuxbooks entry does not carry the current version ($LOCK_VERSION) — fix the drift first" >&2
+  echo "bump-version: sidecar/Cargo.lock exoshelf entry does not carry the current version ($LOCK_VERSION) — fix the drift first" >&2
   exit 1
 fi
 
 # Rewrite Cargo.lock into a temp file, then the sed pass below, and only
 # then move it into place: the same no-half-applied-state guarantee. The
 # EXIT trap drops the temp file if anything between here and the mv fails.
-# Only the tuxbooks package's own version entry is touched — the state
+# Only the exoshelf package's own version entry is touched — the state
 # machine pairs each `name = "…"` with the version line that follows it.
 trap 'rm -f "$ROOT/sidecar/Cargo.lock.tmp"' EXIT
 awk -v current="version = \"$CURRENT\"" -v replacement="version = \"$NEW\"" '
-  $0 == "name = \"tuxbooks\"" { in_tuxbooks = 1; print; next }
-  in_tuxbooks && $1 == "version" { print replacement; in_tuxbooks = 0; next }
+  $0 == "name = \"exoshelf\"" { in_exoshelf = 1; print; next }
+  in_exoshelf && $1 == "version" { print replacement; in_exoshelf = 0; next }
   { print }
 ' "$ROOT/sidecar/Cargo.lock" > "$ROOT/sidecar/Cargo.lock.tmp"
 
@@ -143,8 +143,8 @@ for version_line in "${version_files[@]}"; do
     status=1
   fi
 done
-if [ "$(awk '$0 == "name = \"tuxbooks\"" { getline; print $0 }' "$ROOT/sidecar/Cargo.lock")" != "version = \"$NEW\"" ]; then
-  echo "bump-version: sidecar/Cargo.lock tuxbooks entry does not report $NEW after the edit" >&2
+if [ "$(awk '$0 == "name = \"exoshelf\"" { getline; print $0 }' "$ROOT/sidecar/Cargo.lock")" != "version = \"$NEW\"" ]; then
+  echo "bump-version: sidecar/Cargo.lock exoshelf entry does not report $NEW after the edit" >&2
   status=1
 fi
 if [ "$status" -ne 0 ]; then

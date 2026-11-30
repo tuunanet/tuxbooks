@@ -27,7 +27,7 @@ const pdfiumWasmFile = path.resolve(
   "node_modules/@embedpdf/pdfium/dist/pdfium.wasm",
 );
 const pdfiumWasmUrl: Plugin = {
-  name: "tuxbooks:pdfium-wasm-url",
+  name: "exoshelf:pdfium-wasm-url",
   resolveId(id: string) {
     return id === "virtual:pdfium-wasm-url" ? id : null;
   },
@@ -50,7 +50,7 @@ export default defineConfig({
   plugins: lazyPlugins(() => [react(), tailwindcss(), pdfiumWasmUrl]),
   clearScreen: false,
   define: {
-    __TUXBOOKS_VERSION__: JSON.stringify(appVersion),
+    __EXOSHELF_VERSION__: JSON.stringify(appVersion),
   },
   // Electron loads the built renderer over file:// — absolute asset URLs
   // would resolve to the filesystem root, so assets must stay relative.

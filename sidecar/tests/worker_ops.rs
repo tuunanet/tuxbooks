@@ -3,8 +3,8 @@
 
 use std::path::PathBuf;
 
-use tuxbooks_lib::limits::ResourceLimits;
-use tuxbooks_lib::worker::client::{WorkerClient, WorkerError};
+use exoshelf_lib::limits::ResourceLimits;
+use exoshelf_lib::worker::client::{WorkerClient, WorkerError};
 
 fn client() -> WorkerClient {
     WorkerClient::locate().expect("worker binary built by cargo test")
@@ -98,7 +98,7 @@ fn pdf_parse_rejects_garbage_as_a_typed_parse_error() {
 #[test]
 fn pdf_cover_renders_when_pdfium_is_available() {
     let dirs = vec![PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("pdfium")];
-    if !tuxbooks_lib::pdf::render::pdfium_is_available(&dirs) {
+    if !exoshelf_lib::pdf::render::pdfium_is_available(&dirs) {
         eprintln!("skipping: no pdfium library fetched (just fetch-pdfium)");
         return;
     }

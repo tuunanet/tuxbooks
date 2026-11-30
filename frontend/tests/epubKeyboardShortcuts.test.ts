@@ -25,7 +25,7 @@ describe("epub keyboard shortcuts bridge", () => {
 
   it("forwards the reader combos with Ctrl and Meta variants", () => {
     const [peripheral] = buildKeyboardPeripherals();
-    expect(peripheral?.type).toBe("tuxbooks_shortcut");
+    expect(peripheral?.type).toBe("exoshelf_shortcut");
     const combos = peripheral!.keyCombos;
 
     // mod+shift+h (highlights panel): H is keyCode 72.
@@ -58,7 +58,7 @@ describe("epub keyboard shortcuts bridge", () => {
     window.addEventListener("keydown", listener);
     try {
       dispatchForwardedShortcut({
-        type: "tuxbooks_shortcut",
+        type: "exoshelf_shortcut",
         timestamp: 0,
         key: "h",
         code: "KeyH",
@@ -85,7 +85,7 @@ describe("epub keyboard shortcuts bridge", () => {
     window.addEventListener("keydown", listener);
     try {
       dispatchForwardedShortcut({
-        type: "tuxbooks_shortcut",
+        type: "exoshelf_shortcut",
         timestamp: 0,
         key: "arrowright",
         code: "ArrowRight",

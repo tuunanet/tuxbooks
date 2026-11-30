@@ -46,21 +46,21 @@ function flush(): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, 0));
 }
 
-const USAGE_HINT_LINE = "Run 'tuxbooks --help' for usage.";
+const USAGE_HINT_LINE = "Run 'exoshelf --help' for usage.";
 
 describe("command recognition", () => {
   it("recognizes the help and version flags in both spellings", () => {
     for (const flag of ["-h", "--help"]) {
       const { deps, out, err, exits } = harness();
-      expect(runCli(["tuxbooks", flag], deps)).toBe(true);
-      expect(out.join("\n")).toContain("Usage: tuxbooks [options]");
+      expect(runCli(["exoshelf", flag], deps)).toBe(true);
+      expect(out.join("\n")).toContain("Usage: exoshelf [options]");
       expect(err).toEqual([]);
       expect(exits).toEqual([0]);
     }
     for (const flag of ["-v", "--version"]) {
       const { deps, out, err, exits } = harness();
-      expect(runCli(["tuxbooks", flag], deps)).toBe(true);
-      expect(out).toEqual(["tuxbooks 1.2.3"]);
+      expect(runCli(["exoshelf", flag], deps)).toBe(true);
+      expect(out).toEqual(["exoshelf 1.2.3"]);
       expect(err).toEqual([]);
       expect(exits).toEqual([0]);
     }
@@ -68,16 +68,16 @@ describe("command recognition", () => {
 
   it("lets help win over version, usage errors, and actions in any order", () => {
     const cases = [
-      ["tuxbooks", "--version", "--help"],
-      ["tuxbooks", "--bogus", "--help"],
-      ["tuxbooks", "--help", "--reset-data"],
-      ["tuxbooks", "--dry-run", "-h"],
+      ["exoshelf", "--version", "--help"],
+      ["exoshelf", "--bogus", "--help"],
+      ["exoshelf", "--help", "--reset-data"],
+      ["exoshelf", "--dry-run", "-h"],
       ["electron", ".", "--bogus", "-h"],
     ];
     for (const argv of cases) {
       const { deps, out, err, exits, calls } = harness();
       expect(runCli(argv, deps)).toBe(true);
-      expect(out.join("\n")).toContain("Usage: tuxbooks [options]");
+      expect(out.join("\n")).toContain("Usage: exoshelf [options]");
       expect(err).toEqual([]);
       expect(exits).toEqual([0]);
       expect(calls).toEqual({ dryRun: 0, resetData: 0 });
@@ -86,13 +86,13 @@ describe("command recognition", () => {
 
   it("lets version win over usage errors and actions", () => {
     const cases = [
-      ["tuxbooks", "--bogus", "-v"],
-      ["tuxbooks", "--dry-run", "--version"],
+      ["exoshelf", "--bogus", "-v"],
+      ["exoshelf", "--dry-run", "--version"],
     ];
     for (const argv of cases) {
       const { deps, out, err, exits, calls } = harness();
       expect(runCli(argv, deps)).toBe(true);
-      expect(out).toEqual(["tuxbooks 1.2.3"]);
+      expect(out).toEqual(["exoshelf 1.2.3"]);
       expect(err).toEqual([]);
       expect(exits).toEqual([0]);
       expect(calls).toEqual({ dryRun: 0, resetData: 0 });
@@ -101,16 +101,16 @@ describe("command recognition", () => {
 
   it("rejects unknown options, clustered short flags, and option values", () => {
     const cases: [string[], string][] = [
-      [["tuxbooks", "--bogus"], "unknown option '--bogus'"],
-      [["tuxbooks", "-hv"], "unknown option '-hv'"],
-      [["tuxbooks", "--reset-data=1"], "option '--reset-data' does not take a value"],
-      [["tuxbooks", "--help=1"], "option '--help' does not take a value"],
+      [["exoshelf", "--bogus"], "unknown option '--bogus'"],
+      [["exoshelf", "-hv"], "unknown option '-hv'"],
+      [["exoshelf", "--reset-data=1"], "option '--reset-data' does not take a value"],
+      [["exoshelf", "--help=1"], "option '--help' does not take a value"],
     ];
     for (const [argv, reason] of cases) {
       const { deps, out, err, exits, calls } = harness();
       expect(runCli(argv, deps)).toBe(true);
       expect(out).toEqual([]);
-      expect(err).toEqual([`tuxbooks: ${reason}`, USAGE_HINT_LINE]);
+      expect(err).toEqual([`exoshelf: ${reason}`, USAGE_HINT_LINE]);
       expect(exits).toEqual([2]);
       expect(calls).toEqual({ dryRun: 0, resetData: 0 });
     }
@@ -118,21 +118,21 @@ describe("command recognition", () => {
 
   it("reports the first usage error when several options are bad", () => {
     const multi = harness();
-    expect(runCli(["tuxbooks", "--bogus", "--worse"], multi.deps)).toBe(true);
-    expect(multi.err).toEqual(["tuxbooks: unknown option '--bogus'", USAGE_HINT_LINE]);
+    expect(runCli(["exoshelf", "--bogus", "--worse"], multi.deps)).toBe(true);
+    expect(multi.err).toEqual(["exoshelf: unknown option '--bogus'", USAGE_HINT_LINE]);
     expect(multi.exits).toEqual([2]);
 
     const withAction = harness();
-    expect(runCli(["tuxbooks", "--dry-run", "--bogus"], withAction.deps)).toBe(true);
-    expect(withAction.err).toEqual(["tuxbooks: unknown option '--bogus'", USAGE_HINT_LINE]);
+    expect(runCli(["exoshelf", "--dry-run", "--bogus"], withAction.deps)).toBe(true);
+    expect(withAction.err).toEqual(["exoshelf: unknown option '--bogus'", USAGE_HINT_LINE]);
     expect(withAction.calls).toEqual({ dryRun: 0, resetData: 0 });
     expect(withAction.exits).toEqual([2]);
   });
 
   it("runs the non-destructive dry run when both action flags are given", () => {
     const cases = [
-      ["tuxbooks", "--dry-run", "--reset-data"],
-      ["tuxbooks", "--reset-data", "--dry-run"],
+      ["exoshelf", "--dry-run", "--reset-data"],
+      ["exoshelf", "--reset-data", "--dry-run"],
     ];
     for (const argv of cases) {
       const { deps, out, err, exits, calls } = harness();
@@ -146,9 +146,9 @@ describe("command recognition", () => {
 
   it("starts the GUI when only positionals are given", () => {
     const cases = [
-      ["tuxbooks"],
+      ["exoshelf"],
       ["electron", "."],
-      ["tuxbooks", "book.epub"],
+      ["exoshelf", "book.epub"],
       ["electron", "/path/main.cjs", "book.epub"],
     ];
     for (const argv of cases) {
@@ -163,7 +163,7 @@ describe("command recognition", () => {
 
   it("treats a lone dash as a positional, not an option", () => {
     const { deps, out, err, exits, calls } = harness();
-    expect(runCli(["tuxbooks", "-"], deps)).toBe(false);
+    expect(runCli(["exoshelf", "-"], deps)).toBe(false);
     expect(out).toEqual([]);
     expect(err).toEqual([]);
     expect(exits).toEqual([]);
@@ -172,23 +172,23 @@ describe("command recognition", () => {
 
   it("stops option parsing at the end-of-options marker", () => {
     const guiHelp = harness();
-    expect(runCli(["tuxbooks", "--", "--help"], guiHelp.deps)).toBe(false);
+    expect(runCli(["exoshelf", "--", "--help"], guiHelp.deps)).toBe(false);
     expect(guiHelp.out).toEqual([]);
     expect(guiHelp.exits).toEqual([]);
 
     const guiError = harness();
-    expect(runCli(["tuxbooks", "--", "--bogus"], guiError.deps)).toBe(false);
+    expect(runCli(["exoshelf", "--", "--bogus"], guiError.deps)).toBe(false);
     expect(guiError.err).toEqual([]);
     expect(guiError.exits).toEqual([]);
 
     const action = harness();
-    expect(runCli(["tuxbooks", "--dry-run", "--", "--reset-data"], action.deps)).toBe(true);
+    expect(runCli(["exoshelf", "--dry-run", "--", "--reset-data"], action.deps)).toBe(true);
     expect(action.calls).toEqual({ dryRun: 1, resetData: 0 });
     expect(action.exits).toEqual([0]);
 
     const help = harness();
-    expect(runCli(["tuxbooks", "--help", "--"], help.deps)).toBe(true);
-    expect(help.out.join("\n")).toContain("Usage: tuxbooks [options]");
+    expect(runCli(["exoshelf", "--help", "--"], help.deps)).toBe(true);
+    expect(help.out.join("\n")).toContain("Usage: exoshelf [options]");
     expect(help.exits).toEqual([0]);
   });
 
@@ -197,7 +197,7 @@ describe("command recognition", () => {
     expect(
       runCli(
         [
-          "tuxbooks",
+          "exoshelf",
           "--",
           "--force-gpu-mem-available-mb=256",
           "--enable-unsafe-swiftshader",
@@ -217,7 +217,7 @@ describe("command recognition", () => {
 
     // An action before the separator wins and forwards nothing.
     const action = harness();
-    expect(runCli(["tuxbooks", "--dry-run", "--", "--disable-gpu"], action.deps)).toBe(true);
+    expect(runCli(["exoshelf", "--dry-run", "--", "--disable-gpu"], action.deps)).toBe(true);
     expect(action.calls).toEqual({ dryRun: 1, resetData: 0 });
     expect(action.forwarded).toEqual([]);
     expect(action.exits).toEqual([0]);
@@ -225,7 +225,7 @@ describe("command recognition", () => {
 
   it("passes launcher Chromium switches through without treating them as unknown", () => {
     const launcherArgs = [
-      "tuxbooks",
+      "exoshelf",
       "--no-sandbox",
       "--ozone-platform=x11",
       "--force-device-scale-factor=2",
@@ -243,8 +243,8 @@ describe("command recognition", () => {
 
     // Near-miss typos in the pass-through list stay strict.
     const typo = harness();
-    expect(runCli(["tuxbooks", "--no-sandbos"], typo.deps)).toBe(true);
-    expect(typo.err).toEqual(["tuxbooks: unknown option '--no-sandbos'", USAGE_HINT_LINE]);
+    expect(runCli(["exoshelf", "--no-sandbos"], typo.deps)).toBe(true);
+    expect(typo.err).toEqual(["exoshelf: unknown option '--no-sandbos'", USAGE_HINT_LINE]);
     expect(typo.exits).toEqual([2]);
   });
 });
@@ -252,11 +252,11 @@ describe("command recognition", () => {
 describe("runCli", () => {
   it("prints the exact help text to stdout and exits 0", () => {
     const { deps, out, err, exits, calls } = harness();
-    expect(runCli(["tuxbooks", "--help"], deps)).toBe(true);
+    expect(runCli(["exoshelf", "--help"], deps)).toBe(true);
     expect(out).toEqual([
-      `Usage: tuxbooks [options]
+      `Usage: exoshelf [options]
 
-TuxBooks: a local-first ebook library and reader.
+ExoShelf: a local-first ebook library and reader.
 
 Options:
   -h, --help     Show this help and exit
@@ -264,7 +264,7 @@ Options:
   --dry-run      Print app data locations and sizes; change nothing
   --reset-data   Clear app data and caches; never touch book files
   -- <switches>  Pass every following switch to Chromium
-                 (e.g. tuxbooks -- --force-gpu-mem-available-mb=256)`,
+                 (e.g. exoshelf -- --force-gpu-mem-available-mb=256)`,
     ]);
     expect(err).toEqual([]);
     expect(exits).toEqual([0]);
@@ -273,33 +273,33 @@ Options:
 
   it("prints the version with the injected version string and exits 0", () => {
     const { deps, out, err, exits } = harness();
-    expect(runCli(["tuxbooks", "--version"], deps)).toBe(true);
-    expect(out).toEqual(["tuxbooks 1.2.3"]);
+    expect(runCli(["exoshelf", "--version"], deps)).toBe(true);
+    expect(out).toEqual(["exoshelf 1.2.3"]);
     expect(err).toEqual([]);
     expect(exits).toEqual([0]);
   });
 
   it("prints an unknown option and the usage hint to stderr and exits 2", () => {
     const { deps, out, err, exits, calls } = harness();
-    expect(runCli(["tuxbooks", "--bogus"], deps)).toBe(true);
+    expect(runCli(["exoshelf", "--bogus"], deps)).toBe(true);
     expect(out).toEqual([]);
-    expect(err).toEqual(["tuxbooks: unknown option '--bogus'", USAGE_HINT_LINE]);
+    expect(err).toEqual(["exoshelf: unknown option '--bogus'", USAGE_HINT_LINE]);
     expect(exits).toEqual([2]);
     expect(calls).toEqual({ dryRun: 0, resetData: 0 });
   });
 
   it("prints a value-on-boolean failure the same way and exits 2", () => {
     const { deps, out, err, exits, calls } = harness();
-    expect(runCli(["tuxbooks", "--reset-data=1"], deps)).toBe(true);
+    expect(runCli(["exoshelf", "--reset-data=1"], deps)).toBe(true);
     expect(out).toEqual([]);
-    expect(err).toEqual(["tuxbooks: option '--reset-data' does not take a value", USAGE_HINT_LINE]);
+    expect(err).toEqual(["exoshelf: option '--reset-data' does not take a value", USAGE_HINT_LINE]);
     expect(exits).toEqual([2]);
     expect(calls).toEqual({ dryRun: 0, resetData: 0 });
   });
 
   it("runs the dry run, skips the reset, and exits 0", () => {
     const { deps, out, err, exits, calls } = harness();
-    expect(runCli(["tuxbooks", "--dry-run"], deps)).toBe(true);
+    expect(runCli(["exoshelf", "--dry-run"], deps)).toBe(true);
     expect(calls).toEqual({ dryRun: 1, resetData: 0 });
     expect(out).toEqual([]);
     expect(err).toEqual([]);
@@ -308,14 +308,14 @@ Options:
 
   it("prefers the dry run over reset-data when both are given", () => {
     const { deps, exits, calls } = harness();
-    expect(runCli(["tuxbooks", "--dry-run", "--reset-data"], deps)).toBe(true);
+    expect(runCli(["exoshelf", "--dry-run", "--reset-data"], deps)).toBe(true);
     expect(calls).toEqual({ dryRun: 1, resetData: 0 });
     expect(exits).toEqual([0]);
   });
 
   it("runs reset-data and exits 0 when it succeeds", async () => {
     const { deps, err, exits, calls } = harness();
-    expect(runCli(["tuxbooks", "--reset-data"], deps)).toBe(true);
+    expect(runCli(["exoshelf", "--reset-data"], deps)).toBe(true);
     expect(calls).toEqual({ dryRun: 0, resetData: 1 });
     expect(exits).toEqual([]);
     await flush();
@@ -329,16 +329,16 @@ Options:
         throw new Error("boom");
       },
     });
-    expect(runCli(["tuxbooks", "--reset-data"], deps)).toBe(true);
+    expect(runCli(["exoshelf", "--reset-data"], deps)).toBe(true);
     await flush();
     expect(out).toEqual([]);
-    expect(err).toEqual(["TuxBooks could not reset app data: boom"]);
+    expect(err).toEqual(["ExoShelf could not reset app data: boom"]);
     expect(exits).toEqual([1]);
   });
 
   it("starts the GUI for a plain launch and touches nothing", () => {
     const { deps, out, err, exits, calls } = harness();
-    expect(runCli(["tuxbooks"], deps)).toBe(false);
+    expect(runCli(["exoshelf"], deps)).toBe(false);
     expect(runCli(["electron", "."], deps)).toBe(false);
     expect(out).toEqual([]);
     expect(err).toEqual([]);

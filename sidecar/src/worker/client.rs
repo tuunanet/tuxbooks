@@ -87,10 +87,10 @@ impl WorkerClient {
         Self { binary_path }
     }
 
-    /// `TUXBOOKS_WORKER` override, then the executable's directory (packaged
+    /// `EXOSHELF_WORKER` override, then the executable's directory (packaged
     /// layout: the worker sits next to the sidecar), then the dev target dirs.
     pub fn locate() -> Result<Self, WorkerError> {
-        if let Ok(override_path) = std::env::var("TUXBOOKS_WORKER") {
+        if let Ok(override_path) = std::env::var("EXOSHELF_WORKER") {
             if !override_path.is_empty() {
                 return Ok(Self::new(PathBuf::from(override_path)));
             }
@@ -98,18 +98,18 @@ impl WorkerClient {
         let mut candidates: Vec<PathBuf> = Vec::new();
         if let Ok(exe) = std::env::current_exe() {
             if let Some(dir) = exe.parent() {
-                candidates.push(dir.join("tuxbooks-worker"));
+                candidates.push(dir.join("exoshelf-worker"));
             }
         }
         candidates
-            .push(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("target/debug/tuxbooks-worker"));
+            .push(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("target/debug/exoshelf-worker"));
         candidates
-            .push(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("target/release/tuxbooks-worker"));
+            .push(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("target/release/exoshelf-worker"));
         candidates
             .into_iter()
             .find(|candidate| candidate.exists())
             .map(WorkerClient::new)
-            .ok_or_else(|| WorkerError::Unavailable("tuxbooks-worker binary not found".into()))
+            .ok_or_else(|| WorkerError::Unavailable("exoshelf-worker binary not found".into()))
     }
 
     /// Deadline for one job: the parse budget plus a small spawn margin, so

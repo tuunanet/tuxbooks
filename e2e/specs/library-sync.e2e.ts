@@ -45,7 +45,7 @@ interface LibraryBook {
 }
 
 async function invoke<T>(page: Page, method: string, params: Record<string, unknown>): Promise<T> {
-  return (await page.evaluate(([name, args]) => window.tuxbooks!.invoke(name as string, args), [
+  return (await page.evaluate(([name, args]) => window.exoshelf!.invoke(name as string, args), [
     method,
     params,
   ] as [string, Record<string, unknown>])) as T;
@@ -62,7 +62,7 @@ async function missingOverlays(page: Page): Promise<number> {
   return page.evaluate(() => document.querySelectorAll('[data-testid="book-card-missing"]').length);
 }
 
-test.describe("tuxbooks filesystem synchronization", () => {
+test.describe("exoshelf filesystem synchronization", () => {
   test.beforeEach(async ({ page }) => {
     await expect(page.getByTestId("app-shell")).toBeVisible({ timeout: 30000 });
     // File order matters: a previous spec may leave the app on a detail view.
@@ -137,7 +137,7 @@ test.describe("tuxbooks filesystem synchronization", () => {
 
     // The native dialog cannot be driven from the automation surface, so import via the bridge.
     const report = (await page.evaluate(
-      (file) => window.tuxbooks!.invoke("import_paths", { paths: [file] }),
+      (file) => window.exoshelf!.invoke("import_paths", { paths: [file] }),
       first,
     )) as { imported: number; failed: unknown[]; watched: string[] };
     expect(report.failed).toEqual([]);
@@ -167,7 +167,7 @@ test.describe("tuxbooks filesystem synchronization", () => {
       .toBe(seededLibraryBookCount + 2);
 
     await page.evaluate(
-      (dir) => window.tuxbooks!.invoke("unwatch_locations", { paths: [dir] }),
+      (dir) => window.exoshelf!.invoke("unwatch_locations", { paths: [dir] }),
       shelf,
     );
     await expect
@@ -187,7 +187,7 @@ test.describe("tuxbooks filesystem synchronization", () => {
     const before = readFileSync(shelfBook);
 
     const report = (await page.evaluate(
-      (dir) => window.tuxbooks!.invoke("import_paths", { paths: [dir] }),
+      (dir) => window.exoshelf!.invoke("import_paths", { paths: [dir] }),
       shelf,
     )) as { imported: number; failed: unknown[] };
     expect(report).toMatchObject({ imported: 1, failed: [] });
@@ -243,7 +243,7 @@ test.describe("tuxbooks filesystem synchronization", () => {
 
     const importFolder = (dir: string) =>
       page.evaluate(
-        (folder) => window.tuxbooks!.invoke("import_paths", { paths: [folder] }),
+        (folder) => window.exoshelf!.invoke("import_paths", { paths: [folder] }),
         dir,
       ) as Promise<{
         imported: number;

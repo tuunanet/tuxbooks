@@ -44,7 +44,7 @@ async fn a_remote_op_wakes_the_engine_without_the_pass_interval() {
     // watch covers it and no file event is lost to a late registration.
     let remote_dir = sync_dir
         .path()
-        .join("TuxBooks")
+        .join("ExoShelf")
         .join("ops")
         .join(REVIEW_DEVICE);
     std::fs::create_dir_all(&remote_dir).unwrap();

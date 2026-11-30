@@ -447,7 +447,7 @@ fn default_device_name() -> String {
                 .map(|name| name.trim().to_string())
                 .filter(|name| !name.is_empty())
         })
-        .unwrap_or_else(|| "TuxBooks".to_string())
+        .unwrap_or_else(|| "ExoShelf".to_string())
 }
 
 #[cfg(test)]

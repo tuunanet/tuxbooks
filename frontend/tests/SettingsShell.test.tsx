@@ -182,10 +182,10 @@ describe("SettingsShell", () => {
     // Guards against re-adding import UI to General: the Folders tab owns
     // watched folders, and the header menu owns importing.
     const rows = screen.getByTestId("settings-rows");
-    expect(rows).toHaveTextContent(`TuxBooks ${__TUXBOOKS_VERSION__}`);
+    expect(rows).toHaveTextContent(`ExoShelf ${__EXOSHELF_VERSION__}`);
     expect(within(rows).getByRole("link", { name: /View releases/ })).toHaveAttribute(
       "href",
-      "https://github.com/tuunanet/tuxbooks/releases",
+      "https://github.com/tuunanet/exoshelf/releases",
     );
     expect(within(rows).getByText("Books")).toBeInTheDocument();
     expect(within(rows).getByText("Collections")).toBeInTheDocument();

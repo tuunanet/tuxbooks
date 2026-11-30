@@ -60,7 +60,7 @@ async fn metadata_with_a_missing_or_oversized_cover_still_applies() {
     let sync_dir = tempfile::tempdir().unwrap();
     let a = device().await;
     connect(&a, sync_dir.path()).await;
-    let root = sync_dir.path().join("TuxBooks");
+    let root = sync_dir.path().join("ExoShelf");
     let device = "f".repeat(32);
     let book_uid = "a".repeat(32);
     let missing_cover = "0123456789abcdef.png";

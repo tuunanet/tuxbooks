@@ -122,7 +122,7 @@ export function MetadataPanel({ book, curation }: MetadataPanelProps) {
                   The first save creates a one-time <span className="font-mono">.bak</span> copy
                   next to the book; later saves keep it. If the book folder is cloud-synced, the
                   backup travels with it, and deleting it there removes it on every machine.
-                  TuxBooks cannot recreate the original after that.
+                  ExoShelf cannot recreate the original after that.
                 </p>
               </div>
             </div>

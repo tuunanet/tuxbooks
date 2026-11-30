@@ -99,7 +99,7 @@ type FarResult = {
 };
 
 type FarGlobals = typeof globalThis & {
-  __tuxbooksFarDrag?: {
+  __exoshelfFarDrag?: {
     stop(): void;
     done: Promise<FarRawResult>;
   };
@@ -329,7 +329,7 @@ async function startSampler(page: Page): Promise<void> {
   await page.evaluate(
     ({ sampleMs, stopTimeoutMs }) => {
       const globals = globalThis as FarGlobals;
-      globals.__tuxbooksFarDrag?.stop();
+      globals.__exoshelfFarDrag?.stop();
       const container = document.querySelector<HTMLElement>("[data-testid=reader-content]");
       if (!container) throw new Error("PDF scroll container not found");
 
@@ -410,7 +410,7 @@ async function startSampler(page: Page): Promise<void> {
         }
       }, sampleMs);
 
-      globals.__tuxbooksFarDrag = {
+      globals.__exoshelfFarDrag = {
         stop() {
           stopped = true;
           stopRequestedAt = performance.now();
@@ -428,7 +428,7 @@ async function startSampler(page: Page): Promise<void> {
 async function stopSampler(page: Page): Promise<FarResult> {
   const raw = await page.evaluate(() => {
     const globals = globalThis as FarGlobals;
-    const handle = globals.__tuxbooksFarDrag;
+    const handle = globals.__exoshelfFarDrag;
     if (!handle) throw new Error("far-drag sampler was never started");
     handle.stop();
     return handle.done;
@@ -446,9 +446,9 @@ test.describe("far native scrollbar capture", () => {
     await page.evaluate(() => {
       const api = (
         globalThis as typeof globalThis & {
-          tuxbooksPdfZoomLog?: { enable(): void; clear(): void };
+          exoshelfPdfZoomLog?: { enable(): void; clear(): void };
         }
-      ).tuxbooksPdfZoomLog;
+      ).exoshelfPdfZoomLog;
       api?.enable();
       api?.clear();
     });
@@ -456,9 +456,9 @@ test.describe("far native scrollbar capture", () => {
     await page.evaluate(() => {
       const api = (
         globalThis as typeof globalThis & {
-          tuxbooksPdfZoomLog?: { clear(): void };
+          exoshelfPdfZoomLog?: { clear(): void };
         }
-      ).tuxbooksPdfZoomLog;
+      ).exoshelfPdfZoomLog;
       api?.clear();
     });
     await firstCanvas(page);
@@ -536,9 +536,9 @@ test.describe("far native scrollbar capture", () => {
     const zoomLogRaw = await page.evaluate(() => {
       const api = (
         globalThis as typeof globalThis & {
-          tuxbooksPdfZoomLog?: { dump(): string };
+          exoshelfPdfZoomLog?: { dump(): string };
         }
-      ).tuxbooksPdfZoomLog;
+      ).exoshelfPdfZoomLog;
       return api?.dump() ?? null;
     });
     const zoomLog = zoomLogRaw ? JSON.parse(zoomLogRaw) : null;

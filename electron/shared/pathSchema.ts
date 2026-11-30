@@ -325,18 +325,18 @@ export function isValidLibraryLocationId(value: unknown): value is number {
 
 /** The only ipcMain channels the preload may touch. */
 export const IPC_CHANNELS = {
-  invoke: "tuxbooks:invoke",
-  dialog: "tuxbooks:dialog",
-  reveal: "tuxbooks:reveal",
-  storageReport: "tuxbooks:storage-report",
-  openDataFolder: "tuxbooks:open-data-folder",
-  openLibraryLocation: "tuxbooks:open-library-location",
-  openSyncFolder: "tuxbooks:open-sync-folder",
-  copyDataPath: "tuxbooks:copy-data-path",
-  copyLibraryLocationPath: "tuxbooks:copy-library-location-path",
-  copyText: "tuxbooks:copy-text",
-  clearCache: "tuxbooks:clear-cache",
-  event: "tuxbooks:event",
+  invoke: "exoshelf:invoke",
+  dialog: "exoshelf:dialog",
+  reveal: "exoshelf:reveal",
+  storageReport: "exoshelf:storage-report",
+  openDataFolder: "exoshelf:open-data-folder",
+  openLibraryLocation: "exoshelf:open-library-location",
+  openSyncFolder: "exoshelf:open-sync-folder",
+  copyDataPath: "exoshelf:copy-data-path",
+  copyLibraryLocationPath: "exoshelf:copy-library-location-path",
+  copyText: "exoshelf:copy-text",
+  clearCache: "exoshelf:clear-cache",
+  event: "exoshelf:event",
 } as const;
 
 /**
@@ -347,7 +347,7 @@ export const IPC_CHANNELS = {
  */
 export const PRIVILEGED_SCHEMES = [
   {
-    scheme: "tuxbooks",
+    scheme: "exoshelf",
     privileges: {
       standard: true,
       secure: true,

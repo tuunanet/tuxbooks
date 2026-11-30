@@ -1,5 +1,5 @@
 {
-  "schema": "tuxbooks.papers-oracle/2",
+  "schema": "exoshelf.papers-oracle/2",
   "papers_commit": "dd693ee21726fdc08b135183e104b67c0e59b332",
   "harness": "pps_view_gtk",
   "viewport": {"width": 1024, "height": 768},

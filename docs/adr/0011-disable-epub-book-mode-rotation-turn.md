@@ -3,7 +3,7 @@
 Status: accepted
 Date: 2026-10-27
 Decides: whether the EPUB book-mode turn animates in Stage 1, and what any future animated EPUB turn has to solve
-Relates to: spec `tuxbooks-9pr`, `tuxbooks-9pr.7`, `tuxbooks-2ir`, `docs/EPUB.md`, pagecurl-gl `docs/research/tuxbooks-integration-findings.md`
+Relates to: spec `tuxbooks-9pr`, `tuxbooks-9pr.7`, `tuxbooks-2ir`, `docs/EPUB.md`, pagecurl-gl `docs/research/exoshelf-integration-findings.md`
 
 ## Context
 

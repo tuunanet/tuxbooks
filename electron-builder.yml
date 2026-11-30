@@ -2,18 +2,18 @@
 # The deb/pacman/AppImage artifact set, the version source of truth
 # (package.json version), and the packaging-gate philosophy carry over from
 # the Tauri era; only the build internals changed.
-appId: com.tuxbooks.app
-productName: TuxBooks
+appId: com.exoshelf.app
+productName: ExoShelf
 copyright: GPL-3.0-or-later
 
 # The published AppImage name is pinned to the lowercase technical
 # identifier (docs/RELEASE.md artifact table, the release workflow's
 # checksums + upload globs); electron-builder's default would derive
-# `TuxBooks-<version>.AppImage` from the productName. Top-level block:
+# `ExoShelf-<version>.AppImage` from the productName. Top-level block:
 # per-target options (like deb/pacman) are siblings of the platform
 # sections, and linux.artifactName would also rename the deb.
 appImage:
-  artifactName: tuxbooks-${version}.${ext}
+  artifactName: exoshelf-${version}.${ext}
 
 # The Arch/Manjaro package (electron-builder's pacman target, beta upstream).
 # fpm assembles it, so the build host needs bsdtar and zstd (Debian/Ubuntu:
@@ -29,7 +29,7 @@ pacman:
   # Match the metadata fpm writes (pkgver includes the default pkgrel 1) and
   # the release workflow's checksum and upload globs. Releases build x64 only,
   # like the other artifacts.
-  artifactName: tuxbooks-${version}-1-x86_64.pkg.tar.zst
+  artifactName: exoshelf-${version}-1-x86_64.pkg.tar.zst
   # electron-builder passes xz by default; Arch packages use zstd.
   compression: zstd
   depends:
@@ -83,12 +83,12 @@ files:
   - package.json
 
 extraResources:
-  - from: sidecar/target/release/tuxbooks
-    to: sidecar/tuxbooks
+  - from: sidecar/target/release/exoshelf
+    to: sidecar/exoshelf
   # The sandboxed document worker (ADR 0001): the sidecar locates it next
   # to its own binary (worker::client::locate).
-  - from: sidecar/target/release/tuxbooks-worker
-    to: sidecar/tuxbooks-worker
+  - from: sidecar/target/release/exoshelf-worker
+    to: sidecar/exoshelf-worker
   - from: sidecar/pdfium/libpdfium.so
     to: sidecar/libpdfium.so
   # The native window/taskbar icon at runtime (electron/main/index.ts
@@ -99,13 +99,14 @@ extraResources:
 linux:
   category: Utility
   maintainer: Tuomo Tuunanen <47913151+tuunanet@users.noreply.github.com>
-  vendor: tuxbooks
+  vendor: exoshelf
   description: Local-first ebook library and reader
   synopsis: Local-first ebook library and reader
-  # The human-facing name is TuxBooks; the executable (and with it the
-  # /opt/tuxbooks install layout and desktop Exec path) stays the stable
-  # technical identifier.
-  executableName: tuxbooks
+  # Human-facing name and technical identifier are aligned since the
+  # ExoShelf rebrand: productName ExoShelf, executableName exoshelf. The
+  # executable (and with it the /opt/exoshelf install layout and desktop
+  # Exec path) is the stable technical identifier from here on.
+  executableName: exoshelf
   target:
     - deb
     - pacman

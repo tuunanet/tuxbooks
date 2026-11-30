@@ -1,6 +1,6 @@
-# TuxBooks
+# ExoShelf
 
-TuxBooks is a local-first ebook library and reader for EPUB and PDF. This
+ExoShelf is a local-first ebook library and reader for EPUB and PDF. This
 context covers the vocabulary shared by the library, the readers, and the
 document workers.
 
@@ -116,7 +116,7 @@ _Avoid_: merge, duplicate (an edition link is neither)
 ## Documents and engines
 
 **Papers**:
-GNOME's document viewer, formerly Evince. The reference point for TuxBooks' PDF
+GNOME's document viewer, formerly Evince. The reference point for ExoShelf' PDF
 view behaviour.
 _Avoid_: Evince (the earlier name)
 
@@ -207,7 +207,7 @@ The mechanism behind the Smart dark mode, coarser than object-level recoloring.
 ## Data and storage
 
 **App data**:
-Everything TuxBooks stores to run: the catalog database, the cover cache, the
+Everything ExoShelf stores to run: the catalog database, the cover cache, the
 GPU fallback marker, and the browser caches and settings in the Electron config
 directory. It never includes the user's book files.
 _Avoid_: the library (that term means the books currently in the watch list)
@@ -219,8 +219,8 @@ outside it.
 _Avoid_: app data, temporary files
 
 **Watched folder**:
-A directory the user added for TuxBooks to watch — by importing the folder
-itself or any single file inside it. TuxBooks imports the books inside it
+A directory the user added for ExoShelf to watch — by importing the folder
+itself or any single file inside it. ExoShelf imports the books inside it
 and keeps them in sync as files change.
 _Avoid_: library location, book folder
 
@@ -232,8 +232,8 @@ listed, so every one of them can be unwatched on its own.
 _Avoid_: remove folder, stop tracking, delete books
 
 **Sync folder**:
-The user-chosen folder a cloud client already mirrors. TuxBooks writes only
-inside its `TuxBooks` child and never calls the provider's API. See
+The user-chosen folder a cloud client already mirrors. ExoShelf writes only
+inside its `ExoShelf` child and never calls the provider's API. See
 [SYNC.md](docs/SYNC.md).
 _Avoid_: cloud drive, remote, backup folder
 
@@ -251,7 +251,7 @@ locations are not shared.
 _Avoid_: synced database, cloud library
 
 **Device**:
-One TuxBooks installation with a random id and a human name. Device streams are
+One ExoShelf installation with a random id and a human name. Device streams are
 kept apart in the sync folder; the name is display only.
 _Avoid_: machine, client
 

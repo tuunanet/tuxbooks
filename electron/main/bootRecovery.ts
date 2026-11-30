@@ -14,7 +14,7 @@ import type { StorageDirs } from "./storageSizing";
 export const STARTUP_ERROR_LOG = "startup-error.log";
 
 /** The copy-paste recovery command printed to stderr and the log. */
-export const RESET_DATA_COMMAND = "tuxbooks --reset-data";
+export const RESET_DATA_COMMAND = "exoshelf --reset-data";
 
 /** The fs surface the recovery uses; injected from the main process. */
 export interface StartupFsSurface {
@@ -60,7 +60,7 @@ export function describeStartupFailure(failure: unknown): string {
 /** The message written to the log and printed to stderr (one shared text). */
 export function startupFailureMessage(failure: unknown, paths: StorageDirs): string {
   return (
-    `TuxBooks could not start. Startup failure: ${describeStartupFailure(failure)}.` +
+    `ExoShelf could not start. Startup failure: ${describeStartupFailure(failure)}.` +
     ` Data directory: ${paths.dataDir}.` +
     ` Config directory: ${paths.configDir}.` +
     ` To recover, run: ${RESET_DATA_COMMAND}`
@@ -125,8 +125,8 @@ export async function showStartupErrorDialog(
 ): Promise<void> {
   await showRecoveryDialog(deps, {
     type: "error",
-    title: "TuxBooks could not start",
-    message: `TuxBooks could not start. ${describeStartupFailure(failure)}.`,
+    title: "ExoShelf could not start",
+    message: `ExoShelf could not start. ${describeStartupFailure(failure)}.`,
     detail: `A startup error log was written to:\n${startupErrorLogPath(deps.paths.dataDir)}`,
   });
 }
@@ -193,11 +193,11 @@ export async function showQuarantineDialog(
 ): Promise<void> {
   await showRecoveryDialog(deps, {
     type: "warning",
-    title: "TuxBooks repaired its database",
-    message: "TuxBooks found a damaged database and started a new one.",
+    title: "ExoShelf repaired its database",
+    message: "ExoShelf found a damaged database and started a new one.",
     detail:
       `The damaged file was kept here:\n${report.to}\n\n` +
-      "TuxBooks moved it and its WAL and shared-memory files aside; nothing was deleted.",
+      "ExoShelf moved it and its WAL and shared-memory files aside; nothing was deleted.",
   });
 }
 

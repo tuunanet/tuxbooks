@@ -29,7 +29,7 @@ export function userFacing(err: unknown): string {
 }
 
 const INDEXING_RETRY_FAILED =
-  "TuxBooks still could not index this book. It will keep trying while the file can be read.";
+  "ExoShelf still could not index this book. It will keep trying while the file can be read.";
 const INDEXING_FILE_MISSING = "The file is not available. Use Locate File, then retry indexing.";
 /** The sidecar's refusal when the picked path belongs to another entry. */
 const FILE_ALREADY_OWNED = "already in the library";

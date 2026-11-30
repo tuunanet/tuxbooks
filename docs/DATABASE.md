@@ -6,7 +6,7 @@ SQLite (bundled, via SQLx) at a single file path. Migrations live in
 so a clean database always converges to the current schema. Add numbered
 `.sql` files; never create schema procedurally at runtime.
 
-Location: OS app-data dir (`tuxbooks.db`) unless `TEST_DATABASE_PATH` is
+Location: OS app-data dir (`exoshelf.db`) unless `TEST_DATABASE_PATH` is
 set. Timestamps are RFC 3339 TEXT (`strftime('%Y-%m-%dT%H:%M:%fZ','now')`)
 and `foreign_keys` is forced ON for every connection.
 
@@ -203,7 +203,7 @@ leaving the library (ADR 0014 D11, [PROVIDERS.md](PROVIDERS.md)).
   composite FK to `book_provider_links` with cascade. Remote updates never
   write here, and the write is skipped when the book has no file row.
 
-The cached status is provider data, not a second TuxBooks reading status.
+The cached status is provider data, not a second ExoShelf reading status.
 Reading status remains `reading_progress`; a `finished` remote status maps to
 `progress_percent = 100`.
 
@@ -337,7 +337,7 @@ subtitle — keep their override, so the effective view is unchanged. Covers
 are never embedded: the artwork cache stays the only cover store. Before
 the first write, a one-time `<file>.bak` copy of the original is kept beside
 the book (`<file>.epub.bak` / `<file>.pdf.bak`; the `.bak` extension is
-never scanned into the library). TuxBooks never deletes or overwrites an
+never scanned into the library). ExoShelf never deletes or overwrites an
 existing backup. If the book folder is cloud-synced, the client carries the
 backup with the book; see `docs/SYNC.md`. The re-parse also updates the FTS index
 through the normal effective-column triggers. `reset_book_metadata` drops

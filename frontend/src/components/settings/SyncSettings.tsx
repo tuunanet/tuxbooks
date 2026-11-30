@@ -36,7 +36,7 @@ import {
 } from "./SyncDialogs";
 
 /**
- * Settings > Sync. TuxBooks writes plain, schema-versioned JSON into a folder
+ * Settings > Sync. ExoShelf writes plain, schema-versioned JSON into a folder
  * the user already syncs, whether it lives on a local disk, a network path, or
  * a cloud client's folder; it never calls a provider's API. See docs/SYNC.md.
  */

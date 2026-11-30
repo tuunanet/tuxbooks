@@ -10,7 +10,7 @@ import {
   waitForLibraryView,
 } from "./helpers.js";
 
-test.describe("tuxbooks library navigation", () => {
+test.describe("exoshelf library navigation", () => {
   // The seed carries the five committed fixtures (EPUB + PDF pair, large,
   // mixed-size, smart-colors) plus the optional GeoTopo crash-regression
   // book when the free corpus has been fetched (seededLibraryBookCount).

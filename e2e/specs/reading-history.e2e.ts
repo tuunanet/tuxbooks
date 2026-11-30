@@ -23,7 +23,7 @@ interface LibraryBook {
 }
 
 async function invoke<T>(page: Page, method: string, params: Record<string, unknown>): Promise<T> {
-  return (await page.evaluate(([name, args]) => window.tuxbooks!.invoke(name as string, args), [
+  return (await page.evaluate(([name, args]) => window.exoshelf!.invoke(name as string, args), [
     method,
     params,
   ] as [string, Record<string, unknown>])) as T;
@@ -44,7 +44,7 @@ test.describe("reading history", () => {
     }`;
 
     await page.evaluate(async (bookId) => {
-      await window.tuxbooks!.invoke("save_reading_progress", {
+      await window.exoshelf!.invoke("save_reading_progress", {
         bookId,
         progress: {
           chapterHref: "chapter1.xhtml",
@@ -52,7 +52,7 @@ test.describe("reading history", () => {
           progressPercent: 37,
         },
       });
-      await window.tuxbooks!.invoke("create_annotation", {
+      await window.exoshelf!.invoke("create_annotation", {
         bookId,
         annotation: {
           kind: "bookmark",
@@ -61,7 +61,7 @@ test.describe("reading history", () => {
           text: "history bookmark",
         },
       });
-      await window.tuxbooks!.invoke("remove_book", { bookId });
+      await window.exoshelf!.invoke("remove_book", { bookId });
     }, book.id);
 
     await page.getByRole("button", { name: "All Books" }).click();
@@ -77,7 +77,7 @@ test.describe("reading history", () => {
     await expect(row.getByTestId("history-annotations")).toHaveText(annotationLabel);
 
     await page.evaluate(async (path) => {
-      await window.tuxbooks!.invoke("import_paths", { paths: [path] });
+      await window.exoshelf!.invoke("import_paths", { paths: [path] });
     }, book.path);
 
     await expect(row).toHaveCount(0, { timeout: 30000 });
@@ -116,11 +116,11 @@ test.describe("reading history", () => {
     ).length;
 
     await page.evaluate(async (sourceId) => {
-      await window.tuxbooks!.invoke("save_reading_progress", {
+      await window.exoshelf!.invoke("save_reading_progress", {
         bookId: sourceId,
         progress: { chapterHref: "chapter1.xhtml", progressPercent: 37 },
       });
-      await window.tuxbooks!.invoke("remove_book", { bookId: sourceId });
+      await window.exoshelf!.invoke("remove_book", { bookId: sourceId });
     }, source.id);
 
     await openHistory(page);
@@ -182,7 +182,7 @@ test.describe("reading history", () => {
     expect(editions[0]?.inLibrary).toBe(false);
 
     await page.evaluate(async (path) => {
-      await window.tuxbooks!.invoke("import_paths", { paths: [path] });
+      await window.exoshelf!.invoke("import_paths", { paths: [path] });
     }, source.path);
   });
 });

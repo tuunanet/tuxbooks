@@ -4,7 +4,7 @@
 # The oracle drives the real GNOME Papers PpsView widget, so this script first
 # configures and builds a minimal Papers (libdocument, libview, and the PDF
 # backend) from the pinned vendor/papers submodule, then links the harness
-# against it. Nothing here enters the TuxBooks product build.
+# against it. Nothing here enters the ExoShelf product build.
 #
 # Papers private headers guard geometry symbols with hidden visibility. The
 # harness reads PpsView internals (pps_view_get_page_extents, the integer page

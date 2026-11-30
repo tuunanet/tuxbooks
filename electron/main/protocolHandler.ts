@@ -10,7 +10,7 @@ import {
 } from "../shared/pathSchema";
 
 /**
- * Pure `tuxbooks://` request handling (docs/ARCHITECTURE.md, issue #84
+ * Pure `exoshelf://` request handling (docs/ARCHITECTURE.md, issue #84
  * T-1..T-4): URL routing, validation, range slicing, and response headers
  * against injected byte sources. No Electron, no filesystem imports — the
  * main process wires the sidecar calls and the cover reader into
@@ -106,9 +106,9 @@ export async function handleProtocolRequest(
     } catch {
       return textResponse(400, "malformed url");
     }
-    if (url.protocol !== "tuxbooks:") return textResponse(404, "not found");
+    if (url.protocol !== "exoshelf:") return textResponse(404, "not found");
 
-    // tuxbooks://book/<id>?format=epub|pdf serves source bytes; /<id>/<encoded
+    // exoshelf://book/<id>?format=epub|pdf serves source bytes; /<id>/<encoded
     // member> serves one ZIP member for Readium, percent-decoded exactly once here.
     if (url.host === "book") return await serveBook(url, request, sources);
 

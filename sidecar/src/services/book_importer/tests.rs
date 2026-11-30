@@ -1,7 +1,7 @@
 //! Import and artwork-cache tests.
 //!
 //! Cover rasterization runs in the document worker (P-1): the worker binary
-//! (`cargo build --bin tuxbooks-worker`) must have been built, and the
+//! (`cargo build --bin exoshelf-worker`) must have been built, and the
 //! rasterizing test self-skips when the PDFium library was not fetched
 //! (just fetch-pdfium).
 

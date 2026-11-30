@@ -3,7 +3,7 @@ import { vi, type Mock } from "vite-plus/test";
 import type { StorageReport, StorageRootId } from "@/lib/bridge";
 
 /**
- * Fake of the `window.tuxbooks` preload bridge (electron/preload). App code
+ * Fake of the `window.exoshelf` preload bridge (electron/preload). App code
  * reaches the outside world only through `@/lib/bridge`, which reads this
  * object — so tests install the fake and drive it, never the real Electron
  * APIs. Importing this module installs the fake (vitest isolates module
@@ -60,9 +60,9 @@ export const pathForFileMock: Mock<(file: File) => string> = vi.fn(
 );
 
 /** Re-install the fake (clears event listeners; invoke routing is per-test). */
-export function installTuxbooksMock(): void {
+export function installExoShelfMock(): void {
   listeners.clear();
-  window.tuxbooks = {
+  window.exoshelf = {
     invoke: (method, params) =>
       params === undefined ? invokeMock(method) : invokeMock(method, params),
     onEvent: (name, callback) => {
@@ -96,7 +96,7 @@ export function installTuxbooksMock(): void {
   };
 }
 
-installTuxbooksMock();
+installExoShelfMock();
 
 /**
  * Route mocked `invoke` calls by method name. Passing an `Error` makes it
@@ -132,11 +132,11 @@ export function emitBridgeEvent(name: string, payload: unknown): void {
 }
 
 /**
- * Covers are addressed through the scoped `tuxbooks://cover/<name>` protocol,
+ * Covers are addressed through the scoped `exoshelf://cover/<name>` protocol,
  * where `<name>` is the flat file name of the cached cover; tests assert on
  * this exact URL shape.
  */
 export function coverUrlFor(path: string): string {
   const lastSeparator = Math.max(path.lastIndexOf("/"), path.lastIndexOf("\\"));
-  return `tuxbooks://cover/${encodeURIComponent(path.slice(lastSeparator + 1))}`;
+  return `exoshelf://cover/${encodeURIComponent(path.slice(lastSeparator + 1))}`;
 }

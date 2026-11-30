@@ -9,13 +9,13 @@ use serde_json::{json, Value};
 use sqlx::SqlitePool;
 use tempfile::TempDir;
 
-use tuxbooks_lib::db::connection::init_pool;
-use tuxbooks_lib::domain::{AnnotationKind, NewAnnotation, NewBook};
-use tuxbooks_lib::repository::{annotations, books};
-use tuxbooks_lib::rpc::EventEmitter;
-use tuxbooks_lib::sync::clock;
-use tuxbooks_lib::sync::engine::SyncService;
-use tuxbooks_lib::sync::identity::ensure_book_identity;
+use exoshelf_lib::db::connection::init_pool;
+use exoshelf_lib::domain::{AnnotationKind, NewAnnotation, NewBook};
+use exoshelf_lib::repository::{annotations, books};
+use exoshelf_lib::rpc::EventEmitter;
+use exoshelf_lib::sync::clock;
+use exoshelf_lib::sync::engine::SyncService;
+use exoshelf_lib::sync::identity::ensure_book_identity;
 
 /// One pass captures at most two batches of `CAPTURE_BATCH` (250, drained
 /// twice per pass), so 500 rows fit and this many do not: the drain has
@@ -67,7 +67,7 @@ async fn hashed_book(pool: &SqlitePool, library: &std::path::Path) -> i64 {
 #[tokio::test(flavor = "multi_thread")]
 async fn a_backlog_beyond_one_capture_batch_drains_across_passes() {
     let tmp = TempDir::new().unwrap();
-    let db_path = tmp.path().join("tuxbooks.db");
+    let db_path = tmp.path().join("exoshelf.db");
     let pool = init_pool(&db_path).await.unwrap();
     let book_id = hashed_book(&pool, &tmp.path().join("library")).await;
 
@@ -143,7 +143,7 @@ async fn a_backlog_beyond_one_capture_batch_drains_across_passes() {
     // directory. Echo markers may add files, so count distinct entities
     // rather than raw files.
     let device_id = clock::device_id(&pool).await.unwrap();
-    let ops_dir = folder.path().join("TuxBooks").join("ops").join(&device_id);
+    let ops_dir = folder.path().join("ExoShelf").join("ops").join(&device_id);
     let mut seen = std::collections::HashSet::new();
     for entry in std::fs::read_dir(&ops_dir).unwrap() {
         let raw = std::fs::read_to_string(entry.unwrap().path()).unwrap();

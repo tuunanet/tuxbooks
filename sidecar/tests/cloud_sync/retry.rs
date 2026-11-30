@@ -6,7 +6,7 @@ async fn a_corrupt_operation_is_retried_then_given_up() {
     let sync_dir = tempfile::tempdir().unwrap();
     let a = device().await;
     connect(&a, sync_dir.path()).await;
-    let op_dir = sync_dir.path().join("TuxBooks/ops").join("f".repeat(32));
+    let op_dir = sync_dir.path().join("ExoShelf/ops").join("f".repeat(32));
     std::fs::create_dir_all(&op_dir).unwrap();
     let op_path = op_dir.join("broken.json");
 
@@ -285,7 +285,7 @@ async fn retry_reports_rows_it_cannot_repair_and_closes_gone_targets() {
     assert!(a.service.retry_issue(orphan).await.unwrap());
 
     let name = "abcdef0123456789.png";
-    let covers = tuxbooks_lib::covers_dir(&a.db_path);
+    let covers = exoshelf_lib::covers_dir(&a.db_path);
     std::fs::create_dir_all(&covers).unwrap();
     std::fs::write(covers.join(name), b"cover bytes").unwrap();
     let cover = insert_issue(&a, &format!("cover:{name}"), "cover_blob_failed").await;
@@ -293,7 +293,7 @@ async fn retry_reports_rows_it_cannot_repair_and_closes_gone_targets() {
     assert!(
         sync_dir
             .path()
-            .join("TuxBooks/blobs/covers")
+            .join("ExoShelf/blobs/covers")
             .join(name)
             .exists(),
         "the retry published the cover blob"

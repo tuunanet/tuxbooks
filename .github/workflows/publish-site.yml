@@ -1,4 +1,4 @@
-name: Publish site to tuxbooks.github.io
+name: Publish site to exoshelf.github.io
 
 on:
   push:
@@ -25,17 +25,17 @@ jobs:
         with:
           app-id: ${{ secrets.SITE_PUBLISH_APP_ID }}
           private-key: ${{ secrets.SITE_PUBLISH_APP_KEY }}
-          owner: tuxbooks
-          repositories: tuxbooks.github.io
+          owner: exoshelf
+          repositories: exoshelf.github.io
 
-      - name: Publish site/ to tuxbooks/tuxbooks.github.io
+      - name: Publish site/ to exoshelf/exoshelf.github.io
         env:
           TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
-          git clone --depth 1 "https://x-access-token:${TOKEN}@github.com/tuxbooks/tuxbooks.github.io.git" publish
+          git clone --depth 1 "https://x-access-token:${TOKEN}@github.com/exoshelf/exoshelf.github.io.git" publish
           git -C publish rm -rq . || true
           cp -R site/. publish/
           git -C publish add -A
-          git -C publish -c user.name="tuxbooks-site-bot" -c user.email="actions@users.noreply.github.com" \
-            commit -m "Publish from tuunanet/tuxbooks@${GITHUB_SHA::7}" || echo "No site changes"
+          git -C publish -c user.name="exoshelf-site-bot" -c user.email="actions@users.noreply.github.com" \
+            commit -m "Publish from tuunanet/exoshelf@${GITHUB_SHA::7}" || echo "No site changes"
           git -C publish push

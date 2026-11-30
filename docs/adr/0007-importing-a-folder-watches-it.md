@@ -1,7 +1,7 @@
 # Importing a folder watches it
 
 Importing a folder registers it as a watched folder: one flow does both, so
-"point TuxBooks at a folder" always ends with live sync. Users disliked that
+"point ExoShelf at a folder" always ends with live sync. Users disliked that
 watching was invisible and had no way out, so watched folders are now listed in
 Settings > Folders with an Unwatch action that keeps the books by default
 (remove-from-catalog is an opt-in checkbox). We considered splitting import

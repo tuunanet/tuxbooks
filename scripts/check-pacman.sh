@@ -28,10 +28,10 @@ declared_version="$(jq -r .version "$CONF")"
 pkg_version="$(printf '%s' "$declared_version" | sed 's/-/_/g')"
 
 shopt -s nullglob
-packages=("$PACKAGE_DIR/tuxbooks-${declared_version}-1-x86_64.pkg.tar.zst")
+packages=("$PACKAGE_DIR/exoshelf-${declared_version}-1-x86_64.pkg.tar.zst")
 shopt -u nullglob
 if [ "${#packages[@]}" -ne 1 ]; then
-  fail "expected one tuxbooks-${declared_version}-1-x86_64.pkg.tar.zst in $PACKAGE_DIR, found ${#packages[@]} (run \`just package pacman\` first)"
+  fail "expected one exoshelf-${declared_version}-1-x86_64.pkg.tar.zst in $PACKAGE_DIR, found ${#packages[@]} (run \`just package pacman\` first)"
 fi
 pkg="${packages[0]}"
 
@@ -45,8 +45,8 @@ field() {
   printf '%s\n' "$pkginfo" | sed -n "s/^$1 = //p" | head -n1
 }
 
-[ "$(field pkgname)" = "tuxbooks" ] ||
-  fail "pkgname is '$(field pkgname)', expected tuxbooks"
+[ "$(field pkgname)" = "exoshelf" ] ||
+  fail "pkgname is '$(field pkgname)', expected exoshelf"
 [ "$(field pkgver)" = "${pkg_version}-1" ] ||
   fail "pkgver $(field pkgver) does not match package.json ${pkg_version}-1"
 [ "$(field arch)" = "x86_64" ] || fail "arch is '$(field arch)', expected x86_64"
@@ -107,33 +107,33 @@ payload="$(mktemp -d)"
 trap 'rm -rf "$payload"' EXIT
 bsdtar -xf "$pkg" -C "$payload"
 
-[ -x "$payload/opt/TuxBooks/tuxbooks" ] ||
-  fail "opt/TuxBooks/tuxbooks missing or not executable"
-[ -x "$payload/opt/TuxBooks/resources/sidecar/tuxbooks" ] ||
-  fail "bundled sidecar missing or not executable (resources/sidecar/tuxbooks)"
-[ -x "$payload/opt/TuxBooks/resources/sidecar/tuxbooks-worker" ] ||
-  fail "bundled document worker missing or not executable (resources/sidecar/tuxbooks-worker)"
-[ -f "$payload/opt/TuxBooks/resources/sidecar/libpdfium.so" ] ||
+[ -x "$payload/opt/ExoShelf/exoshelf" ] ||
+  fail "opt/ExoShelf/exoshelf missing or not executable"
+[ -x "$payload/opt/ExoShelf/resources/sidecar/exoshelf" ] ||
+  fail "bundled sidecar missing or not executable (resources/sidecar/exoshelf)"
+[ -x "$payload/opt/ExoShelf/resources/sidecar/exoshelf-worker" ] ||
+  fail "bundled document worker missing or not executable (resources/sidecar/exoshelf-worker)"
+[ -f "$payload/opt/ExoShelf/resources/sidecar/libpdfium.so" ] ||
   fail "bundled PDFium resource missing (resources/sidecar/libpdfium.so)"
-[ -f "$payload/opt/TuxBooks/resources/icons/512x512.png" ] ||
+[ -f "$payload/opt/ExoShelf/resources/icons/512x512.png" ] ||
   fail "bundled window icon missing (resources/icons/512x512.png)"
 
 # --- portability (glibc ABI floor) ------------------------------------------
 # Shared with check-deb.sh; the floor and its rationale live in
 # docs/BUILD.md "Release sidecar ABI floor".
 bash "$ROOT/scripts/check-glibc-floor.sh" \
-  "$payload/opt/TuxBooks/resources/sidecar" "check-pacman"
+  "$payload/opt/ExoShelf/resources/sidecar" "check-pacman"
 
-desktop="$payload/usr/share/applications/tuxbooks.desktop"
-[ -f "$desktop" ] || fail "desktop entry missing (usr/share/applications/tuxbooks.desktop)"
+desktop="$payload/usr/share/applications/exoshelf.desktop"
+[ -f "$desktop" ] || fail "desktop entry missing (usr/share/applications/exoshelf.desktop)"
 grep -q '^Exec=' "$desktop" || fail "desktop entry has no Exec line"
-grep -q '^Name=TuxBooks' "$desktop" ||
-  fail "desktop entry Name is not TuxBooks (launcher identity)"
-grep -q '^Icon=tuxbooks' "$desktop" || fail "desktop entry has no Icon=tuxbooks"
+grep -q '^Name=ExoShelf' "$desktop" ||
+  fail "desktop entry Name is not ExoShelf (launcher identity)"
+grep -q '^Icon=exoshelf' "$desktop" || fail "desktop entry has no Icon=exoshelf"
 grep -q '^Type=Application' "$desktop" || fail "desktop entry is not Type=Application"
 grep -q '^Terminal=false' "$desktop" || fail "desktop entry does not set Terminal=false"
 
-icon_count="$(find "$payload/usr/share/icons/hicolor" -name 'tuxbooks.png' 2>/dev/null | wc -l)"
+icon_count="$(find "$payload/usr/share/icons/hicolor" -name 'exoshelf.png' 2>/dev/null | wc -l)"
 [ "$icon_count" -ge 3 ] ||
   fail "expected at least 3 hicolor icon sizes, found $icon_count"
 

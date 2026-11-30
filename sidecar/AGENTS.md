@@ -14,8 +14,8 @@ cargo clippy --manifest-path sidecar/Cargo.toml --all-targets --all-features -- 
 ```
 
 First build in a fresh worktree: run `cargo build` once so the
-`tuxbooks-worker` bin exists. `cargo test --lib` alone does not build it,
-and every parse test then fails with `tuxbooks-worker binary not found`.
+`exoshelf-worker` bin exists. `cargo test --lib` alone does not build it,
+and every parse test then fails with `exoshelf-worker binary not found`.
 
 The first build fetches PDFium (`just fetch-pdfium`); `just test-rust` handles
 that automatically.

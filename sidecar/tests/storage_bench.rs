@@ -10,9 +10,9 @@
 
 use std::time::{Duration, Instant};
 
+use exoshelf_lib::db::connection::init_pool;
+use exoshelf_lib::repository::storage::storage_stats;
 use sqlx::SqlitePool;
-use tuxbooks_lib::db::connection::init_pool;
-use tuxbooks_lib::repository::storage::storage_stats;
 
 /// How the seeded watched locations relate to each other.
 #[derive(Clone, Copy, Debug)]
@@ -62,7 +62,7 @@ async fn seed(pool: &SqlitePool, locations: usize, books: usize, layout: Layout)
 
 async fn measure(locations: usize, books: usize, layout: Layout) -> (Duration, Duration) {
     let tmp = tempfile::tempdir().unwrap();
-    let pool = init_pool(&tmp.path().join("tuxbooks.db")).await.unwrap();
+    let pool = init_pool(&tmp.path().join("exoshelf.db")).await.unwrap();
     let seed = seed(&pool, locations, books, layout).await;
     let started = Instant::now();
     let stats = storage_stats(&pool).await.unwrap();

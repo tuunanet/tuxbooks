@@ -1,7 +1,7 @@
 //! Write bibliographic metadata back into an EPUB package document.
 //!
 //! Save support (metadata curation): the OPF `<metadata>`
-//! section is rewritten in place — the fields TuxBooks manages are replaced
+//! section is rewritten in place — the fields ExoShelf manages are replaced
 //! while every other child (`dcterms:modified`, non-ISBN identifiers, cover
 //! metas, custom metadata) is preserved byte-for-byte. The whole archive is
 //! copied into a new ZIP and swapped in atomically, so a failure never leaves
@@ -208,7 +208,7 @@ fn rewrite_inner(
     Ok(out)
 }
 
-/// Whether a metadata child is owned by TuxBooks and must be regenerated.
+/// Whether a metadata child is owned by ExoShelf and must be regenerated.
 /// ISBN identifiers are managed unless they double as the package's
 /// `unique-identifier` (dropping those would leave the package dangling).
 fn is_managed(element: &quick_xml::events::BytesStart<'_>, unique_id: Option<&str>) -> bool {
@@ -236,17 +236,17 @@ fn generate_children(metadata: &EpubMetadata) -> String {
     let mut out = String::new();
 
     out.push_str(&format!(
-        "<dc:title id=\"tuxbooks-title\">{}</dc:title>",
+        "<dc:title id=\"exoshelf-title\">{}</dc:title>",
         escape(&metadata.title)
     ));
     if let Some(subtitle) = non_empty(metadata.subtitle.as_deref()) {
         out.push_str(&format!(
-            "<dc:title id=\"tuxbooks-subtitle\">{}</dc:title>",
+            "<dc:title id=\"exoshelf-subtitle\">{}</dc:title>",
             escape(subtitle)
         ));
-        out.push_str("<meta refines=\"#tuxbooks-title\" property=\"title-type\">main</meta>");
+        out.push_str("<meta refines=\"#exoshelf-title\" property=\"title-type\">main</meta>");
         out.push_str(
-            "<meta refines=\"#tuxbooks-subtitle\" property=\"title-type\">subtitle</meta>",
+            "<meta refines=\"#exoshelf-subtitle\" property=\"title-type\">subtitle</meta>",
         );
     }
 
@@ -318,7 +318,7 @@ mod tests {
             authors: vec!["Ada Lovelace".into(), "Grace Hopper".into()],
             subjects: vec!["Computing".into(), "History".into()],
             language: Some("en".into()),
-            publisher: Some("Tuxbooks Press".into()),
+            publisher: Some("ExoShelf Press".into()),
             isbn: Some("978-1-2345-6789-0".into()),
             description: Some("A curated description & more.".into()),
             publication_date: Some("1843".into()),
@@ -344,7 +344,7 @@ mod tests {
         );
         assert_eq!(parsed.metadata.subjects.len(), 2);
         assert_eq!(parsed.metadata.language.as_deref(), Some("en"));
-        assert_eq!(parsed.metadata.publisher.as_deref(), Some("Tuxbooks Press"));
+        assert_eq!(parsed.metadata.publisher.as_deref(), Some("ExoShelf Press"));
         assert_eq!(parsed.metadata.isbn.as_deref(), Some("978-1-2345-6789-0"));
         assert_eq!(
             parsed.metadata.description.as_deref(),

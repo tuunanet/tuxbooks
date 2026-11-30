@@ -7,7 +7,7 @@ import path from "node:path";
 import { RpcFailure, Sidecar } from "../../electron/main/sidecar";
 
 /**
- * Idle-timeout semantics (tuxbooks bulk-forget nibble, tuxbooks-9zh import):
+ * Idle-timeout semantics (exoshelf bulk-forget nibble, tuxbooks-9zh import):
  * a sidecar request must survive past the idle window while the sidecar
  * streams progress events — a bulk Forget of a large history or a 10k-book
  * folder import runs for minutes that way — and must still fail when the

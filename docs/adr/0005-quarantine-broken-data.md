@@ -7,7 +7,7 @@ Relates to: `CONTEXT.md` (App data, Cache)
 
 ## Context
 
-TuxBooks holds two things it cannot rebuild: the catalog database, which is the
+ExoShelf holds two things it cannot rebuild: the catalog database, which is the
 only copy of the index, and the user's book files, which the app never created.
 When the database will not open, fails an integrity check, or fails migrations,
 the app cannot start, and the quickest fix is to delete the database and start

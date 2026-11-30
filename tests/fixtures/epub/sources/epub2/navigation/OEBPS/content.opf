@@ -3,9 +3,9 @@
   <metadata>
     <dc:identifier id="pub-id">urn:uuid:f0000000-0000-4000-8000-000000000002</dc:identifier>
     <dc:title>EPUB 2 Navigation</dc:title>
-    <dc:creator opf:role="aut">Tuxbooks Fixtures</dc:creator>
+    <dc:creator opf:role="aut">ExoShelf Fixtures</dc:creator>
     <dc:language>en</dc:language>
-    <dc:publisher>Tuxbooks Press</dc:publisher>
+    <dc:publisher>ExoShelf Press</dc:publisher>
     <dc:description>Nested NCX navigation hierarchy.</dc:description>
   </metadata>
   <manifest>

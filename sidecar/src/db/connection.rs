@@ -155,7 +155,7 @@ fn pre_migration_backup_target(db_path: &Path) -> PathBuf {
     let file_name = db_path
         .file_name()
         .map(|name| name.to_string_lossy().into_owned())
-        .unwrap_or_else(|| "tuxbooks.db".to_string());
+        .unwrap_or_else(|| "exoshelf.db".to_string());
     let stamp = quarantine_stamp(chrono::Utc::now());
     for attempt in 0..1_000u32 {
         let suffix = if attempt == 0 {
@@ -221,7 +221,7 @@ fn quarantine_target(db_path: &Path) -> PathBuf {
     let file_name = db_path
         .file_name()
         .map(|name| name.to_string_lossy().into_owned())
-        .unwrap_or_else(|| "tuxbooks.db".to_string());
+        .unwrap_or_else(|| "exoshelf.db".to_string());
     let stamp = quarantine_stamp(chrono::Utc::now());
     for attempt in 0..1_000u32 {
         let candidate = if attempt == 0 {
@@ -257,7 +257,7 @@ mod tests {
     #[tokio::test]
     async fn init_pool_is_deterministic_and_idempotent() {
         let tmp = tempfile::tempdir().unwrap();
-        let db_path = tmp.path().join("nested").join("tuxbooks.db");
+        let db_path = tmp.path().join("nested").join("exoshelf.db");
 
         let pool = init_pool(&db_path).await.unwrap();
         assert!(db_path.exists());
@@ -304,10 +304,10 @@ mod tests {
     #[test]
     fn quarantine_moves_the_database_and_its_sidecars_without_deleting() {
         let tmp = tempfile::tempdir().unwrap();
-        let db_path = tmp.path().join("tuxbooks.db");
+        let db_path = tmp.path().join("exoshelf.db");
         std::fs::write(&db_path, b"db bytes").unwrap();
-        std::fs::write(tmp.path().join("tuxbooks.db-wal"), b"wal bytes").unwrap();
-        std::fs::write(tmp.path().join("tuxbooks.db-shm"), b"shm bytes").unwrap();
+        std::fs::write(tmp.path().join("exoshelf.db-wal"), b"wal bytes").unwrap();
+        std::fs::write(tmp.path().join("exoshelf.db-shm"), b"shm bytes").unwrap();
 
         let recovery = quarantine_files(&db_path).unwrap();
 
@@ -315,14 +315,14 @@ mod tests {
         let target = PathBuf::from(&recovery.to);
         let target_name = target.file_name().unwrap().to_string_lossy().into_owned();
         assert!(
-            target_name.starts_with("tuxbooks.db.corrupt-"),
+            target_name.starts_with("exoshelf.db.corrupt-"),
             "name was {target_name}"
         );
         assert!(!db_path.exists(), "the broken database moves away");
         assert_eq!(std::fs::read(&target).unwrap(), b"db bytes");
         for (suffix, contents) in [("-wal", b"wal bytes"), ("-shm", b"shm bytes")] {
             assert!(
-                !tmp.path().join(format!("tuxbooks.db{suffix}")).exists(),
+                !tmp.path().join(format!("exoshelf.db{suffix}")).exists(),
                 "{suffix} sidecar moves away"
             );
             let moved = target.with_file_name(format!("{target_name}{suffix}"));

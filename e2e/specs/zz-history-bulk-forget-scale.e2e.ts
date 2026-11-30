@@ -5,7 +5,7 @@ import { SCALE_CORPUS_SIZE, scaleCorpusDir } from "../setup/environment.js";
 import { ensureLibrary, openHistory } from "./helpers.js";
 
 /**
- * Bulk Forget at scale (PERF-18, tuxbooks bulk-forget nibble): Forget of a
+ * Bulk Forget at scale (PERF-18, exoshelf bulk-forget nibble): Forget of a
  * whole Reading history rides several bounded forget_books invokes, each of
  * which runs for a while while emitting one library-changed event per book.
  * Two regressions bit real users here: a total-deadline sidecar timeout
@@ -35,9 +35,9 @@ async function invoke<T>(page: Page, method: string, params: Record<string, unkn
     ([name, args]) =>
       (
         window as unknown as {
-          tuxbooks: { invoke(name: string, params: unknown): Promise<unknown> };
+          exoshelf: { invoke(name: string, params: unknown): Promise<unknown> };
         }
-      ).tuxbooks.invoke(name as string, args),
+      ).exoshelf.invoke(name as string, args),
     [method, params] as [string, Record<string, unknown>],
   ) as Promise<T>;
 }

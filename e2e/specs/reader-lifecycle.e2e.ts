@@ -62,7 +62,7 @@ function resizeLoopCount(): number {
   }
 }
 
-test.describe("tuxbooks reader lifecycle hardening", () => {
+test.describe("exoshelf reader lifecycle hardening", () => {
   test("switches between document types without carrying state over", async ({ page }) => {
     await openReadyEpub(page);
     expect(await epubHostCount(page)).toBe(1);
