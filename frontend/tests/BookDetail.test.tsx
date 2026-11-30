@@ -186,7 +186,7 @@ describe("BookDetail", () => {
         effective: {
           title: "A Minimal Book",
           subtitle: null,
-          publisher: "Tuxbooks Press",
+          publisher: "ExoShelf Press",
           language: "en",
           isbn: null,
           description: null,
@@ -199,7 +199,7 @@ describe("BookDetail", () => {
         source: {
           title: "A Minimal Book",
           subtitle: null,
-          publisher: "Tuxbooks Press",
+          publisher: "ExoShelf Press",
           language: "en",
           isbn: null,
           description: null,
@@ -252,7 +252,7 @@ describe("BookDetail", () => {
     const effective = {
       title: "A Minimal Book",
       subtitle: null,
-      publisher: "Tuxbooks Press",
+      publisher: "ExoShelf Press",
       language: "en",
       isbn: null,
       description: null,

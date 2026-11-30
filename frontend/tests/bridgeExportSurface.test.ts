@@ -6,7 +6,7 @@ import * as bridge from "@/lib/bridge";
  * Characterization pin for the `@/lib/bridge` value export surface. Typecheck
  * already catches a dropped export for 80 of these 83 wrappers, which other
  * files reference through this module. What the pin adds: the three exports
- * nothing references (getBookBytes, scanLibrary, tuxbooks), and drift in the
+ * nothing references (getBookBytes, scanLibrary, exoshelf), and drift in the
  * other direction, an export added here fails the suite even when nothing
  * imports it. Type-only re-exports ride `export type *` and are left to
  * typecheck.
@@ -30,6 +30,7 @@ const EXPORT_SURFACE = [
   "dismissSyncIssue",
   "embedBookMetadata",
   "eraseBookTrash",
+  "exoshelf",
   "forgetAllWaitingBooks",
   "forgetBook",
   "forgetBooks",
@@ -94,7 +95,6 @@ const EXPORT_SURFACE = [
   "setSyncAutoRetry",
   "setSyncDeviceName",
   "syncNow",
-  "tuxbooks",
   "unwatchLocations",
   "updateAnnotation",
 ];

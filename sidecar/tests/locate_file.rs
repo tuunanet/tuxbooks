@@ -3,12 +3,12 @@
 
 use std::path::{Path, PathBuf};
 
+use exoshelf_lib::db::connection::init_pool;
+use exoshelf_lib::domain::NewBook;
+use exoshelf_lib::repository::{books, editions, reading_history};
+use exoshelf_lib::services::locate_file::{locate_book, LocateOutcome};
 use sqlx::SqlitePool;
 use tempfile::TempDir;
-use tuxbooks_lib::db::connection::init_pool;
-use tuxbooks_lib::domain::NewBook;
-use tuxbooks_lib::repository::{books, editions, reading_history};
-use tuxbooks_lib::services::locate_file::{locate_book, LocateOutcome};
 
 fn minimal_epub() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../tests/fixtures/books/minimal.epub")

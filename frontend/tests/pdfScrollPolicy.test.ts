@@ -16,7 +16,7 @@ import {
 
 /**
  * The committed native oracle (oracle/expected/geometry.json, schema
- * tuxbooks.papers-oracle/2) drives the real Papers `PpsView` through a
+ * exoshelf.papers-oracle/2) drives the real Papers `PpsView` through a
  * fit-width start and a four-in/three-out zoom sweep. Its `zoom_script`
  * records the `GtkAdjustment` triple before and after each step, the document
  * point held at the viewport centre, and that point's drift. These tests

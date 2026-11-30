@@ -45,17 +45,17 @@ describe("coverFileUrl (the src sink for stored cover paths)", () => {
       'x"><img src=x onerror=alert(1)>',
     ]) {
       const url = coverFileUrl(hostile);
-      expect(url.startsWith("tuxbooks://cover/")).toBe(true);
+      expect(url.startsWith("exoshelf://cover/")).toBe(true);
       expect(url.toLowerCase()).not.toContain("javascript:");
       expect(url.toLowerCase()).not.toContain("data:text/html");
       const parsed = new URL(url);
-      expect(parsed.protocol).toBe("tuxbooks:");
+      expect(parsed.protocol).toBe("exoshelf:");
     }
   });
 
   it("collapses traversal attempts to a plain cache file name", () => {
-    expect(coverFileUrl("/artwork/../../etc/passwd.png")).toBe("tuxbooks://cover/passwd.png");
-    expect(coverFileUrl("C:\\covers\\..\\..\\secret.png")).toBe("tuxbooks://cover/secret.png");
+    expect(coverFileUrl("/artwork/../../etc/passwd.png")).toBe("exoshelf://cover/passwd.png");
+    expect(coverFileUrl("C:\\covers\\..\\..\\secret.png")).toBe("exoshelf://cover/secret.png");
   });
 });
 

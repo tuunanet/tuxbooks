@@ -60,7 +60,7 @@ const SECTIONS: { id: SettingsSectionId; label: string; icon: LucideIcon }[] = [
   { id: "about", label: "About", icon: Info },
 ];
 
-const RELEASES_URL = "https://github.com/tuunanet/tuxbooks/releases";
+const RELEASES_URL = "https://github.com/tuunanet/exoshelf/releases";
 
 const APP_THEME_OPTIONS: { value: AppThemePreference; label: string }[] = [
   { value: "system", label: "System" },
@@ -298,7 +298,7 @@ function GeneralSection() {
           <BookOpen aria-hidden="true" className="size-5" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-medium">TuxBooks {__TUXBOOKS_VERSION__}</p>
+          <p className="text-sm font-medium">ExoShelf {__EXOSHELF_VERSION__}</p>
           <p className="mt-0.5 text-xs text-muted-foreground">
             See what changed in each release on GitHub.
           </p>

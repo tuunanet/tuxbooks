@@ -1,18 +1,18 @@
-# TuxBooks
+# ExoShelf
 
-[![CI](https://github.com/tuunanet/tuxbooks/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/tuunanet/tuxbooks/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/tuunanet/tuxbooks?include_prereleases&label=release)](https://github.com/tuunanet/tuxbooks/releases)
-[![License: GPL v3](https://img.shields.io/github/license/tuunanet/tuxbooks)](LICENSE.md)
+[![CI](https://github.com/tuunanet/exoshelf/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/tuunanet/exoshelf/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/tuunanet/exoshelf?include_prereleases&label=release)](https://github.com/tuunanet/exoshelf/releases)
+[![License: GPL v3](https://img.shields.io/github/license/tuunanet/exoshelf)](LICENSE.md)
 [![Platform: Linux](https://img.shields.io/badge/platform-Linux-fcc624?logo=linux&logoColor=black)](docs/BUILD.md)
-[![CodeFactor Grade](https://www.codefactor.io/repository/github/tuunanet/tuxbooks/badge)](https://www.codefactor.io/repository/github/tuunanet/tuxbooks)
-[![Coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/tuunanet/tuxbooks/badges/coverage.json)](docs/COVERAGE.md)
+[![CodeFactor Grade](https://www.codefactor.io/repository/github/tuunanet/exoshelf/badge)](https://www.codefactor.io/repository/github/tuunanet/exoshelf)
+[![Coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/tuunanet/exoshelf/badges/coverage.json)](docs/COVERAGE.md)
 
 A local-first, bookshelf-style desktop ebook library for Linux (Electron
 desktop shell). Point it at a folder of EPUB and PDF files; it indexes
 metadata and covers into a local SQLite database, keeps collections and reading
 progress, and provides EPUB and PDF reading experiences.
 
-![TuxBooks in action — the library bookshelf with covers, collections, and reading progress](docs/images/tuxbooks.png)
+![ExoShelf in action — the library bookshelf with covers, collections, and reading progress](docs/images/exoshelf.png)
 
 ## Stack
 
@@ -27,29 +27,29 @@ progress, and provides EPUB and PDF reading experiences.
 ## Install
 
 Prebuilt packages (deb, pacman, AppImage) are on the
-[releases page](https://github.com/tuunanet/tuxbooks/releases). TuxBooks is
+[releases page](https://github.com/tuunanet/exoshelf/releases). ExoShelf is
 pre-1.0 and still under active development:
 
 ```sh
 # Ubuntu/Debian
-sudo apt install ./tuxbooks_<version>_amd64.deb
+sudo apt install ./exoshelf_<version>_amd64.deb
 # Arch/Manjaro
-sudo pacman -U ./tuxbooks-<version>-1-x86_64.pkg.tar.zst
+sudo pacman -U ./exoshelf-<version>-1-x86_64.pkg.tar.zst
 # Any other Linux — portable, no installation
-chmod +x tuxbooks-<version>.AppImage && ./tuxbooks-<version>.AppImage
+chmod +x exoshelf-<version>.AppImage && ./exoshelf-<version>.AppImage
 ```
 
 Verify downloads against `SHA256SUMS.txt` in the same release. See
 [docs/RELEASE.md](docs/RELEASE.md) for how releases are cut and packaged.
 
 On Ubuntu/Kubuntu, local app data (database, settings) lives in
-`~/.local/share/com.tuxbooks.app`. `just dev` uses its own profile under
+`~/.local/share/com.exoshelf.app`. `just dev` uses its own profile under
 `.build/dev/` (database, settings, caches), so it can run while the installed
 app is open. Delete that folder to reset the dev profile.
 
 ## Security
 
-TuxBooks is built to open untrusted files without trusting them, and nothing
+ExoShelf is built to open untrusted files without trusting them, and nothing
 leaves your machine. There is no backend, no account, and no network
 dependency; the app works offline and keeps everything in a SQLite database
 and a cover cache under your user profile.
@@ -148,7 +148,7 @@ just package "deb pacman AppImage" # several targets
 
 The sidecar build needs docker or podman, because it compiles against the
 pinned glibc 2.35 floor in a container ([docs/BUILD.md](docs/BUILD.md));
-`TUXBOOKS_SIDECAR_HOST_BUILD=1` skips the container but the binary is then
+`EXOSHELF_SIDECAR_HOST_BUILD=1` skips the container but the binary is then
 not portable. The pacman target needs `bsdtar` and `zstd`
 (`libarchive-tools` and `zstd` on Debian/Ubuntu). `just check-deb`,
 `just check-pacman` and `just check-appimage` verify the artifacts;

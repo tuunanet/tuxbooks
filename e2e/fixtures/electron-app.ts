@@ -6,7 +6,7 @@
  *
  * Responsibilities, mirroring the old WDIO service+config contract:
  * - isolation gate: fail before anything launches unless the environment
- *   points at this run's scratch dir (`tuxbooks-e2e-`), and fail before the
+ *   points at this run's scratch dir (`exoshelf-e2e-`), and fail before the
  *   first test unless the sidecar actually wrote the scratch database;
  * - Electron launch with the pinned X11/HiDPI switches (a Wayland desktop
  *   is reachable through the compositor socket even with WAYLAND_DISPLAY
@@ -81,7 +81,7 @@ export async function launchElectronApp(): Promise<ElectronApplication> {
   // A fixture-level failure must stop the worker: logging a hook error and continuing
   // would silently degrade into testing the real user library.
   const dbPath = process.env.TEST_DATABASE_PATH ?? "";
-  if (!dbPath.includes("tuxbooks-e2e-") || dbPath !== databasePath) {
+  if (!dbPath.includes("exoshelf-e2e-") || dbPath !== databasePath) {
     throw new Error(
       "E2E isolation broken: TEST_DATABASE_PATH does not point at this run's scratch dir",
     );

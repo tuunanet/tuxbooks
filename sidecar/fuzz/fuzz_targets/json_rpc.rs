@@ -5,13 +5,13 @@ use std::sync::{Arc, OnceLock};
 
 use libfuzzer_sys::fuzz_target;
 use serde_json::{json, Value};
-use tuxbooks_lib::db::connection::init_pool;
-use tuxbooks_lib::domain::NewBook;
-use tuxbooks_lib::repository::books::insert_book;
-use tuxbooks_lib::rpc::{handle_request_line, EventEmitter, RequestLineOutcome};
-use tuxbooks_lib::services::library_reconciler::Reconciler;
-use tuxbooks_lib::services::library_watcher::{LibraryWatcher, WatcherConfig};
-use tuxbooks_lib::{AppState, ImportRegistry};
+use exoshelf_lib::db::connection::init_pool;
+use exoshelf_lib::domain::NewBook;
+use exoshelf_lib::repository::books::insert_book;
+use exoshelf_lib::rpc::{handle_request_line, EventEmitter, RequestLineOutcome};
+use exoshelf_lib::services::library_reconciler::Reconciler;
+use exoshelf_lib::services::library_watcher::{LibraryWatcher, WatcherConfig};
+use exoshelf_lib::{AppState, ImportRegistry};
 
 struct FuzzEnv {
     library_dir: PathBuf,
@@ -53,7 +53,7 @@ async fn build_state(root: &Path, library_dir: &Path) -> AppState {
     let pool = init_pool(&db_path).await.expect("fuzz database");
     let reconciler = Arc::new(Reconciler::new(
         pool.clone(),
-        tuxbooks_lib::covers_dir(&db_path),
+        exoshelf_lib::covers_dir(&db_path),
         Vec::new(),
         tokio::runtime::Handle::current(),
         Box::new(|_| {}),

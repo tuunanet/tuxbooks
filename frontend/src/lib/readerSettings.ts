@@ -39,7 +39,7 @@ import {
 } from "@/state/readerState";
 import { sanitizeHighlightOverrides } from "@/lib/highlightPalette";
 
-export const READER_SETTINGS_STORAGE_KEY = "tuxbooks.reader";
+export const READER_SETTINGS_STORAGE_KEY = "exoshelf.reader";
 
 /** Persisted preferences plus whether the user pinned a reader theme. */
 export interface StoredReaderSettings {

@@ -27,7 +27,7 @@ test.describe("app hardening (issue #85, X-1..X-5)", () => {
   test("X-1: the renderer sees no Node.js and only the enumerated bridge", async ({ page }) => {
     const probe = await page.evaluate((): IsolationProbe => {
       const env = window as unknown as Record<string, unknown>;
-      const bridge = env.tuxbooks as { invoke?: unknown } | undefined;
+      const bridge = env.exoshelf as { invoke?: unknown } | undefined;
       return {
         require: typeof env.require,
         process: typeof env.process,
@@ -135,7 +135,7 @@ test.describe("app hardening (issue #85, X-1..X-5)", () => {
         "file:///etc/passwd",
         "javascript:alert(1)",
         "data:text/html,<b>x</b>",
-        "tuxbooks://book/1",
+        "exoshelf://book/1",
       ];
       return targets.map((target) => window.open(target) === null);
     });
@@ -163,7 +163,7 @@ test.describe("app hardening (issue #85, X-1..X-5)", () => {
       return null;
     };
 
-    for (const target of ["tuxbooks://book/1", "file:///etc/passwd", "data:text/html,<p>x</p>"]) {
+    for (const target of ["exoshelf://book/1", "file:///etc/passwd", "data:text/html,<p>x</p>"]) {
       await page
         .evaluate((url) => {
           window.location.href = url;

@@ -32,7 +32,7 @@ OPF = """<?xml version="1.0" encoding="UTF-8"?>
     <dc:title>A Minimal Book</dc:title>
     <dc:creator>Ada Lovelace</dc:creator>
     <dc:language>en</dc:language>
-    <dc:publisher>Tuxbooks Press</dc:publisher>
+    <dc:publisher>ExoShelf Press</dc:publisher>
     <dc:identifier opf:scheme="ISBN">978-3-16-148410-0</dc:identifier>
     <dc:description>A tiny EPUB used as a test fixture.</dc:description>
     <meta name="cover" content="cover-image"/>
@@ -209,7 +209,7 @@ def build_pdf(
     """Deterministic multi-page PDF: catalog, page tree, Info dictionary, one
     page object + one content stream per page, and a standard Helvetica font.
     Each entry of `pages` is {"mediabox": (x0, y0, w, h), "label": str}; every
-    page draws a filled rectangle and two text lines ("Tuxbooks PDF Fixture"
+    page draws a filled rectangle and two text lines ("ExoShelf PDF Fixture"
     and the label) so a rendered canvas is visibly non-blank on any page size.
     A page may instead carry {"stream": bytes} (a raw content stream) and
     {"images": [{"name", "width", "height", "gray" | "rgb", "pixels": bytes}]}
@@ -232,7 +232,7 @@ def build_pdf(
                 "0.20 0.47 0.79 rg",
                 f"72 {height - 192:.0f} 216 144 re f",
                 "0 0 0 rg",
-                f"BT /F1 40 Tf 72 {height - 272:.0f} Td {pdf_string('Tuxbooks PDF Fixture')} Tj ET",
+                f"BT /F1 40 Tf 72 {height - 272:.0f} Td {pdf_string('ExoShelf PDF Fixture')} Tj ET",
                 f"BT /F1 28 Tf 72 {height - 332:.0f} Td {pdf_string(label)} Tj ET",
             ]
         )

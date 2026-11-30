@@ -21,7 +21,7 @@ import {
  * initialization contract when the engines are swapped (Readium, PDFium).
  */
 
-test.describe("tuxbooks engine smoke (EPUB)", () => {
+test.describe("exoshelf engine smoke (EPUB)", () => {
   test("initializes the EPUB engine and reports metadata and progression", async ({ page }) => {
     await openInReader(page, "A Minimal Book (EPUB)");
 
@@ -54,7 +54,7 @@ test.describe("tuxbooks engine smoke (EPUB)", () => {
   });
 });
 
-test.describe("tuxbooks engine smoke (PDF)", () => {
+test.describe("exoshelf engine smoke (PDF)", () => {
   test("initializes the PDF engine, renders page 1, navigates, and zooms", async ({ page }) => {
     await openInReader(page, "A Minimal Manual (PDF)");
 

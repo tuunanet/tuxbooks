@@ -226,7 +226,7 @@ async fn retrying_a_failed_pass_clears_its_issue() {
     let a = device().await;
     connect(&a, sync_dir.path()).await;
     run(&a).await;
-    let library = sync_dir.path().join("TuxBooks/library.json");
+    let library = sync_dir.path().join("ExoShelf/library.json");
     let saved = std::fs::read(&library).unwrap();
     std::fs::remove_file(&library).unwrap();
     assert!(a.service.run_pass().await.is_err());
@@ -291,7 +291,7 @@ async fn retrying_a_missing_cover_reports_until_the_blob_arrives() {
         retried.detail
     );
 
-    let blob_dir = sync_dir.path().join("TuxBooks/blobs/covers");
+    let blob_dir = sync_dir.path().join("ExoShelf/blobs/covers");
     std::fs::create_dir_all(&blob_dir).unwrap();
     std::fs::write(blob_dir.join(name), b"\x89PNG\r\n\x1a\ncover retry bytes").unwrap();
     assert!(a.service.retry_issue(issue.id).await.unwrap());
@@ -334,7 +334,7 @@ async fn a_cover_issue_closes_only_after_the_cover_is_applied() {
             .any(|issue| issue.kind == "cover_missing"),
         "the missing cover is listed"
     );
-    let blob_dir = sync_dir.path().join("TuxBooks/blobs/covers");
+    let blob_dir = sync_dir.path().join("ExoShelf/blobs/covers");
     std::fs::create_dir_all(&blob_dir).unwrap();
 
     std::fs::write(blob_dir.join(name), b"not an image").unwrap();
@@ -373,7 +373,7 @@ async fn a_cover_issue_closes_only_after_the_cover_is_applied() {
 
     // The normal projection path copies the blob into the cache and points the
     // book at it. Only then does the row close.
-    let covers = tuxbooks_lib::covers_dir(&a.db_path);
+    let covers = exoshelf_lib::covers_dir(&a.db_path);
     std::fs::create_dir_all(&covers).unwrap();
     std::fs::copy(blob_dir.join(name), covers.join(name)).unwrap();
     sqlx::query("UPDATE book_records SET cover_path = ?2 WHERE uid = ?1")

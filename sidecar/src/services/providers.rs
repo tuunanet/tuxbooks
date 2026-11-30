@@ -22,7 +22,7 @@ pub async fn link_book(
     if let Some(owner) = providers::find_book_uid_by_remote(pool, provider, remote_id).await? {
         if owner != book_uid {
             return Err(AppError::InvalidInput(format!(
-                "remote book {remote_id} is already linked to another TuxBooks book"
+                "remote book {remote_id} is already linked to another ExoShelf book"
             )));
         }
     }

@@ -52,7 +52,7 @@ REQUIRED_FIELDS = (
     "retrieved",
 )
 VALID_TIERS = ("extended", "conformance")
-PROVENANCE_FILE = ".tuxbooks-fixture-provenance.json"
+PROVENANCE_FILE = ".exoshelf-fixture-provenance.json"
 
 
 def sha256_file(path: Path) -> str:

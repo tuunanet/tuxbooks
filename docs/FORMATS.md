@@ -1,6 +1,6 @@
 # Formats
 
-What TuxBooks accepts, how it recognises a file, and which engine draws it.
+What ExoShelf accepts, how it recognises a file, and which engine draws it.
 
 | Format | Extension | Import parser                     | Engine    | Reuse policy                                                                      |
 | ------ | --------- | --------------------------------- | --------- | --------------------------------------------------------------------------------- |

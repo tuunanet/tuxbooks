@@ -17,7 +17,7 @@ export function makeBook(overrides: Partial<Book> = {}): Book {
     title: "A Minimal Book",
     subtitle: null,
     author: "Ada Lovelace",
-    publisher: "Tuxbooks Press",
+    publisher: "ExoShelf Press",
     language: "en",
     isbn: "978-3-16-148410-0",
     description: "A tiny EPUB used as a test fixture.",

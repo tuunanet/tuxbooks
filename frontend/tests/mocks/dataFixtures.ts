@@ -4,8 +4,8 @@ import type { StorageReport, SyncDiagnostics } from "@/lib/bridge";
  * Storage report and diagnostics payloads for the Application Data tab tests.
  */
 
-export const DATA_PATH = "/home/u/.local/share/com.tuxbooks.app";
-export const CONFIG_PATH = "/home/u/.config/TuxBooks";
+export const DATA_PATH = "/home/u/.local/share/com.exoshelf.app";
+export const CONFIG_PATH = "/home/u/.config/ExoShelf";
 
 export const REPORT: StorageReport = {
   roots: [
@@ -18,7 +18,7 @@ export const REPORT: StorageReport = {
         {
           id: "catalog",
           label: "Catalog database",
-          path: `${DATA_PATH}/tuxbooks.db`,
+          path: `${DATA_PATH}/exoshelf.db`,
           sizeBytes: 3 * 1024 * 1024,
           kind: "only-copy",
         },
@@ -69,7 +69,7 @@ export const DIAGNOSTICS: SyncDiagnostics = {
   sync: {
     enabled: true,
     state: "idle",
-    folder: "/home/u/Dropbox/TuxBooks",
+    folder: "/home/u/Dropbox/ExoShelf",
     lastSyncAt: "2026-10-31T09:59:00.000Z",
     lastError: null,
     autoRetry: true,

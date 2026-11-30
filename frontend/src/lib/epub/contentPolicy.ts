@@ -21,17 +21,17 @@
 export const PUBLICATION_FRAME_CSP = [
   "default-src 'none'",
   "script-src blob:",
-  "style-src tuxbooks: blob: data: 'unsafe-inline'",
-  "img-src tuxbooks: blob: data:",
-  "font-src tuxbooks: blob: data:",
-  "media-src tuxbooks: blob: data:",
+  "style-src exoshelf: blob: data: 'unsafe-inline'",
+  "img-src exoshelf: blob: data:",
+  "font-src exoshelf: blob: data:",
+  "media-src exoshelf: blob: data:",
   "connect-src 'none'",
   "object-src 'none'",
   "frame-src 'none'",
   "child-src 'none'",
   "worker-src blob:",
   "form-action 'none'",
-  "base-uri tuxbooks:",
+  "base-uri exoshelf:",
 ].join("; ");
 
 const SANITIZABLE_CONTENT_TYPES = new Set(["application/xhtml+xml", "text/html", "image/svg+xml"]);
@@ -250,7 +250,7 @@ export function publicationBaseUrl(bookId: number): string {
   if (!Number.isSafeInteger(bookId) || bookId <= 0) {
     throw new Error(`invalid book id: ${bookId}`);
   }
-  return `tuxbooks://book/${bookId}/`;
+  return `exoshelf://book/${bookId}/`;
 }
 
 /** True when `rawUrl` resolves inside the publication rooted at `baseUrl`. */

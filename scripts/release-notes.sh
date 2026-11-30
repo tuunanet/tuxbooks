@@ -132,13 +132,13 @@ EOF
 ## Install on Ubuntu/Debian
 
 \`\`\`sh
-sudo apt install ./tuxbooks_${NEW}_amd64.deb
+sudo apt install ./exoshelf_${NEW}_amd64.deb
 \`\`\`
 
 ## Install on Arch/Manjaro
 
 \`\`\`sh
-sudo pacman -U ./tuxbooks-${NEW}-1-x86_64.pkg.tar.zst
+sudo pacman -U ./exoshelf-${NEW}-1-x86_64.pkg.tar.zst
 \`\`\`
 
 ## Portable AppImage
@@ -146,8 +146,8 @@ sudo pacman -U ./tuxbooks-${NEW}-1-x86_64.pkg.tar.zst
 No \`libfuse2\` install is needed; the embedded runtime is statically linked.
 
 \`\`\`sh
-chmod +x tuxbooks-${NEW}.AppImage
-./tuxbooks-${NEW}.AppImage
+chmod +x exoshelf-${NEW}.AppImage
+./exoshelf-${NEW}.AppImage
 \`\`\`
 
 On a system with no FUSE at all, run it with
@@ -156,7 +156,7 @@ On a system with no FUSE at all, run it with
 \`SHA256SUMS.txt\` verifies the downloads. The SBOM is published next to
 the installers.
 
-**Full changelog:** https://github.com/tuunanet/tuxbooks/compare/${LAST_TAG}...v${NEW}
+**Full changelog:** https://github.com/tuunanet/exoshelf/compare/${LAST_TAG}...v${NEW}
 EOF
 } > "$OUT"
 

@@ -123,8 +123,8 @@ describe("pdfZoomTelemetry", () => {
   });
 
   it("exposes the runtime API on the global", () => {
-    const api = (globalThis as unknown as { tuxbooksPdfZoomLog: { enable: () => void } })
-      .tuxbooksPdfZoomLog;
+    const api = (globalThis as unknown as { exoshelfPdfZoomLog: { enable: () => void } })
+      .exoshelfPdfZoomLog;
     expect(api).toBeDefined();
     api.enable();
     expect(isPdfZoomTelemetryEnabled()).toBe(true);

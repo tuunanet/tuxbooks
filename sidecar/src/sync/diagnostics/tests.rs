@@ -367,8 +367,8 @@ async fn a_missing_or_unreadable_marker_is_null_without_failing() {
     assert!(report.versions.library_marker.is_none());
 
     // Present but not valid JSON.
-    fs::create_dir_all(folder.join("TuxBooks")).unwrap();
-    fs::write(folder.join("TuxBooks/library.json"), b"{not json").unwrap();
+    fs::create_dir_all(folder.join("ExoShelf")).unwrap();
+    fs::write(folder.join("ExoShelf/library.json"), b"{not json").unwrap();
     let report = collect(&pool, Some(&status)).await.unwrap();
     assert!(report.versions.library_marker.is_none());
 }

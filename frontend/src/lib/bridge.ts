@@ -1,5 +1,5 @@
 /**
- * The renderer's only window.tuxbooks consumer (docs/ARCHITECTURE.md); every
+ * The renderer's only window.exoshelf consumer (docs/ARCHITECTURE.md); every
  * sidecar call, picker, and protocol URL goes through these typed wrappers.
  */
 
@@ -40,26 +40,26 @@ import type {
   SyncIssue,
   SyncStatus,
   SyncTrashEntry,
-  TuxbooksApi,
+  ExoShelfApi,
   UnwatchProgress,
   WaitingBook,
 } from "./bridgeTypes";
 export type * from "./bridgeTypes";
 
 /** The preload API; missing only when a test or non-Electron host forgot the mock. */
-export function tuxbooks(): TuxbooksApi {
-  if (!window.tuxbooks) {
-    throw new Error("tuxbooks preload bridge is unavailable outside the Electron app");
+export function exoshelf(): ExoShelfApi {
+  if (!window.exoshelf) {
+    throw new Error("exoshelf preload bridge is unavailable outside the Electron app");
   }
-  return window.tuxbooks;
+  return window.exoshelf;
 }
 
 async function invoke<T>(method: string, params?: Record<string, unknown>): Promise<T> {
-  return tuxbooks().invoke(method, params) as Promise<T>;
+  return exoshelf().invoke(method, params) as Promise<T>;
 }
 
 function onEvent<T>(name: string, callback: (payload: T) => void): () => void {
-  return tuxbooks().onEvent(name, callback as (payload: unknown) => void);
+  return exoshelf().onEvent(name, callback as (payload: unknown) => void);
 }
 
 export function getLibraryStats(): Promise<LibraryStats> {
@@ -231,7 +231,7 @@ export function embedBookMetadata(bookId: number, form: MetadataFields): Promise
 }
 
 export function pickCoverImage(): Promise<string | null> {
-  return tuxbooks().pickCoverImage();
+  return exoshelf().pickCoverImage();
 }
 
 export function reconnectBook(bookId: number, path: string): Promise<Book> {
@@ -249,7 +249,7 @@ export function relinkBook(bookId: number, path: string): Promise<Book> {
 }
 
 export function getBookBytes(bookId: number, format: BookFormat): Promise<ArrayBuffer> {
-  return tuxbooks().fetchBookBytes(bookId, format);
+  return exoshelf().fetchBookBytes(bookId, format);
 }
 
 export function getEpubSession(bookId: number): Promise<{ manifest: unknown; positions: unknown }> {
@@ -331,11 +331,11 @@ export function deleteAnnotation(id: number): Promise<boolean> {
 }
 
 export function pickDirectory(): Promise<string | null> {
-  return tuxbooks().pickDirectory();
+  return exoshelf().pickDirectory();
 }
 
 export function pickSyncFolder(): Promise<string | null> {
-  return tuxbooks().pickSyncFolder();
+  return exoshelf().pickSyncFolder();
 }
 
 export function getSyncStatus(): Promise<SyncStatus> {
@@ -433,40 +433,40 @@ export function onSyncApplied(
 }
 
 export function pickBookFile(trashId?: number): Promise<string | null> {
-  return tuxbooks().pickBookFile(trashId);
+  return exoshelf().pickBookFile(trashId);
 }
 
 export function pickBookFiles(): Promise<string[]> {
-  return tuxbooks().pickBookFiles();
+  return exoshelf().pickBookFiles();
 }
 
 export function revealBook(bookId: number): Promise<void> {
-  return tuxbooks().revealBook(bookId);
+  return exoshelf().revealBook(bookId);
 }
 
 export function getStorageReport(): Promise<StorageReport> {
-  return tuxbooks().storageReport();
+  return exoshelf().storageReport();
 }
 
 export function openDataFolder(rootId: StorageRootId): Promise<void> {
-  return tuxbooks().openDataFolder(rootId);
+  return exoshelf().openDataFolder(rootId);
 }
 
 export function openLibraryLocation(locationId: number): Promise<void> {
-  return tuxbooks().openLibraryLocation(locationId);
+  return exoshelf().openLibraryLocation(locationId);
 }
 
 /** Open the connected cloud-sync folder; the renderer passes no path. */
 export function openSyncFolder(): Promise<void> {
-  return tuxbooks().openSyncFolder();
+  return exoshelf().openSyncFolder();
 }
 
 export function copyDataPath(rootId: StorageRootId): Promise<void> {
-  return tuxbooks().copyDataPath(rootId);
+  return exoshelf().copyDataPath(rootId);
 }
 
 export function copyLibraryLocationPath(locationId: number): Promise<void> {
-  return tuxbooks().copyLibraryLocationPath(locationId);
+  return exoshelf().copyLibraryLocationPath(locationId);
 }
 
 /**
@@ -474,24 +474,24 @@ export function copyLibraryLocationPath(locationId: number): Promise<void> {
  * denies the renderer's own `navigator.clipboard` write.
  */
 export function copyText(text: string): Promise<void> {
-  return tuxbooks().copyText(text);
+  return exoshelf().copyText(text);
 }
 
 /** Clear the caches the app rebuilds by itself (browser caches and the GPU
  * fallback marker); resolves the bytes freed. */
 export function clearCache(): Promise<number> {
-  return tuxbooks().clearCache();
+  return exoshelf().clearCache();
 }
 
 export function pathForFile(file: File): string {
-  return tuxbooks().pathForFile(file);
+  return exoshelf().pathForFile(file);
 }
 
 /**
- * `tuxbooks://cover/<name>`: only the cover's file name crosses the protocol
+ * `exoshelf://cover/<name>`: only the cover's file name crosses the protocol
  * boundary, so the stored absolute path never round-trips (issue #84 T-1).
  */
 export function coverFileUrl(coverPath: string): string {
   const lastSeparator = Math.max(coverPath.lastIndexOf("/"), coverPath.lastIndexOf("\\"));
-  return `tuxbooks://cover/${encodeURIComponent(coverPath.slice(lastSeparator + 1))}`;
+  return `exoshelf://cover/${encodeURIComponent(coverPath.slice(lastSeparator + 1))}`;
 }

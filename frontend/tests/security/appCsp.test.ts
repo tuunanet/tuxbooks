@@ -33,18 +33,18 @@ describe("appUiCsp (X-2: strict CSP for the application UI)", () => {
     expect(styleSrc).toContain("'unsafe-inline'");
   });
 
-  it("does not intersect away the frame CSP's tuxbooks: style grant", () => {
-    // Publication frames set their document base to tuxbooks://book/<id>/
+  it("does not intersect away the frame CSP's exoshelf: style grant", () => {
+    // Publication frames set their document base to exoshelf://book/<id>/
     // and content links relative stylesheets there; the frame meta grants
-    // style-src tuxbooks:, and blob: frames inherit this app policy, so the
+    // style-src exoshelf:, and blob: frames inherit this app policy, so the
     // intersection must keep it or the reader renders unstyled.
-    expect(directive(APP_UI_CSP, "style-src")).toContain("tuxbooks:");
+    expect(directive(APP_UI_CSP, "style-src")).toContain("exoshelf:");
   });
 
   it("keeps publication resources fetchable from the app origin", () => {
     const connectSrc = directive(APP_UI_CSP, "connect-src");
     expect(connectSrc).toContain("'self'");
-    expect(connectSrc).toContain("tuxbooks:");
+    expect(connectSrc).toContain("exoshelf:");
   });
 
   it("keeps the reader's sandboxed blob frames mountable", () => {
@@ -55,19 +55,19 @@ describe("appUiCsp (X-2: strict CSP for the application UI)", () => {
   it("keeps covers and bundled images loadable", () => {
     const imgSrc = directive(APP_UI_CSP, "img-src");
     expect(imgSrc).toContain("'self'");
-    expect(imgSrc).toContain("tuxbooks:");
+    expect(imgSrc).toContain("exoshelf:");
   });
 
   it("closes the active-content directives and scopes the base URI", () => {
     expect(directive(APP_UI_CSP, "object-src")).toBe("'none'");
     expect(directive(APP_UI_CSP, "form-action")).toBe("'none'");
-    expect(directive(APP_UI_CSP, "base-uri")).toBe("'self' tuxbooks:");
+    expect(directive(APP_UI_CSP, "base-uri")).toBe("'self' exoshelf:");
   });
 
   it("keeps reader fonts and media loadable from the publication and blobs", () => {
-    expect(directive(APP_UI_CSP, "font-src")).toContain("tuxbooks:");
+    expect(directive(APP_UI_CSP, "font-src")).toContain("exoshelf:");
     expect(directive(APP_UI_CSP, "font-src")).toContain("blob:");
-    expect(directive(APP_UI_CSP, "media-src")).toContain("tuxbooks:");
+    expect(directive(APP_UI_CSP, "media-src")).toContain("exoshelf:");
   });
 
   it("relaxes only what the dev server needs (HMR preamble, style injection, ws)", () => {
@@ -83,9 +83,9 @@ describe("appUiCsp (X-2: strict CSP for the application UI)", () => {
     expect(directive(dev, "script-src")).toContain("blob:");
     expect(directive(dev, "style-src")).toContain("blob:");
     expect(directive(dev, "frame-src")).toContain("blob:");
-    expect(directive(dev, "img-src")).toContain("tuxbooks:");
-    expect(directive(dev, "font-src")).toContain("tuxbooks:");
-    expect(directive(dev, "connect-src")).toContain("tuxbooks:");
-    expect(directive(dev, "base-uri")).toContain("tuxbooks:");
+    expect(directive(dev, "img-src")).toContain("exoshelf:");
+    expect(directive(dev, "font-src")).toContain("exoshelf:");
+    expect(directive(dev, "connect-src")).toContain("exoshelf:");
+    expect(directive(dev, "base-uri")).toContain("exoshelf:");
   });
 });

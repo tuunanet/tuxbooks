@@ -34,7 +34,7 @@ const emptyEnvironment: BenchEnvironment = {
 };
 
 function scratchReport(): { dir: string; file: string } {
-  const dir = mkdtempSync(path.join(os.tmpdir(), "tuxbooks-bench-report-"));
+  const dir = mkdtempSync(path.join(os.tmpdir(), "exoshelf-bench-report-"));
   return { dir, file: path.join(dir, "bench-results.json") };
 }
 

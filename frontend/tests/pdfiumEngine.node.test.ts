@@ -120,13 +120,13 @@ describe("PdfiumEngine (WASM)", () => {
     engine.openBytes(toArrayBuffer(file));
 
     const lines = engine.textLines(0);
-    expect(lines.map((line) => line.text)).toEqual(["Tuxbooks PDF Fixture", "Page 1 of 3"]);
+    expect(lines.map((line) => line.text)).toEqual(["ExoShelf PDF Fixture", "Page 1 of 3"]);
 
     // Page units, top-left origin; boxes are the font's line box, not ink.
     const [title, body] = lines;
     expect(title!.x).toBeCloseTo(72, 0);
     expect(title!.y).toBeCloseTo(234.2, 0);
-    expect(title!.w).toBeCloseTo(397.9, 0);
+    expect(title!.w).toBeCloseTo(384.6, 0);
     expect(title!.h).toBeCloseTo(46.8, 0);
     expect(title!.size).toBe(40);
 
@@ -135,7 +135,7 @@ describe("PdfiumEngine (WASM)", () => {
     expect(body!.size).toBe(28);
 
     expect(engine.textLines(1).map((line) => line.text)).toEqual([
-      "Tuxbooks PDF Fixture",
+      "ExoShelf PDF Fixture",
       "Page 2 of 3",
     ]);
   });
@@ -267,7 +267,7 @@ describe("PdfiumEngine (WASM)", () => {
         headers: { "content-range": `bytes ${start}-${end}/${file.length}` },
       };
     };
-    const source = new PdfRangeSource("tuxbooks://book/1?format=pdf", fetcher, 256);
+    const source = new PdfRangeSource("exoshelf://book/1?format=pdf", fetcher, 256);
 
     const pageCount = engine.openRange(source);
 

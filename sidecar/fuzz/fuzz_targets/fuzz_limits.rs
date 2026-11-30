@@ -1,4 +1,4 @@
-use tuxbooks_lib::limits::ResourceLimits;
+use exoshelf_lib::limits::ResourceLimits;
 
 /// Quota table for fuzz runs: the production DEFAULTS with tighter byte
 /// caps, so a hostile archive or PDF trips its quota within microseconds

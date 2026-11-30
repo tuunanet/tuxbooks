@@ -4,7 +4,7 @@ use crate::error::AppError;
 use crate::AppState;
 
 /// Raw bytes of a stored book's source file, consumed by the frontend reader
-/// engines (PDFium-WASM for PDF, Readium for EPUB) via the `tuxbooks://`
+/// engines (PDFium-WASM for PDF, Readium for EPUB) via the `exoshelf://`
 /// protocol. An optional byte range backs HTTP-style Range requests so large
 /// documents are read incrementally; with no range the whole file is served.
 /// The response carries base64 data plus the file's total size and the
@@ -45,7 +45,7 @@ pub struct GetBookBytesResult {
 /// The Readium reading session for a stored EPUB: the webpub manifest and
 /// the positions list, parsed server-side (the renderer never touches ZIP
 /// archives). Served as `manifest.json` / `positions.json` on the
-/// publication base URL of the `tuxbooks://` protocol.
+/// publication base URL of the `exoshelf://` protocol.
 pub async fn get_epub_session(
     state: &AppState,
     book_id: i64,
@@ -70,7 +70,7 @@ pub struct GetEpubSessionResult {
 }
 
 /// One EPUB ZIP member (chapter document, image, stylesheet, font) plus its
-/// media type, consumed by the `tuxbooks://` protocol handler for the
+/// media type, consumed by the `exoshelf://` protocol handler for the
 /// per-resource requests the Readium navigator makes. An optional byte
 /// range slices the decoded member; with no range the whole entry is served.
 pub async fn get_book_resource(

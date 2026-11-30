@@ -176,7 +176,7 @@ export interface WaitingBook {
 }
 
 /** Shape of the sandboxed preload bridge (`electron/preload/preload.ts`). */
-export interface TuxbooksApi {
+export interface ExoShelfApi {
   invoke(method: string, params?: Record<string, unknown>): Promise<unknown>;
   onEvent(name: string, callback: (payload: unknown) => void): () => void;
   pickDirectory(): Promise<string | null>;
@@ -204,6 +204,6 @@ export interface UnwatchProgress {
 
 declare global {
   interface Window {
-    tuxbooks?: TuxbooksApi;
+    exoshelf?: ExoShelfApi;
   }
 }

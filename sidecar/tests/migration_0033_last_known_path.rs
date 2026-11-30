@@ -3,10 +3,10 @@
 
 use std::path::Path;
 
+use exoshelf_lib::db::connection::init_pool_recovering;
+use exoshelf_lib::domain::NewBook;
+use exoshelf_lib::repository::books;
 use sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};
-use tuxbooks_lib::db::connection::init_pool_recovering;
-use tuxbooks_lib::domain::NewBook;
-use tuxbooks_lib::repository::books;
 
 /// A copy of the migration set up to and including `max_version`, so a test
 /// can create the schema an earlier release shipped.
@@ -34,7 +34,7 @@ async fn migrator_through(dir: &Path, max_version: u64) -> sqlx::migrate::Migrat
 #[tokio::test]
 async fn migration_0033_adds_last_known_path_with_an_empty_default() {
     let tmp = tempfile::tempdir().unwrap();
-    let db_path = tmp.path().join("tuxbooks.db");
+    let db_path = tmp.path().join("exoshelf.db");
     let fixture = SqlitePoolOptions::new()
         .max_connections(1)
         .connect_with(

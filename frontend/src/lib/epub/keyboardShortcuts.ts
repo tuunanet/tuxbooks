@@ -16,7 +16,7 @@ import type { IKeyboardPeripheralsConfig, KeyboardPeripheralEventData } from "@r
 import type { KeyCombo } from "@readium/navigator-html-injectables";
 import { READER_SHORTCUTS } from "@/lib/readerShortcuts";
 
-export const EPUB_SHORTCUT_PERIPHERAL_TYPE = "tuxbooks_shortcut";
+export const EPUB_SHORTCUT_PERIPHERAL_TYPE = "exoshelf_shortcut";
 
 /** Named keys the reader binds; single characters derive from their code. */
 const NAMED_KEY_CODES: Record<string, number> = {

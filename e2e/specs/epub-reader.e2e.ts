@@ -67,7 +67,7 @@ async function jumpToTocItem(page: Page, index: number): Promise<void> {
   await item.click();
 }
 
-test.describe("tuxbooks EPUB reader", () => {
+test.describe("exoshelf EPUB reader", () => {
   test("opens the fixture and renders it through the engine", async ({ page }) => {
     await openReadyEpub(page);
     await expect

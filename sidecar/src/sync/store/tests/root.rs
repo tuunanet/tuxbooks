@@ -18,7 +18,7 @@ fn archiving_a_folder_without_a_library_returns_none() {
 }
 
 #[test]
-fn root_adds_tuxbooks_child_once() {
+fn root_adds_exoshelf_child_once() {
     let tmp = tempfile::tempdir().unwrap();
     let root = resolve_root(tmp.path()).unwrap();
     assert_eq!(root.file_name().unwrap(), SYNC_DIR_NAME);
@@ -56,7 +56,7 @@ fn archive_moves_an_existing_library_aside_and_keeps_its_files() {
         .file_name()
         .unwrap()
         .to_string_lossy()
-        .starts_with("TuxBooks.before-"));
+        .starts_with("ExoShelf.before-"));
 
     let next = connect(&folder, "device", "Laptop", "2026-10-29T15:01:01Z").unwrap();
     assert!(!next.existed);
@@ -64,9 +64,9 @@ fn archive_moves_an_existing_library_aside_and_keeps_its_files() {
 }
 
 #[test]
-fn archiving_a_folder_named_tuxbooks_recreates_the_chosen_path() {
+fn archiving_a_folder_named_exoshelf_recreates_the_chosen_path() {
     let tmp = tempfile::tempdir().unwrap();
-    let chosen = tmp.path().join("TuxBooks");
+    let chosen = tmp.path().join("ExoShelf");
     fs::create_dir_all(&chosen).unwrap();
     connect(&chosen, "device", "Laptop", "2026-10-29T15:00:00Z").unwrap();
     let old_id = connect(&chosen, "device", "Laptop", "2026-10-29T15:00:01Z")
@@ -115,7 +115,7 @@ fn library_schema_is_bounded_and_requires_a_regular_marker() {
     )
     .unwrap();
     assert_eq!(library_schema(&folder), Some(OP_SCHEMA));
-    // A folder already named TuxBooks is its own root.
+    // A folder already named ExoShelf is its own root.
     assert_eq!(library_schema(&root), Some(OP_SCHEMA));
 
     fs::write(root.join(LIBRARY_FILE), b"{not json").unwrap();
@@ -197,10 +197,10 @@ fn archive_uses_a_suffixed_name_when_the_first_target_exists() {
     connect(&folder, "device", "Laptop", "2026-10-29T15:00:00Z").unwrap();
 
     let stamp = "2026-10-29T15:01:00Z";
-    let first_target = folder.join("TuxBooks.before-20261029T150100Z");
+    let first_target = folder.join("ExoShelf.before-20261029T150100Z");
     fs::create_dir_all(&first_target).unwrap();
 
     let archived = archive_existing_library(&folder, stamp).unwrap().unwrap();
-    assert_eq!(archived, folder.join("TuxBooks.before-20261029T150100Z-1"));
+    assert_eq!(archived, folder.join("ExoShelf.before-20261029T150100Z-1"));
     assert!(archived.join(LIBRARY_FILE).exists());
 }

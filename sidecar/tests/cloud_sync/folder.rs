@@ -11,7 +11,7 @@ async fn duplicate_and_corrupt_operation_files_are_tolerated() {
     connect(&a, sync_dir.path()).await;
     run(&a).await;
 
-    let root = sync_dir.path().join("TuxBooks");
+    let root = sync_dir.path().join("ExoShelf");
     let op_dir = root.join("ops");
     let mut op_files = Vec::new();
     for entry in std::fs::read_dir(&op_dir).unwrap() {
@@ -79,7 +79,7 @@ async fn operations_are_ordered_by_clock_not_by_file_name() {
     let manual_device = "c".repeat(32);
     let manual_dir = sync_dir
         .path()
-        .join("TuxBooks")
+        .join("ExoShelf")
         .join("ops")
         .join(&manual_device);
     std::fs::create_dir_all(&manual_dir).unwrap();

@@ -72,7 +72,7 @@ and all resources are copied untouched. Before the first write a one-time
 pre-embed file is always recoverable; the `.bak` extension is never scanned
 into the library. If the book folder is cloud-synced, the client carries the
 backup with the book, and deleting it there removes it on every machine.
-TuxBooks never deletes or overwrites an existing backup. Once every copy of
+ExoShelf never deletes or overwrites an existing backup. Once every copy of
 the backup is gone, the original cannot be recovered; the next embed backs up
 the file as it is then.
 
@@ -102,7 +102,7 @@ implementation time — no stale examples.
 
 ### Resource loading
 
-EPUB resources load through the scoped `tuxbooks://` custom protocol
+EPUB resources load through the scoped `exoshelf://` custom protocol
 (range requests supported), answered by the Rust sidecar's `reader`
 service via the Electron main process. No arbitrary local HTTP server;
 paths never reach the renderer.
@@ -113,7 +113,7 @@ paths never reach the renderer.
 Readium packages (successor of the old foliate `epubEngine.ts`). Everything
 else depends on its types and the seam's handle:
 
-- `open(resourceBase)` opens the publication over `tuxbooks://`.
+- `open(resourceBase)` opens the publication over `exoshelf://`.
 - navigator attachment, pagination/scroll mode, appearance injection
   (user stylesheet over publisher styles — font size, font family, line
   spacing, theme colors). The UI font size is a percent of the
@@ -139,7 +139,7 @@ else depends on its types and the seam's handle:
   #45) use the toolkit's editor range configs as the scales — word spacing
   rem [0, 2] step 0.125, letter spacing rem [0, 1] step 0.125, paragraph
   spacing rem [0, 3] step 0.25 — plus the page-margin (gutter) px ladder
-  `[0, 10, 20, 30, 40, 60]` (deliberate TuxBooks choice; the toolkit gives
+  `[0, 10, 20, 30, 40, 60]` (deliberate ExoShelf choice; the toolkit gives
   `pageGutter` no range config). Their 0 values are "publisher default"
   sentinels mapped to the toolkit's no-preference at the seam
   (`epubSpacingPreference`), because ReadiumCSS applies any present
@@ -338,7 +338,7 @@ filesystem paths (E-4).
 **Engine seam fences (TS, `lib/epub/contentPolicy.ts`).** Every document
 the navigator reads flows through a policy fetch client wrapped around the
 publication's `HttpFetcher`: requests outside the session base
-(`tuxbooks://book/<id>/`) are rejected before any fetch, and HTML/XHTML/SVG
+(`exoshelf://book/<id>/`) are rejected before any fetch, and HTML/XHTML/SVG
 responses are sanitized (script elements, `on*` handlers, `javascript:`
 URLs, `embed`/`iframe` and kin removed; an `object` is unwrapped so its inert
 fallback renders, the EPUB 3 no-support behavior) with a strict frame CSP
@@ -351,7 +351,7 @@ permissive frame CSP; browsers enforce all policies together, so the
 stricter one wins: `script-src blob:` (no inline scripts, handlers,
 `javascript:` URLs, or script files), `object-src`/`frame-src`/
 `child-src`/`connect-src` `'none'`, resource loads confined to
-`tuxbooks: blob: data:`. Loaded frames get a DOM belt
+`exoshelf: blob: data:`. Loaded frames get a DOM belt
 (`sanitizeFrameDocument`) that strips content-authored active nodes while
 leaving the toolkit's `[data-readium]` nodes alone. Link targets are
 classified: in-book hrefs navigate, web/mail/tel are reported external

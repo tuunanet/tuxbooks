@@ -11,9 +11,9 @@ never downloads it.
 - Status: **candidate only**. No version is pinned yet because pinning
   requires the real values below (commit, archive checksum, license
   verification, retrieval date) — never invented placeholders.
-- Relevant subset for TuxBooks: package-document handling (EPUB 2 + EPUB 3
+- Relevant subset for ExoShelf: package-document handling (EPUB 2 + EPUB 3
   OPFs), navigation (NCX + nav), and content-document parsing. The suite
-  also contains tests for features TuxBooks does not implement (media
+  also contains tests for features ExoShelf does not implement (media
   overlays, scripting, fixed layout) — when a corpus version is pinned,
   document the included/excluded subsets here.
 

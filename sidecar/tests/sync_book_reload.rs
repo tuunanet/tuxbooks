@@ -11,12 +11,12 @@ use serde_json::Value;
 use sqlx::SqlitePool;
 use tempfile::TempDir;
 
-use tuxbooks_lib::db::connection::init_pool;
-use tuxbooks_lib::domain::NewBook;
-use tuxbooks_lib::repository::{books, lifecycle};
-use tuxbooks_lib::rpc::EventEmitter;
-use tuxbooks_lib::sync::engine::SyncService;
-use tuxbooks_lib::sync::identity::ensure_book_identity;
+use exoshelf_lib::db::connection::init_pool;
+use exoshelf_lib::domain::NewBook;
+use exoshelf_lib::repository::{books, lifecycle};
+use exoshelf_lib::rpc::EventEmitter;
+use exoshelf_lib::sync::engine::SyncService;
+use exoshelf_lib::sync::identity::ensure_book_identity;
 
 type EmittedEvents = Arc<Mutex<Vec<(&'static str, Value)>>>;
 
@@ -30,7 +30,7 @@ struct Device {
 
 async fn device() -> Device {
     let dir = tempfile::tempdir().unwrap();
-    let db_path = dir.path().join("tuxbooks.db");
+    let db_path = dir.path().join("exoshelf.db");
     let pool = init_pool(&db_path).await.unwrap();
     let events: EmittedEvents = Arc::new(Mutex::new(Vec::new()));
     let sink = events.clone();

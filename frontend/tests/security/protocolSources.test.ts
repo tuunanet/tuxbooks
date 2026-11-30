@@ -76,7 +76,7 @@ describe("makeProtocolSources (the wiring must translate, not pass through)", ()
     const call = vi.fn().mockRejectedValue(new RpcFailure("not found", RPC_MISS));
     const sources = makeProtocolSources({ call }, "/tmp/unused-covers");
     const response = await handleProtocolRequest(
-      protocolRequest("tuxbooks://book/7?format=epub"),
+      protocolRequest("exoshelf://book/7?format=epub"),
       sources,
     );
     expect(response.status).toBe(404);
@@ -88,7 +88,7 @@ describe("makeProtocolSources (the wiring must translate, not pass through)", ()
     const call = vi.fn().mockRejectedValue(new RpcFailure("not found", RPC_MISS));
     const sources = makeProtocolSources({ call }, "/tmp/unused-covers");
     const response = await handleProtocolRequest(
-      protocolRequest("tuxbooks://book/7/OEBPS/missing.xhtml"),
+      protocolRequest("exoshelf://book/7/OEBPS/missing.xhtml"),
       sources,
     );
     expect(response.status).toBe(404);
@@ -103,7 +103,7 @@ describe("makeProtocolSources (the wiring must translate, not pass through)", ()
       );
     const sources = makeProtocolSources({ call }, "/tmp/unused-covers");
     const response = await handleProtocolRequest(
-      protocolRequest("tuxbooks://book/7/OEBPS/chapter1.xhtml"),
+      protocolRequest("exoshelf://book/7/OEBPS/chapter1.xhtml"),
       sources,
     );
     expect(response.status).toBe(413);
@@ -114,7 +114,7 @@ describe("makeProtocolSources (the wiring must translate, not pass through)", ()
     const call = vi.fn().mockRejectedValue(new RpcFailure("parse deadline exceeded", RPC_DEADLINE));
     const sources = makeProtocolSources({ call }, "/tmp/unused-covers");
     const response = await handleProtocolRequest(
-      protocolRequest("tuxbooks://book/7/OEBPS/chapter1.xhtml"),
+      protocolRequest("exoshelf://book/7/OEBPS/chapter1.xhtml"),
       sources,
     );
     expect(response.status).toBe(504);
@@ -124,7 +124,7 @@ describe("makeProtocolSources (the wiring must translate, not pass through)", ()
   it("answers 503 when the sandbox refuses the request", async () => {
     const call = vi.fn().mockRejectedValue(new RpcFailure("sandbox refused", RPC_SANDBOX));
     const sources = makeProtocolSources({ call }, "/tmp/unused-covers");
-    const response = await handleProtocolRequest(protocolRequest("tuxbooks://book/7"), sources);
+    const response = await handleProtocolRequest(protocolRequest("exoshelf://book/7"), sources);
     expect(response.status).toBe(503);
     expect(await response.text()).not.toBe("not found");
   });
@@ -135,7 +135,7 @@ describe("makeProtocolSources (the wiring must translate, not pass through)", ()
       .mockRejectedValue(new RpcFailure("sidecar call timed out: get_book_bytes"));
     const sources = makeProtocolSources({ call }, "/tmp/unused-covers");
     const response = await handleProtocolRequest(
-      protocolRequest("tuxbooks://book/7/OEBPS/chapter1.xhtml"),
+      protocolRequest("exoshelf://book/7/OEBPS/chapter1.xhtml"),
       sources,
     );
     expect(response.status).toBe(500);
@@ -149,7 +149,7 @@ describe("makeProtocolSources (the wiring must translate, not pass through)", ()
     ]) {
       const call = vi.fn().mockRejectedValue(failure);
       const sources = makeProtocolSources({ call }, "/tmp/unused-covers");
-      const response = await handleProtocolRequest(protocolRequest("tuxbooks://book/7"), sources);
+      const response = await handleProtocolRequest(protocolRequest("exoshelf://book/7"), sources);
       expect(response.status).toBe(500);
       expect(await response.text()).toBe("internal error");
     }
@@ -160,7 +160,7 @@ describe("makeProtocolSources (the wiring must translate, not pass through)", ()
       Promise.reject(Object.assign(new Error("ENOENT: no such file"), { code: "ENOENT" })),
     );
     const response = await handleProtocolRequest(
-      protocolRequest("tuxbooks://cover/gone.png"),
+      protocolRequest("exoshelf://cover/gone.png"),
       sources,
     );
     expect(response.status).toBe(404);
@@ -172,7 +172,7 @@ describe("makeProtocolSources (the wiring must translate, not pass through)", ()
       Promise.reject(Object.assign(new Error("EACCES: permission denied"), { code: "EACCES" })),
     );
     const response = await handleProtocolRequest(
-      protocolRequest("tuxbooks://cover/locked.png"),
+      protocolRequest("exoshelf://cover/locked.png"),
       sources,
     );
     expect(response.status).toBe(500);

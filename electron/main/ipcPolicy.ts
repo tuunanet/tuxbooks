@@ -10,7 +10,7 @@ import {
 
 /**
  * Renderer-facing invoke policy (docs/ARCHITECTURE.md, issue #84 T-5..T-7):
- * every `tuxbooks:invoke` is checked against the method allowlist, the
+ * every `exoshelf:invoke` is checked against the method allowlist, the
  * params shape, the per-method path schema, and the payload bound before
  * anything reaches the sidecar. Throwing `Error` here surfaces as a rejected
  * promise in the renderer; no detail beyond the policy reason is included.

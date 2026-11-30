@@ -1,6 +1,6 @@
 # Release and distribution
 
-TuxBooks ships as native Linux packages built by CI from immutable `v*`
+ExoShelf ships as native Linux packages built by CI from immutable `v*`
 tags. This doc is the operating manual: what the artifacts are, how a
 release is cut, and what is deliberately deferred.
 
@@ -12,17 +12,17 @@ packaging-gate philosophy carry over from the earlier releases.
 
 | Artifact                                  | Built by               | Purpose                                                                              |
 | ----------------------------------------- | ---------------------- | ------------------------------------------------------------------------------------ |
-| `tuxbooks_<version>_amd64.deb`            | release workflow (tag) | Primary target: Ubuntu/Debian install via `sudo apt install ./…`                     |
-| `tuxbooks-<version>-1-x86_64.pkg.tar.zst` | release workflow (tag) | Arch/Manjaro install via `sudo pacman -U ./…`                                        |
-| `tuxbooks-<version>.AppImage`             | release workflow (tag) | Portable single-file build for other Linux setups, no installation, no host libfuse2 |
-| `SBOM-tuxbooks-<version>.cdx.json`        | release workflow (tag) | CycloneDX dependency inventory (issue #89, S-4), docs/SUPPLY_CHAIN.md                |
+| `exoshelf_<version>_amd64.deb`            | release workflow (tag) | Primary target: Ubuntu/Debian install via `sudo apt install ./…`                     |
+| `exoshelf-<version>-1-x86_64.pkg.tar.zst` | release workflow (tag) | Arch/Manjaro install via `sudo pacman -U ./…`                                        |
+| `exoshelf-<version>.AppImage`             | release workflow (tag) | Portable single-file build for other Linux setups, no installation, no host libfuse2 |
+| `SBOM-exoshelf-<version>.cdx.json`        | release workflow (tag) | CycloneDX dependency inventory (issue #89, S-4), docs/SUPPLY_CHAIN.md                |
 | `SHA256SUMS.txt`                          | release workflow (tag) | Checksums for the installers and the SBOM                                            |
 | deb + pacman + AppImage                   | `just package` (local) | Local packaging verification; same artifacts as the release                          |
 
 Every package ships the desktop entry
-(`usr/share/applications/tuxbooks.desktop`), hicolor icons, the Electron
+(`usr/share/applications/exoshelf.desktop`), hicolor icons, the Electron
 runtime, and the bundled sidecar binary plus
-document worker (`resources/sidecar/tuxbooks-worker`) plus PDFium resource.
+document worker (`resources/sidecar/exoshelf-worker`) plus PDFium resource.
 `scripts/check-deb.sh` and `scripts/check-pacman.sh` gate the worker's
 presence. A stable `vX.Y.Z` tag publishes a normal release, and the site
 links to the latest release at `/releases/latest`. A `vX.Y.Z-pre.N` (or
@@ -32,7 +32,7 @@ version stays below 1.0 while the app is in active development; that is a
 version number, not a release flag.
 
 Prerelease artifact filenames keep the semver string
-(`tuxbooks_0.1.12-pre.1_amd64.deb`, `tuxbooks-0.1.12-pre.1.AppImage`), but
+(`exoshelf_0.1.12-pre.1_amd64.deb`, `exoshelf-0.1.12-pre.1.AppImage`), but
 the package metadata cannot carry the hyphen. electron-builder writes
 `0.1.12~pre.1` for the deb and `0.1.12_pre.1` for pacman, both of which
 sort before the final `0.1.12`; the packaging gates apply the same
@@ -40,28 +40,34 @@ substitution before comparing.
 
 ### Desktop identity (branding vs technical identifiers)
 
-Human-facing identity is **TuxBooks** everywhere it is displayed: the
+Human-facing identity is **ExoShelf** everywhere it is displayed: the
 electron-builder `productName` (package metadata, desktop-entry `Name`),
-the native window title, and the sidebar heading. Technical identifiers
-stay the stable `tuxbooks` and must not be renamed casually — they anchor
-install paths, persisted data, protocol registration, and upgrade
-behavior:
+the native window title, and the sidebar heading. The ExoShelf rebrand
+(post-0.1.12) renamed the human-facing strings and the technical
+identifiers together — they were previously `TuxBooks` / `tuxbooks`,
+appId `com.tuxbooks.app`, protocol `tuxbooks://`, and the
+`tuxbooks`/`tuxbooks-worker` binaries. The values below are now the
+stable anchors and must not be renamed casually — they pin install
+paths, persisted data, protocol registration, and upgrade behavior.
+Note the rename is not migrated: an install that ran a pre-rebrand
+build keeps its data under `~/.local/share/com.tuxbooks.app` and the
+rebranded app starts a fresh `com.exoshelf.app` directory:
 
 | Identifier                                | Where                               |
 | ----------------------------------------- | ----------------------------------- |
-| `com.tuxbooks.app`                        | appId, data dir under XDG data home |
-| `tuxbooks` (executable, `executableName`) | `/opt/TuxBooks/tuxbooks`, WM class  |
-| `tuxbooks.desktop` / `Icon=tuxbooks`      | desktop entry, hicolor icons        |
-| `tuxbooks://`                             | resource protocol                   |
+| `com.exoshelf.app`                        | appId, data dir under XDG data home |
+| `exoshelf` (executable, `executableName`) | `/opt/ExoShelf/exoshelf`, WM class  |
+| `exoshelf.desktop` / `Icon=exoshelf`      | desktop entry, hicolor icons        |
+| `exoshelf://`                             | resource protocol                   |
 
-The install dir follows `productName` (`/opt/TuxBooks`); the executable
-name inside it stays `tuxbooks`. The native window/taskbar icon is decoded
+The install dir follows `productName` (`/opt/ExoShelf`); the executable
+name inside it stays `exoshelf`. The native window/taskbar icon is decoded
 from the canonical `build/icons/` set at runtime (`appIcon()` in
 `electron/main/index.ts`; extraResources copies it to `resources/icons`
 in packaged builds). Modern Chromium no longer writes the legacy X11
 `_NET_WM_ICON` property (verified empty on dev + packaged, with a decoded
 image), so launcher/taskbar icon identity flows through the desktop entry
-(`Icon=tuxbooks` + `StartupWMClass=tuxbooks`) — which is what the
+(`Icon=exoshelf` + `StartupWMClass=exoshelf`) — which is what the
 packaging gate asserts.
 
 ## Packaging and the hardening checks
@@ -70,10 +76,10 @@ The packaged app is covered by two checks beyond the packaging gates
 (issue #85, X-1..X-5):
 
 - The boot probe doubles as the packaged hardening smoke: run the
-  `dist-packages/linux-unpacked/tuxbooks` binary (or the installed deb)
-  with `TUXBOOKS_BOOT_PROBE=1` and scratch `TEST_DATABASE_PATH` /
+  `dist-packages/linux-unpacked/exoshelf` binary (or the installed deb)
+  with `EXOSHELF_BOOT_PROBE=1` and scratch `TEST_DATABASE_PATH` /
   `TEST_LIBRARY_PATH` overrides. A healthy run prints
-  `[boot] renderer mounted` and the `tuxbooks://` probe results.
+  `[boot] renderer mounted` and the `exoshelf://` probe results.
 - The renderer-isolation flags, the app UI CSP, the deny-by-default
   permission handlers, the navigation allowlist, and the external-link
   seam all ship in `app.asar`; the security E2E phase proves them live on
@@ -86,7 +92,7 @@ name, exact version match, description, and no webkit dependency), the
 extracted payload (Electron binary + executable sidecar + PDFium resource +
 the runtime window icon), the glibc ABI floor for the sidecar and worker
 (<= 2.35; docs/BUILD.md "Release sidecar ABI floor"), the desktop entry
-(structure, `Name=TuxBooks`, `Icon=tuxbooks`, plus `desktop-file-validate`
+(structure, `Name=ExoShelf`, `Icon=exoshelf`, plus `desktop-file-validate`
 when installed), and hicolor icons.
 
 `scripts/check-pacman.sh` verifies the Arch package's `.PKGINFO` (name,
@@ -201,7 +207,7 @@ it after `just package`.
 labels beta upstream. fpm assembles the `.pkg.tar.zst`, so the build host
 needs `bsdtar` for `.MTREE` and `zstd` for the tarball (Debian/Ubuntu:
 `libarchive-tools` and `zstd`); `pacman` and `makepkg` are not required. The
-artifact is `tuxbooks-<version>-1-x86_64.pkg.tar.zst`, zstd-compressed, with
+artifact is `exoshelf-<version>-1-x86_64.pkg.tar.zst`, zstd-compressed, with
 `pkgver = <version>-1` in `.PKGINFO`.
 
 The depends list is explicit and follows the packaged binary's direct ELF

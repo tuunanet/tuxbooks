@@ -129,7 +129,7 @@ export function SyncFolderSection({
     <section className="rounded-lg border p-4">
       <h3 className="text-base font-medium">Sync folder</h3>
       <p className="mt-1 text-sm text-muted-foreground">
-        TuxBooks keeps a small set of reading state in a folder every machine can reach. A local
+        ExoShelf keeps a small set of reading state in a folder every machine can reach. A local
         directory, a network path, and a folder a cloud client keeps in sync all work the same way.
       </p>
 
@@ -162,7 +162,7 @@ export function SyncFolderSection({
 
       <p className="mt-3 text-sm text-muted-foreground">
         If your books already live in a folder you sync, that sync keeps carrying the files.
-        TuxBooks only writes its own state under a <span className="font-mono">TuxBooks</span>{" "}
+        ExoShelf only writes its own state under a <span className="font-mono">ExoShelf</span>{" "}
         subfolder and leaves everything else alone.
       </p>
 

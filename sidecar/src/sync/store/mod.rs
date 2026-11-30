@@ -30,7 +30,7 @@ pub use validate::{fields_object, validate_op};
 #[cfg(test)]
 mod tests;
 
-pub const SYNC_DIR_NAME: &str = "TuxBooks";
+pub const SYNC_DIR_NAME: &str = "ExoShelf";
 const LIBRARY_FILE: &str = "library.json";
 const COVER_BLOB_DIR: &str = "blobs/covers";
 /// The marker is a three-field document. A much larger file is not a marker we

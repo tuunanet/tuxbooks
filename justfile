@@ -89,7 +89,7 @@ check-ebooks:
 
 # Per-worktree dev profile: database, settings, and caches live in .build/dev
 # instead of the installed app's profile. Sharing them meant `just dev` lost
-# the single-instance lock to a running installed TuxBooks (the launch quit
+# the single-instance lock to a running installed ExoShelf (the launch quit
 # silently after ~2s) and, when the lock was free, put two processes on one
 # SQLite database.
 _dev_home := justfile_directory() + "/.build/dev"
@@ -189,7 +189,7 @@ _test_timeout := if os() == "linux" { "timeout --kill-after=15 900" } else { "" 
 # Build the release sidecar + document worker against the pinned glibc
 # floor (ubuntu:22.04, glibc 2.35) in a container, so the packaged app runs
 # on distros older than the build host (docs/BUILD.md). Requires docker or
-# podman; set TUXBOOKS_SIDECAR_HOST_BUILD=1 to force a non-portable host
+# podman; set EXOSHELF_SIDECAR_HOST_BUILD=1 to force a non-portable host
 # build for a quick local check.
 sidecar-release:
     bash scripts/build-sidecar-release.sh
@@ -280,7 +280,7 @@ comment-explain FILE:
     node scripts/comment-budget-gate.mjs --explain {{FILE}}
 
 # CycloneDX SBOM over the npm and Rust trees (issue #89, S-4), written to
-# dist-packages/SBOM-tuxbooks-<version>.cdx.json. Release builds publish it
+# dist-packages/SBOM-exoshelf-<version>.cdx.json. Release builds publish it
 # next to SHA256SUMS.txt (docs/RELEASE.md).
 sbom:
     node scripts/generate-sbom.mjs
@@ -410,16 +410,16 @@ test-e2e-capture: build-debug
     {{_shell_headless}} {{_e2e_timeout}} env E2E_PHASE=capture E2E_SEED_LIBRARY=1 pnpm --filter e2e test:capture
 
 # Production-form build: same renderer/Electron bundles, but the RELEASE
-# sidecar binary through TUXBOOKS_SIDECAR (the packaged-app resource
+# sidecar binary through EXOSHELF_SIDECAR (the packaged-app resource
 # resolution path; see docs/RELEASE.md for packaging).
 # just does not interpolate {{root}} inside variable assignments — build the
 # path with string concatenation so the override is a real binary path.
-_release_sidecar := justfile_directory() + "/sidecar/target/release/tuxbooks"
+_release_sidecar := justfile_directory() + "/sidecar/target/release/exoshelf"
 
 test-e2e-release: build-debug
     cargo build --manifest-path sidecar/Cargo.toml --release
-    {{_headless}} {{_e2e_timeout}} env E2E_PHASE=empty E2E_SEED_LIBRARY= TUXBOOKS_SIDECAR={{_release_sidecar}} pnpm --filter e2e test:empty
-    {{_headless}} {{_e2e_timeout}} env E2E_PHASE=seeded E2E_SEED_LIBRARY=1 TUXBOOKS_SIDECAR={{_release_sidecar}} pnpm --filter e2e test:seeded
+    {{_headless}} {{_e2e_timeout}} env E2E_PHASE=empty E2E_SEED_LIBRARY= EXOSHELF_SIDECAR={{_release_sidecar}} pnpm --filter e2e test:empty
+    {{_headless}} {{_e2e_timeout}} env E2E_PHASE=seeded E2E_SEED_LIBRARY=1 EXOSHELF_SIDECAR={{_release_sidecar}} pnpm --filter e2e test:seeded
 
 # Same suites on the developer's real display, for visual debugging.
 test-e2e-headed: build-debug
@@ -466,7 +466,7 @@ bench-library WINDOW_SIZE="": build-debug
 # iterations.
 test-e2e-library-thumb WINDOW_SIZE="1600x1000": build-debug
     cargo build --manifest-path sidecar/Cargo.toml --release
-    {{_shell_headless}} {{_bench_timeout}} env E2E_PHASE=library-thumb E2E_SEED_LIBRARY= BENCH_WINDOW_SIZE="{{WINDOW_SIZE}}" TUXBOOKS_SIDECAR={{_release_sidecar}} pnpm --filter e2e test:library-thumb
+    {{_shell_headless}} {{_bench_timeout}} env E2E_PHASE=library-thumb E2E_SEED_LIBRARY= BENCH_WINDOW_SIZE="{{WINDOW_SIZE}}" EXOSHELF_SIDECAR={{_release_sidecar}} pnpm --filter e2e test:library-thumb
 
 # Opt-in large fixture tiers (docs/TESTING.md). Never invoked by `just test`,
 # `just check`, or normal CI: the default suite is fully self-contained.

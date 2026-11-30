@@ -8,7 +8,7 @@
  * Publication model: the Rust session layer (`epub/session.rs`) parses the
  * stored EPUB into a Readium webpub manifest + positions list, served
  * through `get_epub_session` (JSON-RPC); every document/image/stylesheet
- * the navigator touches loads per-resource over the `tuxbooks://` protocol
+ * the navigator touches loads per-resource over the `exoshelf://` protocol
  * (the renderer never touches ZIP archives — docs/ARCHITECTURE.md).
  *
  * Locator grammar: the app-level EPUB locator is the serialized Readium

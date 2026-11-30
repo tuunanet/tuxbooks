@@ -56,7 +56,7 @@ export function Sidebar({
       className="flex w-72 min-w-72 shrink-0 flex-col border-r bg-muted/40 p-4"
     >
       <div className="mb-5 px-3">
-        <h1 className="text-lg font-semibold">TuxBooks</h1>
+        <h1 className="text-lg font-semibold">ExoShelf</h1>
         <p className="text-xs text-muted-foreground">Your personal ebook library</p>
       </div>
 

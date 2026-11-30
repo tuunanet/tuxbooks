@@ -5,11 +5,11 @@
 use std::io::Write;
 use std::os::unix::process::CommandExt;
 
-use tuxbooks_lib::limits::ResourceLimits;
-use tuxbooks_lib::worker::proto::{WorkerErrorKind, WorkerJob, WorkerOp, WorkerResponse};
+use exoshelf_lib::limits::ResourceLimits;
+use exoshelf_lib::worker::proto::{WorkerErrorKind, WorkerJob, WorkerOp, WorkerResponse};
 
 fn command() -> std::process::Command {
-    let mut command = std::process::Command::new(env!("CARGO_BIN_EXE_tuxbooks-worker"));
+    let mut command = std::process::Command::new(env!("CARGO_BIN_EXE_exoshelf-worker"));
     command
         .stdin(std::process::Stdio::piped())
         .stdout(std::process::Stdio::piped());

@@ -52,12 +52,12 @@ describe("the fence re-parses as XML for every real-world member shape", () => {
     for (const member of sections) {
       it(`fences ${dir} (${label}) — ${member}`, async () => {
         const raw = fixtureSource(dir, member);
-        const client = policyFetchClient("tuxbooks://book/1/", () =>
+        const client = policyFetchClient("exoshelf://book/1/", () =>
           Promise.resolve(
             new Response(raw, { status: 200, headers: { "content-type": "text/html" } }),
           ),
         );
-        const text = await (await client(`tuxbooks://book/1/${member}`)).text();
+        const text = await (await client(`exoshelf://book/1/${member}`)).text();
         const reparsed = new DOMParser().parseFromString(text, "application/xhtml+xml");
         const error = reparsed.querySelector("parsererror");
         expect(error?.textContent ?? null, `parsererror for ${member}`).toBeNull();

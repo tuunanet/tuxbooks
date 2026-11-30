@@ -22,7 +22,7 @@ of MuPDF's binding semantics.
 
 Two more forces:
 
-- License. MuPDF is AGPL-3.0. TuxBooks is GPL-3.0-or-later. GPL-3 section 13
+- License. MuPDF is AGPL-3.0. ExoShelf is GPL-3.0-or-later. GPL-3 section 13
   permits the combination in a non-network app, so license alone does not force
   a change, but the project prefers not to ship AGPL-only dependencies.
 - Quality. The view behaviour in ADR 0003 needs an engine that can size a page,
@@ -56,7 +56,7 @@ PDFium also:
   core plus the Splash backend has a real Emscripten build (Emscripten's own
   test suite renders PDFs under wasm). The `poppler-glib` path Papers uses pulls
   in Cairo, Pango, GLib, and fontconfig, and no maintained WASM package covers
-  that stack. `tuxbooks/poppler.wasm` is alpha and carries no visible build
+  that stack. `exoshelf/poppler.wasm` is alpha and carries no visible build
   scripts. Kept as the fallback if the PDFium spike fails.
 - Stay on MuPDF. Rejected. It keeps the defect class, the guardrail debt, and an
   AGPL-only dependency.

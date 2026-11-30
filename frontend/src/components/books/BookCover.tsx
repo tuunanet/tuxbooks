@@ -10,7 +10,7 @@ interface BookCoverProps {
 }
 
 /**
- * Cover art: the real extracted cover through the `tuxbooks://` protocol
+ * Cover art: the real extracted cover through the `exoshelf://` protocol
  * when the book has one, otherwise gradient placeholder art.
  * A failed load (e.g. missing file, plain Vite preview) falls back to the
  * placeholder instead of showing a broken image.

@@ -93,9 +93,9 @@ export class Sidecar {
     // directory (0700, unpredictable name): a fixed path in the shared temp dir is
     // a symlink target (CodeQL js/insecure-temporary-file). Nothing locates it by name.
     const debugLogPath =
-      process.env.TUXBOOKS_DEBUG_IPC === "1" && process.env.E2E_RUN_ID
+      process.env.EXOSHELF_DEBUG_IPC === "1" && process.env.E2E_RUN_ID
         ? path.join(
-            fs.mkdtempSync(path.join(os.tmpdir(), `tuxbooks-sidecar-${process.pid}-`)),
+            fs.mkdtempSync(path.join(os.tmpdir(), `exoshelf-sidecar-${process.pid}-`)),
             "sidecar.log",
           )
         : null;
@@ -148,7 +148,7 @@ export class Sidecar {
     }
 
     if (message.method === "event" && typeof message.params?.name === "string") {
-      if (process.env.TUXBOOKS_DEBUG_IPC === "1") {
+      if (process.env.EXOSHELF_DEBUG_IPC === "1") {
         console.log(`[sidecar] event: ${message.params.name}`);
       }
       this.events(message.params.name, message.params.payload ?? null);
@@ -237,14 +237,14 @@ export class Sidecar {
  * builds get an extraResources binary (phase 5 wiring).
  */
 export function locateSidecar(resourcesPath: string): string {
-  const override = process.env.TUXBOOKS_SIDECAR;
+  const override = process.env.EXOSHELF_SIDECAR;
   if (override) return override;
   const devCandidates = [
-    path.join(__dirname, "../../sidecar/target/debug/tuxbooks"),
-    path.join(__dirname, "../../target/debug/tuxbooks"),
+    path.join(__dirname, "../../sidecar/target/debug/exoshelf"),
+    path.join(__dirname, "../../target/debug/exoshelf"),
   ];
   for (const candidate of devCandidates) {
     if (fs.existsSync(candidate)) return candidate;
   }
-  return path.join(resourcesPath, "sidecar/tuxbooks");
+  return path.join(resourcesPath, "sidecar/exoshelf");
 }

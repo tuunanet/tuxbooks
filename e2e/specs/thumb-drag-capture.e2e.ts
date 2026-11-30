@@ -106,7 +106,7 @@ type DragStep = { step: number; cursorY: number; tStart: number; tEnd: number };
 type Collected = { samples: Sample[]; appWrites: AppWrite[]; t0: number };
 
 type CaptureGlobals = typeof globalThis & {
-  __tuxbooksThumbCapture?: {
+  __exoshelfThumbCapture?: {
     stopAndCollect: () => Collected;
   };
 };
@@ -159,7 +159,7 @@ async function installInstruments(page: Page): Promise<void> {
     const container = document.querySelector<HTMLElement>("[data-testid=reader-content]");
     if (!container) throw new Error("PDF scroll container not found");
     const globals = globalThis as CaptureGlobals;
-    if (globals.__tuxbooksThumbCapture) return;
+    if (globals.__exoshelfThumbCapture) return;
 
     const protoDesc = Object.getOwnPropertyDescriptor(Element.prototype, "scrollTop");
     if (!protoDesc) throw new Error("scrollTop accessor not found");
@@ -201,7 +201,7 @@ async function installInstruments(page: Page): Promise<void> {
       },
     });
 
-    globals.__tuxbooksThumbCapture = {
+    globals.__exoshelfThumbCapture = {
       stopAndCollect() {
         state.running = false;
         window.clearInterval(sampler);
@@ -357,7 +357,7 @@ test.describe("thumb-drag capture (mixed-size document)", () => {
     await page.waitForTimeout(400);
 
     const collected: Collected = await page.evaluate(() => {
-      const handle = (globalThis as CaptureGlobals).__tuxbooksThumbCapture;
+      const handle = (globalThis as CaptureGlobals).__exoshelfThumbCapture;
       if (!handle) throw new Error("capture instruments were never installed");
       return handle.stopAndCollect();
     });

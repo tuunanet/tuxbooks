@@ -20,7 +20,7 @@
 
 import type { CollectionSummary } from "@/types/domain";
 
-export const COLLECTION_PREFERENCES_STORAGE_KEY = "tuxbooks.collectionGroups";
+export const COLLECTION_PREFERENCES_STORAGE_KEY = "exoshelf.collectionGroups";
 
 /** The subset of a collection the preference logic needs. */
 export type CollectionRef = Pick<CollectionSummary, "id" | "name">;

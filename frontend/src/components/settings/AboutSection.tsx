@@ -1,4 +1,4 @@
-const REPO_BLOB_BASE = "https://github.com/tuunanet/tuxbooks/blob/main";
+const REPO_BLOB_BASE = "https://github.com/tuunanet/exoshelf/blob/main";
 
 const DOC_LINKS = [
   {
@@ -22,7 +22,7 @@ export function AboutSection() {
   return (
     <div data-testid="settings-rows" className="mt-6 flex flex-col gap-6">
       <div className="rounded-lg border p-4">
-        <p className="text-sm font-medium">TuxBooks {__TUXBOOKS_VERSION__}</p>
+        <p className="text-sm font-medium">ExoShelf {__EXOSHELF_VERSION__}</p>
         <p className="mt-0.5 text-xs text-muted-foreground">Created by Tuomo Tuunanen (2026–)</p>
         <div className="mt-4 flex flex-col gap-3">
           {DOC_LINKS.map((link) => (

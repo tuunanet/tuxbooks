@@ -182,7 +182,7 @@ export function nearestEpubParagraphSpacing(value: number): number {
 /**
  * Page-margin (gutter) scale in px (issue #45). The toolkit exposes no
  * range config for `pageGutter` (unbounded non-negative px applied as body
- * padding in paginated flow), so this ladder is a deliberate TuxBooks
+ * padding in paginated flow), so this ladder is a deliberate ExoShelf
  * product decision (issue #45 contract). 0 = publication default.
  */
 export const EPUB_PAGE_GUTTER_SCALE_PX = [0, 10, 20, 30, 40, 60] as const;

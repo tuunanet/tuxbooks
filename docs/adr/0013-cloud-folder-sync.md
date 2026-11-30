@@ -2,13 +2,13 @@
 
 Status: accepted
 Date: 2026-10-28
-Decides: transport and scope for synchronizing TuxBooks state between machines
+Decides: transport and scope for synchronizing ExoShelf state between machines
 Contracts this builds on: `docs/SYNC.md`, `docs/ARCHITECTURE.md`, `docs/DATABASE.md`
 Supersedes: the "no cloud sync" sentence in the architecture overview
 
 ## Context
 
-TuxBooks is local-first. It has no backend server, no account, and no network
+ExoShelf is local-first. It has no backend server, no account, and no network
 dependency. The catalog is SQLite, keyed by absolute book paths with local
 auto-increment row ids. Reading progress, annotations, collections, metadata
 overrides, and `last_opened_at` are user-authored state on top of that
@@ -28,7 +28,7 @@ as untrusted transport and make every write immutable and idempotent.
 
 ### D1. Transport is a user-selected folder, not provider APIs
 
-TuxBooks writes into a folder the user picks. The cloud client does the upload
+ExoShelf writes into a folder the user picks. The cloud client does the upload
 and download. This is one code path for every provider, needs no OAuth app or
 token storage, and keeps the no-network property. The cost is that the app
 inherits the client's latency, conflict copies, and lack of locking; D3 to D6

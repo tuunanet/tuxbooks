@@ -27,7 +27,7 @@ from pathlib import Path
 
 MANIFEST_PATH = Path(__file__).resolve().parent.parent / "tests/fixtures/books/EBooks/manifest.json"
 EBOOK_EXTENSIONS = {".epub", ".pdf"}
-USER_AGENT = "tuxbooks-fixture-fetcher/1.0"
+USER_AGENT = "exoshelf-fixture-fetcher/1.0"
 
 
 def load_manifest() -> dict:

@@ -6,7 +6,7 @@ import type { MetadataFields } from "@/types/domain";
 const fields: MetadataFields = {
   title: "A Minimal Book",
   subtitle: "A Subtitle",
-  publisher: "Tuxbooks Press",
+  publisher: "ExoShelf Press",
   language: "en",
   isbn: null,
   description: "A tiny EPUB used as a test fixture.",
@@ -24,7 +24,7 @@ describe("metadataForm", () => {
       subtitle: "A Subtitle",
       authors: ["Ada Lovelace", "Charles Babbage"],
       subjects: ["Computing"],
-      publisher: "Tuxbooks Press",
+      publisher: "ExoShelf Press",
       language: "en",
       isbn: "",
       publicationDate: "1843",

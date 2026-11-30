@@ -34,7 +34,7 @@ async fn upgrade_preserves_mirror_clocks_and_does_not_rebaseline() {
     // A database created by the previous release, with mirror state and
     // clocks that must survive the upgrade untouched.
     let tmp = tempfile::tempdir().unwrap();
-    let db_path = tmp.path().join("tuxbooks.db");
+    let db_path = tmp.path().join("exoshelf.db");
     let old = SqlitePoolOptions::new()
         .max_connections(1)
         .connect_with(
@@ -124,7 +124,7 @@ async fn upgrade_preserves_mirror_clocks_and_does_not_rebaseline() {
     assert_eq!(dirty, 0, "the migration does not touch local state");
 
     // An older remote write must lose to the preserved clock.
-    let root = sync_dir.path().join("TuxBooks");
+    let root = sync_dir.path().join("ExoShelf");
     let manual_device = "c".repeat(32);
     let manual_dir = root.join("ops").join(&manual_device);
     std::fs::create_dir_all(&manual_dir).unwrap();
@@ -189,7 +189,7 @@ async fn migration_0029_reids_a_zero_book_record_row() {
     const HEALTHY_UID: &str = "f8828d7fc3c1b0d8e2f5b6c7d9e0f1a2";
 
     let tmp = tempfile::tempdir().unwrap();
-    let db_path = tmp.path().join("tuxbooks.db");
+    let db_path = tmp.path().join("exoshelf.db");
     let old = SqlitePoolOptions::new()
         .max_connections(1)
         .connect_with(
@@ -282,7 +282,7 @@ async fn migration_0029_reids_a_zero_book_record_row() {
 async fn migration_0030_dates_legacy_dirty_rows_by_when_they_were_written() {
     const OLD_UID: &str = "cccccccccccccccccccccccccccccccc";
     let tmp = tempfile::tempdir().unwrap();
-    let db_path = tmp.path().join("tuxbooks.db");
+    let db_path = tmp.path().join("exoshelf.db");
     let old = SqlitePoolOptions::new()
         .max_connections(1)
         .connect_with(

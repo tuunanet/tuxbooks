@@ -517,6 +517,39 @@ dependencies = [
 ]
 
 [[package]]
+name = "exoshelf"
+version = "0.1.12"
+dependencies = [
+ "anyhow",
+ "base64",
+ "chrono",
+ "image",
+ "libc",
+ "lopdf",
+ "notify",
+ "pdfium-render",
+ "quick-xml",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "sqlx",
+ "thiserror",
+ "tokio",
+ "walkdir",
+ "zip",
+]
+
+[[package]]
+name = "exoshelf-fuzz"
+version = "0.0.0"
+dependencies = [
+ "exoshelf",
+ "libfuzzer-sys",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
 name = "fdeflate"
 version = "0.3.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2267,39 +2300,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "db97caf9d906fbde555dd62fa95ddba9eecfd14cb388e4f491a66d74cd5fb79a"
 dependencies = [
  "once_cell",
-]
-
-[[package]]
-name = "tuxbooks"
-version = "0.1.12-pre.2"
-dependencies = [
- "anyhow",
- "base64",
- "chrono",
- "image",
- "libc",
- "lopdf",
- "notify",
- "pdfium-render",
- "quick-xml",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "sqlx",
- "thiserror",
- "tokio",
- "walkdir",
- "zip",
-]
-
-[[package]]
-name = "tuxbooks-fuzz"
-version = "0.0.0"
-dependencies = [
- "libfuzzer-sys",
- "serde_json",
- "tokio",
- "tuxbooks",
 ]
 
 [[package]]

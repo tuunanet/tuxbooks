@@ -197,7 +197,7 @@ export async function returnToLibrary(page: Page): Promise<void> {
  */
 export async function pinProgressToFirstPage(page: Page, bookId: number): Promise<void> {
   await page.evaluate(async (id) => {
-    await window.tuxbooks!.invoke("save_reading_progress", {
+    await window.exoshelf!.invoke("save_reading_progress", {
       bookId: id,
       progress: { pageNumber: 1, progressPercent: 0 },
     });

@@ -13,8 +13,8 @@
 
 use std::path::{Path, PathBuf};
 
-use tuxbooks_lib::epub::parse_epub;
-use tuxbooks_lib::limits::ResourceLimits;
+use exoshelf_lib::epub::parse_epub;
+use exoshelf_lib::limits::ResourceLimits;
 
 fn corpus_dir(tier: &str) -> Option<PathBuf> {
     let env_key = format!("{}_EPUB_ROOT", tier.to_uppercase());

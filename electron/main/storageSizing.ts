@@ -23,7 +23,7 @@ import { GPU_FALLBACK_MARKER } from "./gpuFallback";
 /** Cap on files and directories one sizing walk may visit. */
 const MAX_WALK_ENTRIES = 100_000;
 
-export const CATALOG_DB_FILENAME = "tuxbooks.db";
+export const CATALOG_DB_FILENAME = "exoshelf.db";
 export const COVERS_DIRNAME = "covers";
 
 /**

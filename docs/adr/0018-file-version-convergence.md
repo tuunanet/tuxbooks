@@ -20,7 +20,7 @@ capped at 1 MiB (`MAX_OP_FILE_BYTES` in `sidecar/src/sync/model.rs`) and carry
 field maps for user state, not bytes. The only blob grammar in the sync folder
 is cover-specific (`cover_file_name` in `sidecar/src/sync/store/covers.rs`: 8 to 64
 hex digits plus an image extension, 16 MiB cap). A user edits a book's file
-outside TuxBooks, in Calibre or Sigil or by downloading a new edition. One
+outside ExoShelf, in Calibre or Sigil or by downloading a new edition. One
 machine changes. Every other machine stays on the old bytes. Annotations and
 progress keep working, but their locators now resolve against text that no
 device considers current, and nothing tells the other devices that a newer file

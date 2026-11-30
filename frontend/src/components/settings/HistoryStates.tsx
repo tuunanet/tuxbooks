@@ -15,7 +15,7 @@ export function EmptyDetachedRecords({ searching }: { searching: boolean }) {
       <p className="max-w-md text-sm text-muted-foreground">
         {searching
           ? "Detached records only cover books whose file is no longer in a watched folder."
-          : "When a book leaves your watched folders, TuxBooks keeps its progress, annotations, collections, and metadata here. Relink a file and the book returns to the library with that reading history intact."}
+          : "When a book leaves your watched folders, ExoShelf keeps its progress, annotations, collections, and metadata here. Relink a file and the book returns to the library with that reading history intact."}
       </p>
     </div>
   );

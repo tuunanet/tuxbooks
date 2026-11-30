@@ -73,7 +73,7 @@ export interface BookFile {
   active: boolean;
 }
 
-/** A provider's cached reading status; TuxBooks progress stays in `progressPercent`. */
+/** A provider's cached reading status; ExoShelf progress stays in `progressPercent`. */
 export type ProviderReadingStatus = "want_to_read" | "reading" | "paused" | "finished" | "dropped";
 
 /** One link between a durable book and the same book on a third-party service. */

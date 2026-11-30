@@ -45,9 +45,9 @@ type CliCommand =
  * Exact `--help` text; the fixed program name is never derived from
  * argv[0], so the output is identical for packaged, dev, and e2e launches.
  */
-const HELP_TEXT = `Usage: tuxbooks [options]
+const HELP_TEXT = `Usage: exoshelf [options]
 
-TuxBooks: a local-first ebook library and reader.
+ExoShelf: a local-first ebook library and reader.
 
 Options:
   -h, --help     Show this help and exit
@@ -55,11 +55,11 @@ Options:
   --dry-run      Print app data locations and sizes; change nothing
   --reset-data   Clear app data and caches; never touch book files
   -- <switches>  Pass every following switch to Chromium
-                 (e.g. tuxbooks -- --force-gpu-mem-available-mb=256)`;
+                 (e.g. exoshelf -- --force-gpu-mem-available-mb=256)`;
 
-const USAGE_HINT = "Run 'tuxbooks --help' for usage.";
+const USAGE_HINT = "Run 'exoshelf --help' for usage.";
 
-/** TuxBooks options take no value, so `--flag=value` is a usage error. */
+/** ExoShelf options take no value, so `--flag=value` is a usage error. */
 const BOOLEAN_OPTIONS = new Set(["-h", "-v", "--help", "--version", "--dry-run", "--reset-data"]);
 
 /**
@@ -165,11 +165,11 @@ export function runCli(argv: readonly string[], deps: CliDeps): boolean {
       deps.exit(0);
       return true;
     case "version":
-      deps.stdout(`tuxbooks ${deps.version}`);
+      deps.stdout(`exoshelf ${deps.version}`);
       deps.exit(0);
       return true;
     case "usage-error":
-      deps.stderr(`tuxbooks: ${command.message}`);
+      deps.stderr(`exoshelf: ${command.message}`);
       deps.stderr(USAGE_HINT);
       deps.exit(2);
       return true;
@@ -181,7 +181,7 @@ export function runCli(argv: readonly string[], deps: CliDeps): boolean {
       void deps.runResetData().then(
         () => deps.exit(0),
         (error: unknown) => {
-          deps.stderr(`TuxBooks could not reset app data: ${describeStartupFailure(error)}`);
+          deps.stderr(`ExoShelf could not reset app data: ${describeStartupFailure(error)}`);
           deps.exit(1);
         },
       );

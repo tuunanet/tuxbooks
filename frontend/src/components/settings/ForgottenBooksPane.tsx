@@ -26,7 +26,7 @@ export function ForgottenBooksPane({ trash, busy, onRestore, onErase }: Forgotte
       <section data-testid="recently-forgotten" className="flex flex-col gap-3">
         <p className="text-sm text-muted-foreground">
           Forgotten books stay restorable for 30 days. Restoring puts the old record and its state
-          back; if the current book has new reading data, TuxBooks asks first.
+          back; if the current book has new reading data, ExoShelf asks first.
         </p>
         {trash.length === 0 ? (
           <p data-testid="history-forgotten-empty" className="text-sm text-muted-foreground">

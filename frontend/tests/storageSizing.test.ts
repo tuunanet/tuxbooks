@@ -80,9 +80,9 @@ describe("directoryBytes", () => {
 
 describe("buildStorageReport", () => {
   it("sizes the data root entries", () => {
-    write(path.join(dataDir, "tuxbooks.db"), 1000);
-    write(path.join(dataDir, "tuxbooks.db-wal"), 40);
-    write(path.join(dataDir, "tuxbooks.db-shm"), 10);
+    write(path.join(dataDir, "exoshelf.db"), 1000);
+    write(path.join(dataDir, "exoshelf.db-wal"), 40);
+    write(path.join(dataDir, "exoshelf.db-shm"), 10);
     write(path.join(dataDir, "covers", "a.png"), 300);
     write(path.join(dataDir, "covers", "b.png"), 200);
     write(path.join(dataDir, GPU_FALLBACK_MARKER), 5);

@@ -63,7 +63,7 @@ export function openPdfDocument(data: Uint8Array): Promise<PdfDocument> {
 /**
  * Open a stored book's PDF without ever loading the whole file into the
  * renderer: the worker opens the document through
- * `FPDF_LoadCustomDocument` + `FPDF_FILEACCESS` over `tuxbooks://book/<id>`
+ * `FPDF_LoadCustomDocument` + `FPDF_FILEACCESS` over `exoshelf://book/<id>`
  * and pulls only the ranges it needs (xref trail, then page 1 content), so
  * the full-file transfer leaves the first-page critical path entirely.
  */

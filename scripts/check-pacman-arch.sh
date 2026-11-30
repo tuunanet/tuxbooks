@@ -29,10 +29,10 @@ fi
 declared_version="$(jq -r .version "$CONF")"
 
 shopt -s nullglob
-packages=("$PACKAGE_DIR/tuxbooks-${declared_version}-1-x86_64.pkg.tar.zst")
+packages=("$PACKAGE_DIR/exoshelf-${declared_version}-1-x86_64.pkg.tar.zst")
 shopt -u nullglob
 if [ "${#packages[@]}" -ne 1 ]; then
-  fail "expected one tuxbooks-${declared_version}-1-x86_64.pkg.tar.zst in $PACKAGE_DIR, found ${#packages[@]} (run \`just package pacman\` first)"
+  fail "expected one exoshelf-${declared_version}-1-x86_64.pkg.tar.zst in $PACKAGE_DIR, found ${#packages[@]} (run \`just package pacman\` first)"
 fi
 pkg_name="$(basename "${packages[0]}")"
 
@@ -44,7 +44,7 @@ echo "check-pacman-arch: resolving $pkg_name against the Arch repositories"
   bash -euc '
     pacman -Sy --noconfirm >/dev/null
     transaction="$(pacman -U --print --print-format "%n" "/pkg/$PKG_NAME")"
-    printf "%s\n" "$transaction" | grep -qx tuxbooks
+    printf "%s\n" "$transaction" | grep -qx exoshelf
   ' || fail "dependency resolution failed (a dependency is missing from Arch's repositories)"
 
 echo "check-pacman-arch: OK ($pkg_name and its dependencies resolve)"

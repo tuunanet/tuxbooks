@@ -24,15 +24,15 @@ const DIRECTIVES: Record<AppUiCspVariant, string[]> = {
     // blob: frames inherit this policy, so the blob: grants must not be stricter
     // than the frame CSP (contentPolicy.ts) already is.
     "script-src 'self' 'wasm-unsafe-eval' blob:",
-    "style-src 'self' tuxbooks: blob: 'unsafe-inline'",
-    "img-src 'self' tuxbooks: data: blob:",
-    "font-src 'self' tuxbooks: blob: data:",
-    "connect-src 'self' tuxbooks:",
+    "style-src 'self' exoshelf: blob: 'unsafe-inline'",
+    "img-src 'self' exoshelf: data: blob:",
+    "font-src 'self' exoshelf: blob: data:",
+    "connect-src 'self' exoshelf:",
     "frame-src 'self' blob:",
     "worker-src 'self' blob:",
-    "media-src 'self' tuxbooks: blob:",
+    "media-src 'self' exoshelf: blob:",
     "object-src 'none'",
-    "base-uri 'self' tuxbooks:",
+    "base-uri 'self' exoshelf:",
     "form-action 'none'",
     "frame-ancestors 'none'",
   ],
@@ -40,8 +40,8 @@ const DIRECTIVES: Record<AppUiCspVariant, string[]> = {
     // Only the three Vite hot-reload overrides; every other production
     // directive carries over untouched.
     "script-src 'self' 'wasm-unsafe-eval' blob: 'unsafe-inline'",
-    "style-src 'self' tuxbooks: blob: 'unsafe-inline'",
-    "connect-src 'self' tuxbooks: ws:",
+    "style-src 'self' exoshelf: blob: 'unsafe-inline'",
+    "connect-src 'self' exoshelf: ws:",
   ],
 };
 

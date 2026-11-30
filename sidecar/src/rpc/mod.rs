@@ -204,11 +204,11 @@ pub async fn serve() -> i32 {
     let state = match init_state(events.clone()).await {
         Ok(state) => Arc::new(state),
         Err(err) => {
-            eprintln!("tuxbooks service failed to start: {err}");
+            eprintln!("exoshelf service failed to start: {err}");
             return 1;
         }
     };
-    eprintln!("tuxbooks service ready");
+    eprintln!("exoshelf service ready");
 
     // stdin closed → the client is gone; drop the sender so the writer
     // task drains and exits.

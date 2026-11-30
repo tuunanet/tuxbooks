@@ -9,10 +9,10 @@
 
 use std::path::{Path, PathBuf};
 
-use tuxbooks_lib::db::connection::init_pool;
-use tuxbooks_lib::services::book_importer::import_directory;
-use tuxbooks_lib::services::library_scanner::scan_directory;
-use tuxbooks_lib::services::search::search_books;
+use exoshelf_lib::db::connection::init_pool;
+use exoshelf_lib::services::book_importer::import_directory;
+use exoshelf_lib::services::library_scanner::scan_directory;
+use exoshelf_lib::services::search::search_books;
 
 /// Resolves the realistic library location, or `None` when no corpus is
 /// present on this machine (missing path, or an empty checkout like CI where
@@ -85,7 +85,7 @@ async fn realistic_library_imports_every_book_file() {
 
     // Full import into an isolated database.
     let tmp = tempfile::tempdir().unwrap();
-    let pool = init_pool(&tmp.path().join("tuxbooks.db")).await.unwrap();
+    let pool = init_pool(&tmp.path().join("exoshelf.db")).await.unwrap();
     let covers = tmp.path().join("covers");
     let report = import_directory(&pool, &root, &covers, &[], &|_| {})
         .await
@@ -114,7 +114,7 @@ async fn realistic_library_imports_every_book_file() {
     }
 
     // Imported books are searchable and always carry a usable title.
-    let all = tuxbooks_lib::repository::books::list_books(&pool)
+    let all = exoshelf_lib::repository::books::list_books(&pool)
         .await
         .unwrap();
     assert_eq!(
@@ -149,7 +149,7 @@ async fn realistic_library_imports_every_book_file() {
         "second run must update, not duplicate: {rerun:?}"
     );
     assert_eq!(
-        tuxbooks_lib::repository::books::count_books(&pool)
+        exoshelf_lib::repository::books::count_books(&pool)
             .await
             .unwrap(),
         all.len() as i64

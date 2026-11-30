@@ -1,8 +1,8 @@
 [package]
-name = "tuxbooks"
+name = "exoshelf"
 version = "0.1.12"
 description = "Local-first ebook library manager"
-authors = ["tuxbooks"]
+authors = ["exoshelf"]
 edition = "2021"
 license = "GPL-3.0-or-later"
 rust-version = "1.82"
@@ -11,11 +11,11 @@ rust-version = "1.82"
 # native service binary: the Electron main process spawns it and talks
 # JSON-RPC over stdio.
 [lib]
-name = "tuxbooks_lib"
+name = "exoshelf_lib"
 crate-type = ["rlib"]
 
 [[bin]]
-name = "tuxbooks-worker"
+name = "exoshelf-worker"
 path = "src/worker_main.rs"
 
 [dependencies]
@@ -42,7 +42,7 @@ lopdf = "0.44"
 pdfium-render = "0.9"
 image = { version = "0.25", default-features = false, features = ["png"] }
 # Book bytes cross the JSON-RPC stdio channel to the Electron main process
-# (tuxbooks:// protocol handler) as base64 — the only encoding the JSON
+# (exoshelf:// protocol handler) as base64 — the only encoding the JSON
 # framing supports.
 base64 = "0.22"
 # Parent-death signal for the service (PR_SET_PDEATHSIG): when the Electron
@@ -61,7 +61,7 @@ tempfile = "3"
 tokio = { version = "1", features = ["test-util"] }
 
 # Debug builds compile dependencies optimized. Unoptimized lopdf/image/png
-# made a 25-PDF import take ~15s in dev (vs ~3s release); tuxbooks' own code
+# made a 25-PDF import take ~15s in dev (vs ~3s release); exoshelf' own code
 # stays unoptimized for fast iteration and debuggability.
 [profile.dev.package."*"]
 opt-level = 2

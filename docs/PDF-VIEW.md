@@ -1,17 +1,17 @@
 # PDF view behaviour
 
-TuxBooks' PDF reader reproduces the zoom and layout behaviour of GNOME Papers,
+ExoShelf' PDF reader reproduces the zoom and layout behaviour of GNOME Papers,
 mapped onto the existing reader architecture. This document is the extracted
 specification: what the behaviour is, where it comes from in Papers, and where
-it lands in TuxBooks. The engine is PDFium (ADR 0002); this layer is
+it lands in ExoShelf. The engine is PDFium (ADR 0002); this layer is
 engine-agnostic (ADR 0003).
 
-Reference: `tuxbooks/papers` at commit `dd693ee`, upstream `GNOME/papers` v51.0.
+Reference: `exoshelf/papers` at commit `dd693ee`, upstream `GNOME/papers` v51.0.
 All symbol and line references below are Papers names.
 
 ## Where it lands
 
-| Concern                    | Papers source                                       | TuxBooks module                              |
+| Concern                    | Papers source                                       | ExoShelf module                              |
 | -------------------------- | --------------------------------------------------- | -------------------------------------------- |
 | Fit formulas               | `libview/pps-view.c` `zoom_for_size_*`              | `lib/pdf/pdfLayout.ts`                       |
 | Layout modes, page extents | `pps-view.c` `pps_view_get_page_extents`, etc.      | `lib/pdf/pdfLayout.ts`                       |
@@ -30,7 +30,7 @@ boolean (`pps-view.c` `pps_view_size_allocate`). Page extents are computed in
 `get_page_y_offset` (`pps-view.c:1244`) and the scaled page size from
 `_get_page_size_for_scale_and_rotation` (`pps-view.c:1186`).
 
-TuxBooks today has fit width, fit page, and automatic fit, all continuous. The
+ExoShelf today has fit width, fit page, and automatic fit, all continuous. The
 first version keeps those and does not add dual-page layout. Dual page is a
 later addition, and it is not on the critical path for zoom feel.
 
@@ -47,7 +47,7 @@ From `pps-view.c`:
 
 Mode dispatch is `pps_view_zoom_for_size` (`:6944`) with continuous and
 dual-page variants (`:6783` onward), called from `pps_view_size_allocate`
-(`:3463`). TuxBooks already implements the first three in
+(`:3463`). ExoShelf already implements the first three in
 `pdfLayout.computePdfScale`; the port aligns the arithmetic, including the
 rounding below, and keeps the existing mode names.
 
@@ -64,7 +64,7 @@ A scaled page is rounded to whole pixels: `(int)(points * scale + 0.5)` in
 `libdocument/pps-render-context.c` `pps_render_context_compute_scaled_size`
 (`:112` to `:195`). The rounding is what stops page edges shimmering during a
 zoom, because a half-pixel page size changes which pixels the compositor
-touches on each step. TuxBooks' layout math must round the same way before it
+touches on each step. ExoShelf' layout math must round the same way before it
 computes scroll offsets.
 
 ## Focal-point zoom
@@ -87,7 +87,7 @@ new_value = CLAMP(upper * factor - zoom_center, 0, upper - page_size)
 `pdfLayout.centerValue` is the port of that transform, and
 `viewportPointToDocumentPoint` maps a viewport position back to a page point so
 the oracle's `center_anchor` can be compared directly. Papers feeds the
-viewport-padded `upper = MAX(viewport, content)`; TuxBooks uses the raw content
+viewport-padded `upper = MAX(viewport, content)`; ExoShelf uses the raw content
 extent instead, so the fraction stays proportional to the page when the content
 crosses the viewport extent and the held point does not drift. That is a
 deliberate divergence: the padded form is what makes a zoom in from fit drift
@@ -135,14 +135,14 @@ selects between them. Both take the raw content extent as `upper` and clamp to
 
 Two helpers, `keep_scroll_of_current_page` and `needs_scrolling_to_current_page`,
 stop the view from fighting a user during kinetic scroll
-(`pps_view_adjustment_to_page_position:525`, `scroll_to_view_point:482`). TuxBooks
+(`pps_view_adjustment_to_page_position:525`, `scroll_to_view_point:482`). ExoShelf
 has no kinetic scroll model, so the port keeps the policy switch and drops the
 scroll-fight helpers.
 
 ## Zoom stepping
 
 Papers steps by a fixed factor, `ZOOM_IN_FACTOR` 1.2 (`pps-view.c:88`), through
-`pps_view_zoom_in` and `pps_view_zoom_out` (`:6695` to `:6722`). TuxBooks snaps
+`pps_view_zoom_in` and `pps_view_zoom_out` (`:6695` to `:6722`). ExoShelf snaps
 to a preset ladder (`ZOOM_PRESETS`, Okular's `kZoomValues`). Keep the preset
 ladder; it is a superset of the Papers behaviour and users already have muscle
 memory for it. **Verify** that preset snapping still feels continuous once focal
@@ -160,7 +160,7 @@ The mapping functions to port or match:
 - `_pps_view_transform_doc_rect_to_view_rect` (`:1570`);
 - `find_page_at_location` (`:1628`).
 
-TuxBooks already owns this mapping in `pdfLayout.ts` and `usePdfScrollTracking`.
+ExoShelf already owns this mapping in `pdfLayout.ts` and `usePdfScrollTracking`.
 The port aligns the point transforms so the oracle can compare them directly.
 
 ## Smooth zoom
@@ -174,7 +174,7 @@ rect while asynchronous render jobs (`PpsJobRenderTexture`) produce the
 new-scale texture, which replaces it on completion. There is no blank frame
 between the gesture and the new raster. This is the smoothness users notice.
 
-TuxBooks invalidates canvases and the scale-keyed bitmap cache on a scale change
+ExoShelf invalidates canvases and the scale-keyed bitmap cache on a scale change
 (`docs/PDF.md`), so it blanks and re-renders. The port adds the scale-and-swap
 policy: keep painting the previous bitmap under a transform until the new-scale
 render commits, then swap. This is the one net-new mechanism in the port.
@@ -197,11 +197,11 @@ and wraps the pixels in a `GdkTexture` (`libdocument/backend/pdf/pps-poppler.c`
 `pdf_page_render:396`, `libdocument/pps-document-misc.c:59`). The pixbuf cache
 holds rendered textures with a three-page preload and a 50 MB budget
 (`pps-pixbuf-cache.c`, `MAX_PRELOADED_PAGES 3`,
-`DEFAULT_PIXBUF_CACHE_SIZE 52428800`). TuxBooks keeps its own byte-budgeted
+`DEFAULT_PIXBUF_CACHE_SIZE 52428800`). ExoShelf keeps its own byte-budgeted
 bitmap cache and preload window; the numbers differ and the port does not adopt
 Papers'. The comparison matters only for the oracle fixtures.
 
-## What TuxBooks does not adopt
+## What ExoShelf does not adopt
 
 - The per-page `GtkWidget`, `GdkTexture`, and GSK snapshot machinery.
 - The kinetic-scroll gesture model and its scroll-fight helpers.

@@ -1,7 +1,7 @@
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 
-/// A third-party reading status as the provider reports it. TuxBooks does not
+/// A third-party reading status as the provider reports it. ExoShelf does not
 /// grow a second reading-status model: the value is cached on the provider
 /// link for display and adapter decisions, while reading progress keeps using
 /// `reading_progress` (docs/PROVIDERS.md).
@@ -17,7 +17,7 @@ pub enum ProviderReadingStatus {
 }
 
 impl ProviderReadingStatus {
-    /// Only `Finished` changes TuxBooks' existing progress semantics: it sets
+    /// Only `Finished` changes ExoShelf' existing progress semantics: it sets
     /// the book to 100%, exactly like `mark_book_finished`.
     pub const fn completes_book(self) -> bool {
         matches!(self, Self::Finished)

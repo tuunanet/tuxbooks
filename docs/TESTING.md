@@ -74,7 +74,7 @@ termination" below.
 
 ## Rust (`cargo test`)
 
-- Tests live next to the code (`#[cfg(test)] mod tests`) plus the integration tests (`sidecar/tests/`). The worker integration tests (`worker_handoff`, `worker_ops`, `worker_embed`, `worker_sandbox`, `worker_routing`, `worker_containment`) spawn the real `tuxbooks-worker` binary; the kernel-gated sandbox tests skip with a printed notice on kernels without Landlock (5.13+), mirroring the PDFium skip convention — production fails closed there instead.
+- Tests live next to the code (`#[cfg(test)] mod tests`) plus the integration tests (`sidecar/tests/`). The worker integration tests (`worker_handoff`, `worker_ops`, `worker_embed`, `worker_sandbox`, `worker_routing`, `worker_containment`) spawn the real `exoshelf-worker` binary; the kernel-gated sandbox tests skip with a printed notice on kernels without Landlock (5.13+), mirroring the PDFium skip convention — production fails closed there instead.
 - Property tests (`proptest`): `parse_epub` never panics on arbitrary bytes; the scanner only ever reports `*.epub` files. Keep those invariants intact.
 - Progress-migration tests (required): representative foliate records — beginning of book, mid-chapter, chapter boundary, last-read, varied spine structures, large chapters, reflowable + fixed-layout, malformed/stale locators, missing EPUB files, older-version records — each asserted to land the Readium reader at the same **logical** location (small pagination drift allowed). See [EPUB.md](EPUB.md).
 - `sidecar/tests/library_sync.rs` drives the real `notify` watcher against a real database in tempdirs. These tests need the tokio runtime to be multi-threaded (`#[tokio::test(flavor = "multi_thread")]`): watcher threads drive sqlx work via `Handle::block_on`, which deadlocks on the current-thread runtime.
@@ -128,7 +128,7 @@ test must be reproducible from the artifacts alone.
 
 The launch fixture runs an **isolation gate**: it refuses to launch
 anything unless `TEST_DATABASE_PATH` points at this run's scratch dir
-(`tuxbooks-e2e-`), and it fails before the first test executes unless the
+(`exoshelf-e2e-`), and it fails before the first test executes unless the
 sidecar actually wrote the schema into the scratch database. A broken
 environment setup must never silently degrade into testing the real user
 library: if the gate fires, fix the environment; never bypass the gate.
@@ -186,7 +186,7 @@ Additional invocations exist beyond the default set:
   staying inside the render budget. Xvfb cannot emulate refresh rates
   above 60 Hz — the dpr dimension is what this configuration guards.
 - **release flavor** (`just test-e2e-release`) — empty + seeded against the
-  RELEASE sidecar binary via `TUXBOOKS_SIDECAR` (the packaged-app resource
+  RELEASE sidecar binary via `EXOSHELF_SIDECAR` (the packaged-app resource
   resolution path; packaging is documented in [RELEASE.md](RELEASE.md)). A
   build that works from the source tree but loses its sidecar/resources in
   production form fails here.
@@ -293,9 +293,9 @@ Everything lives in `e2e/setup/` (`environment.ts` single bootstrap,
 `fixtures.ts` paths, `watchdog.mjs` termination guard) plus the launch
 fixture `e2e/fixtures/electron-app.ts`:
 
-- Each invocation gets a unique scratch dir under `$TMPDIR` (`/tmp/tuxbooks-e2e-<runId>/`): its own SQLite database, library dir, and seeded fixtures. Nothing ever reads a real user library; production app-data paths are only used when `TEST_DATABASE_PATH`/`TEST_LIBRARY_PATH` are unset. Scratch dirs older than 24h are pruned on the next run (left behind only by a machine crash or a kill before the watchdog arms).
+- Each invocation gets a unique scratch dir under `$TMPDIR` (`/tmp/exoshelf-e2e-<runId>/`): its own SQLite database, library dir, and seeded fixtures. Nothing ever reads a real user library; production app-data paths are only used when `TEST_DATABASE_PATH`/`TEST_LIBRARY_PATH` are unset. Scratch dirs older than 24h are pruned on the next run (left behind only by a machine crash or a kill before the watchdog arms).
 - `globalSetup` SIGKILLs stale processes left by crashed runs — the Electron app tree and its dist helpers (matched via the dist directory, so `chrome_crashpad_handler` is covered too) and the sidecar; a leftover app would hold the single-instance lock and a leftover sidecar would race the live one. Playwright's own teardown closes the launched app; the detached watchdog (armed in `globalSetup`) covers the rest — an aborted runner never reaches `globalTeardown`, and the sweep fires the moment it dies. The watchdog only kills processes that predate it, so the next phase's processes are never caught by the previous phase's teardown. Each phase is additionally bounded by `timeout --kill-after=15 600` in the justfile, so `just test-e2e` always terminates with a meaningful exit code.
-- Failed tests capture a screenshot AND a `failure-<runId>-<test>.json` metadata record (suite, test, error + stack, full stack-version record) into `artifacts/e2e/<runId>/` (gitignored, pruned after 7 days), next to the retained Playwright trace. Every run writes `environment.json` (versions, phase) and per-run `electron-main.log` / `electron-renderer.log` files — a failed E2E test can be diagnosed from the artifacts alone. Under `TUXBOOKS_DEBUG_IPC=1` the app additionally appends bridge/protocol/event traces to per-run files in `/tmp`.
+- Failed tests capture a screenshot AND a `failure-<runId>-<test>.json` metadata record (suite, test, error + stack, full stack-version record) into `artifacts/e2e/<runId>/` (gitignored, pruned after 7 days), next to the retained Playwright trace. Every run writes `environment.json` (versions, phase) and per-run `electron-main.log` / `electron-renderer.log` files — a failed E2E test can be diagnosed from the artifacts alone. Under `EXOSHELF_DEBUG_IPC=1` the app additionally appends bridge/protocol/event traces to per-run files in `/tmp`.
 - Do not run two E2E invocations concurrently on the same machine: the stale-process sweep intentionally kills matching app/sidecar processes.
 
 Known environment note: `library-sync` and `reader-lifecycle` pass in
@@ -332,7 +332,7 @@ inert result. The corpus index maps every invariant (E-1..E-5, R-1..R-3,
 T-1..T-7, the W-2/W-3/W-5/W-8/W-9 boundary subset, P-1) to its vectors and
 the tests that enforce them, pointing at existing tests instead of
 duplicating them. Worker boundary tests drive hostile documents through the
-real `tuxbooks-worker` and pin that the typed error comes back and the
+real `exoshelf-worker` and pin that the typed error comes back and the
 worker still serves the next benign job.
 
 One known soft spot, kept honest rather than papered over: the PDF

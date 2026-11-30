@@ -9,7 +9,7 @@ use std::path::Path;
 fn sp(path: &Path) -> String {
     path.to_string_lossy().into_owned()
 }
-use tuxbooks_lib::repository::books;
+use exoshelf_lib::repository::books;
 
 /// Two copies of one durable book, the first import available and the second
 /// unavailable on disk, so the reader's copy (available first, then lowest
@@ -37,7 +37,7 @@ async fn two_copies_reader_copy_first(env: &Env) -> (String, String) {
     (low.path.clone(), high.path.clone())
 }
 
-async fn imported_book(env: &Env) -> tuxbooks_lib::domain::Book {
+async fn imported_book(env: &Env) -> exoshelf_lib::domain::Book {
     let library = env.books().await;
     assert_eq!(library.len(), 1, "one durable book");
     library.into_iter().next().unwrap()

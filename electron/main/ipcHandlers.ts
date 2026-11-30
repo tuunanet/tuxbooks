@@ -17,7 +17,7 @@ import type { LibraryStorageStats } from "../shared/storageReport";
 
 /**
  * The renderer-facing ipcMain handlers (docs/ARCHITECTURE.md, issue #84):
- * `tuxbooks:invoke`, the native dialogs, and reveal. Registration and the
+ * `exoshelf:invoke`, the native dialogs, and reveal. Registration and the
  * native surfaces are injected so the wiring is unit-testable without
  * Electron. Every channel a publication frame can reach checks the sender
  * first (T-6): the preload bridge is exposed to sandboxed EPUB frames, so

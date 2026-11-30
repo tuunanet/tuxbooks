@@ -12,7 +12,7 @@ import { invokeMock, mockInvoke } from "./mocks/bridge";
 const effective = {
   title: "A Minimal Book",
   subtitle: "A Subtitle",
-  publisher: "Tuxbooks Press",
+  publisher: "ExoShelf Press",
   language: "en",
   isbn: "978-3-16-148410-0",
   description: "A tiny EPUB used as a test fixture.",
@@ -86,7 +86,7 @@ describe("MetadataPanel", () => {
 
     expect(await screen.findByTestId("metadata-title")).toHaveValue("A Minimal Book");
     expect(screen.getByTestId("metadata-subtitle")).toHaveValue("A Subtitle");
-    expect(screen.getByTestId("metadata-publisher")).toHaveValue("Tuxbooks Press");
+    expect(screen.getByTestId("metadata-publisher")).toHaveValue("ExoShelf Press");
     expect(screen.getByTestId("metadata-language")).toHaveValue("en");
     expect(screen.getByTestId("metadata-isbn")).toHaveValue("978-3-16-148410-0");
     expect(screen.getByTestId("metadata-date")).toHaveValue("1843");

@@ -5,8 +5,8 @@ use libfuzzer_sys::fuzz_target;
 #[path = "fuzz_limits.rs"]
 mod fuzz_limits;
 
-use tuxbooks_lib::epub::metadata::parse_opf;
-use tuxbooks_lib::epub::parse_container_xml;
+use exoshelf_lib::epub::metadata::parse_opf;
+use exoshelf_lib::epub::parse_container_xml;
 
 // OPF/XML manifest surface (issue #88): the same bytes go through both
 // manifest parsers, the package document and the container document.

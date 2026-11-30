@@ -8,23 +8,23 @@ Relates to: ADR 0002, `docs/PDF-VIEW.md`
 ## Context
 
 GNOME Papers, formerly Evince, has a zoom and scroll feel that is better than
-the current TuxBooks reader, and it is the target for the new viewing
+the current ExoShelf reader, and it is the target for the new viewing
 experience. The natural instinct is to port `libview/pps-view.c` and reuse code
 that already works. That file is a `GtkWidget` subclass. It depends on GDK
 windows and input, GSK snapshotting (`GtkSnapshot`, `GSK_RECT_SNAP_ROUND`,
 `GSK_SCALING_FILTER_NEAREST`), `GtkAdjustment`, gesture controllers, and one
 `PpsViewPage` widget per visible page. GTK4 has no WASM display backend, so
-there is no runtime to host the widget, and the TuxBooks reader is a React
+there is no runtime to host the widget, and the ExoShelf reader is a React
 surface, not a GTK window.
 
 Licensing is not the blocker. Papers is GPL-2.0-or-later, which can be taken
-under GPL-3.0 and combined with the rest of TuxBooks when files are copied.
+under GPL-3.0 and combined with the rest of ExoShelf when files are copied.
 
 ## Decision
 
 Do not port `pps-view.c`. Reimplement its view geometry in TypeScript, with the
 source kept as a pinned reference, and graft the result onto the existing
-TuxBooks reader architecture.
+ExoShelf reader architecture.
 
 Keep the current reader machinery: geometry slots, render policy and byte
 budgets, bitmap cache, scroll tracking, progress, and the engine seam from ADR 0002.
@@ -69,5 +69,5 @@ harness. That harness never enters the product.
   so they survive the engine swap in ADR 0002 and any future one.
 - The view geometry stays testable without a browser or an engine, which the
   current `pdfLayout.ts` pattern already supports.
-- `tuxbooks/papers` is a reference-only submodule. It is not a build dependency
+- `exoshelf/papers` is a reference-only submodule. It is not a build dependency
   and it never ships.

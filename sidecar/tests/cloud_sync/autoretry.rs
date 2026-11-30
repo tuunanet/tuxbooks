@@ -298,7 +298,7 @@ async fn an_in_flight_row_is_work_in_progress_and_exhaustion_flips_attention() {
     // A stuck op file keeps a human-required row open: no status sweep closes it.
     let stuck = sync_dir
         .path()
-        .join("TuxBooks")
+        .join("ExoShelf")
         .join("ops")
         .join("stuck.json");
     std::fs::create_dir_all(stuck.parent().unwrap()).unwrap();

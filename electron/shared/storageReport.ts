@@ -1,7 +1,7 @@
 import type { StorageRootId } from "./pathSchema";
 
 /**
- * The storage read model (data-management spec): what TuxBooks keeps on disk
+ * The storage read model (data-management spec): what ExoShelf keeps on disk
  * and how large each item is. Main resolves paths by stable id and builds
  * this report; the renderer only displays it and names rows by id.
  */

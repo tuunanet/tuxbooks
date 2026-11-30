@@ -11,8 +11,8 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use tuxbooks_lib::epub::parse_epub;
-use tuxbooks_lib::limits::ResourceLimits;
+use exoshelf_lib::epub::parse_epub;
+use exoshelf_lib::limits::ResourceLimits;
 
 fn corpus_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../tests/fixtures/epub")

@@ -6,7 +6,7 @@ import { PdfRangeSource, type RangeFetcher } from "@/lib/pdf/pdfRangeSource";
  * The PDFium range source (tuxbooks-koe.5): a bounded read-ahead chunk cache
  * over range requests. The tests use an injected fetcher, so they pin the
  * cache's external behaviour (chunk reuse, LRU bound, never reading the whole
- * file) without a worker or the `tuxbooks://` handler.
+ * file) without a worker or the `exoshelf://` handler.
  */
 
 /** Deterministic byte source with range bookkeeping. */
@@ -44,7 +44,7 @@ function makeRangeServer(total: number) {
 describe("PdfRangeSource", () => {
   test("reads a span across chunk boundaries byte-exactly", () => {
     const server = makeRangeServer(20);
-    const source = new PdfRangeSource("tuxbooks://book/1?format=pdf", server.fetcher, 8);
+    const source = new PdfRangeSource("exoshelf://book/1?format=pdf", server.fetcher, 8);
 
     const memory = new Uint8Array(12);
     const read = source.read(memory, 0, memory.length, 5);
@@ -61,7 +61,7 @@ describe("PdfRangeSource", () => {
 
   test("reuses cached chunks for later reads", () => {
     const server = makeRangeServer(64);
-    const source = new PdfRangeSource("tuxbooks://book/1?format=pdf", server.fetcher, 16);
+    const source = new PdfRangeSource("exoshelf://book/1?format=pdf", server.fetcher, 16);
 
     source.read(new Uint8Array(4), 0, 4, 2);
     const afterFirst = server.calls.length;
@@ -72,7 +72,7 @@ describe("PdfRangeSource", () => {
 
   test("evicts the least recently used chunk past the bound", () => {
     const server = makeRangeServer(64);
-    const source = new PdfRangeSource("tuxbooks://book/1?format=pdf", server.fetcher, 16, 2);
+    const source = new PdfRangeSource("exoshelf://book/1?format=pdf", server.fetcher, 16, 2);
 
     source.read(new Uint8Array(4), 0, 4, 0); // chunk 0
     source.read(new Uint8Array(4), 0, 4, 16); // chunk 1
@@ -86,7 +86,7 @@ describe("PdfRangeSource", () => {
   test("reads a small span without ever transferring the whole file", () => {
     const total = 8 * 1024 * 1024;
     const server = makeRangeServer(total);
-    const source = new PdfRangeSource("tuxbooks://book/1?format=pdf", server.fetcher);
+    const source = new PdfRangeSource("exoshelf://book/1?format=pdf", server.fetcher);
 
     source.read(new Uint8Array(16), 0, 16, 5 * 1024 * 1024);
 
@@ -101,7 +101,7 @@ describe("PdfRangeSource", () => {
     for (let i = 0; i < whole.length; i += 1) whole[i] = i;
     const body = whole.buffer as ArrayBuffer;
     const fetcher: RangeFetcher = () => ({ status: 200, body, headers: {} });
-    const source = new PdfRangeSource("tuxbooks://book/1?format=pdf", fetcher, 8);
+    const source = new PdfRangeSource("exoshelf://book/1?format=pdf", fetcher, 8);
 
     expect(source.fileSize()).toBe(32);
     const memory = new Uint8Array(5);
@@ -116,7 +116,7 @@ describe("PdfRangeSource", () => {
     expect(() => new PdfRangeSource("https://evil.example/steal.pdf", fetcher)).toThrow(
       /not a book URL/,
     );
-    expect(() => new PdfRangeSource("tuxbooks://book/../../etc/passwd", fetcher)).toThrow(
+    expect(() => new PdfRangeSource("exoshelf://book/../../etc/passwd", fetcher)).toThrow(
       /not a book URL/,
     );
   });

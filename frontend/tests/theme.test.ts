@@ -58,7 +58,7 @@ describe("parseStoredTheme", () => {
   });
 
   it("uses the agreed storage key", () => {
-    expect(THEME_STORAGE_KEY).toBe("tuxbooks.theme");
+    expect(THEME_STORAGE_KEY).toBe("exoshelf.theme");
   });
 });
 

@@ -3,7 +3,7 @@
  * their /proc/<pid>/exe path — the binary a process IS, not its argv.
  *
  * pkill -f regexes were the previous mechanism, and they overmatched: a
- * justfile recipe shell carrying `TUXBOOKS_SIDECAR=<path>` as an env
+ * justfile recipe shell carrying `EXOSHELF_SIDECAR=<path>` as an env
  * assignment has the sidecar path in its argv, so a sweep racing the next
  * phase could SIGKILL the recipe itself. exe-based matching cannot hit an
  * unrelated process that merely mentions a target path.

@@ -65,7 +65,7 @@ header declared), and the running cumulative check in the positions loop
 (caps what one stage can decompress when headers lie).
 
 Those stages now run in the killable document worker (#81): `Document::load`
-and the PDFium cover render execute inside `tuxbooks-worker`, which the
+and the PDFium cover render execute inside `exoshelf-worker`, which the
 sidecar kills at the wall-clock deadline and which carries kernel backstops
 of its own (`RLIMIT_CPU` at the job's parse budget, `RLIMIT_AS` at a 3 GiB
 cap, `RLIMIT_FSIZE` 0). A stage that cannot be interrupted in-process is

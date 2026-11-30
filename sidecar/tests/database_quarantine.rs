@@ -4,15 +4,15 @@
 
 use std::fs;
 
-use tuxbooks_lib::db::connection::init_pool_recovering;
-use tuxbooks_lib::repository::books;
+use exoshelf_lib::db::connection::init_pool_recovering;
+use exoshelf_lib::repository::books;
 
 const CORRUPT_BYTES: &[u8] = b"this is not a sqlite database, just random bytes\x00\x01\x02";
 
 #[tokio::test]
 async fn corrupt_database_is_quarantined_and_replaced_with_a_working_one() -> anyhow::Result<()> {
     let tmp = tempfile::tempdir()?;
-    let db_path = tmp.path().join("tuxbooks.db");
+    let db_path = tmp.path().join("exoshelf.db");
     fs::write(&db_path, CORRUPT_BYTES)?;
 
     let (pool, recovery) = init_pool_recovering(&db_path).await?;
@@ -26,7 +26,7 @@ async fn corrupt_database_is_quarantined_and_replaced_with_a_working_one() -> an
         .to_string_lossy()
         .into_owned();
     assert!(
-        name.starts_with("tuxbooks.db.corrupt-"),
+        name.starts_with("exoshelf.db.corrupt-"),
         "quarantine name was {name}"
     );
     assert!(quarantined.exists(), "the broken database must be kept");
@@ -49,12 +49,12 @@ async fn corrupt_database_is_quarantined_and_replaced_with_a_working_one() -> an
 #[tokio::test]
 async fn healthy_database_is_not_quarantined() -> anyhow::Result<()> {
     let tmp = tempfile::tempdir()?;
-    let db_path = tmp.path().join("tuxbooks.db");
+    let db_path = tmp.path().join("exoshelf.db");
 
     let (pool, recovery) = init_pool_recovering(&db_path).await?;
     assert!(recovery.is_none(), "a fresh database is healthy");
 
-    let book = tuxbooks_lib::domain::NewBook {
+    let book = exoshelf_lib::domain::NewBook {
         path: "/library/kept.epub".into(),
         title: "Kept".into(),
         subtitle: None,

@@ -112,7 +112,7 @@ test.describe("10,000-book All Books performance", () => {
     await expect(page.getByRole("button", { name: "All Books", exact: true })).toBeVisible();
 
     const report = (await page.evaluate(
-      (dir) => window.tuxbooks!.invoke("import_paths", { paths: [dir] }),
+      (dir) => window.exoshelf!.invoke("import_paths", { paths: [dir] }),
       libraryBenchCorpusDir,
     )) as Record<string, number>;
     expect(report).toMatchObject({ imported: LIBRARY_CORPUS_BOOK_COUNT, skipped: 0 });

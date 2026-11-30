@@ -30,7 +30,7 @@ member paths, truncated and corrupted ZIP central directories, entity
 expansion in the OPF, inert malformed fonts and covers, and the hostile
 PDF shapes (bad startxref, truncated xref, self-referential page tree,
 extreme page geometry). The worker boundary tests drive hostile EPUB and
-PDF fixtures through the real `tuxbooks-worker` and pin that a typed error
+PDF fixtures through the real `exoshelf-worker` and pin that a typed error
 comes back and the worker keeps serving.
 
 ## Adding a fixture

@@ -18,10 +18,10 @@ mod hostile_pdf;
 
 use std::path::PathBuf;
 
-use tuxbooks_lib::epub::{parse_epub, read_member, EpubError};
-use tuxbooks_lib::limits::{LimitExceeded, ResourceLimits};
-use tuxbooks_lib::pdf::{parse_pdf, PdfError};
-use tuxbooks_lib::worker::client::{WorkerClient, WorkerError};
+use exoshelf_lib::epub::{parse_epub, read_member, EpubError};
+use exoshelf_lib::limits::{LimitExceeded, ResourceLimits};
+use exoshelf_lib::pdf::{parse_pdf, PdfError};
+use exoshelf_lib::worker::client::{WorkerClient, WorkerError};
 
 fn fixture(name: &str) -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(format!("../tests/fixtures/books/{name}"))
@@ -216,7 +216,7 @@ fn cyclic_page_tree_walk_is_bounded() {
 #[test]
 fn hostile_huge_page_cover_render_stays_bounded() {
     let dirs = vec![PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("pdfium")];
-    if !tuxbooks_lib::pdf::render::pdfium_is_available(&dirs) {
+    if !exoshelf_lib::pdf::render::pdfium_is_available(&dirs) {
         eprintln!("skipping: no pdfium library fetched (just fetch-pdfium)");
         return;
     }

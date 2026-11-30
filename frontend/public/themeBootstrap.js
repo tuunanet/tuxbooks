@@ -6,7 +6,7 @@
 (() => {
   var stored = null;
   try {
-    stored = localStorage.getItem("tuxbooks.theme");
+    stored = localStorage.getItem("exoshelf.theme");
   } catch (error) {
     // Storage unavailable: follow the OS.
   }

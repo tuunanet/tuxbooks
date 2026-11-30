@@ -18,7 +18,7 @@ fail() {
 command -v readelf >/dev/null 2>&1 ||
   fail "readelf is required for the glibc portability check (install binutils)"
 
-for bin in tuxbooks tuxbooks-worker; do
+for bin in exoshelf exoshelf-worker; do
   bin_path="$sidecar_dir/$bin"
   [ -f "$bin_path" ] || fail "missing packaged binary $bin_path"
   max_glibc="$(readelf --version-info "$bin_path" 2>/dev/null |

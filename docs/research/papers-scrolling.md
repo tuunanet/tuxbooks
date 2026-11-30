@@ -381,7 +381,7 @@ Wheel scrolling at a bounded step rate advances the window slowly enough for
 `URGENT` renders to land, so content stays visible.
 
 No recommendation R10 was added: there is no Papers mechanism to port. If
-TuxBooks wants the same feel, it needs its own bounded per-notch step, and that
+ExoShelf wants the same feel, it needs its own bounded per-notch step, and that
 would be new behavior rather than a port (see Unverified for the open GDK
 questions that such a change would depend on).
 
@@ -400,10 +400,10 @@ Items touched during research that are not stated as findings above:
 - Whether a mouse wheel ever reaches GTK's kinetic deceleration path, and whether GDK's scroll compression (`gdk/gdkevents.c:608`) applies to wheel events, both depend on the unresolved direction question above.
 - The two observed behaviors (capped wheel speed with visible content, white placeholders during drag) were reported by the user and not reproduced or timed here; the verdicts in this note come from reading the sources.
 
-## Recommendations for TuxBooks
+## Recommendations for ExoShelf
 
 These are **proposals, not facts**, derived from the Papers sources named with
-each one. Each names the TuxBooks component it would change.
+each one. Each names the ExoShelf component it would change.
 
 **R1. Never defer a raster for a page inside the render window; make the
 fast-scroll gate order work instead of blocking it.** Papers states that the

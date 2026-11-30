@@ -29,7 +29,7 @@ interface StorageStats {
 }
 
 async function invoke<T>(page: Page, method: string, params: Record<string, unknown>): Promise<T> {
-  return (await page.evaluate(([name, args]) => window.tuxbooks!.invoke(name as string, args), [
+  return (await page.evaluate(([name, args]) => window.exoshelf!.invoke(name as string, args), [
     method,
     params,
   ] as [string, Record<string, unknown>])) as T;
@@ -50,7 +50,7 @@ test.describe("duplicate files", () => {
     const copyBytes = statSync(copyPath).size;
     try {
       await page.evaluate(async (path) => {
-        await window.tuxbooks!.invoke("import_paths", { paths: [path] });
+        await window.exoshelf!.invoke("import_paths", { paths: [path] });
       }, copyPath);
 
       const afterImport = await invoke<LibraryBook[]>(page, "list_books", {});
@@ -68,7 +68,7 @@ test.describe("duplicate files", () => {
 
       // A progress update through the one entry is shared by both copies.
       await page.evaluate(async (bookId) => {
-        await window.tuxbooks!.invoke("save_reading_progress", {
+        await window.exoshelf!.invoke("save_reading_progress", {
           bookId,
           progress: {
             chapterHref: "chapter1.xhtml",

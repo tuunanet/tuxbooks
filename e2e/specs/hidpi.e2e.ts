@@ -33,7 +33,7 @@ import {
 
 const RENDER_BUDGET_LIMIT = 15;
 
-test.describe("tuxbooks high-DPI configuration (devicePixelRatio 2)", () => {
+test.describe("exoshelf high-DPI configuration (devicePixelRatio 2)", () => {
   test("launches with the forced scale factor", async ({ page }) => {
     const dpr = await page.evaluate(() => window.devicePixelRatio);
     expect(dpr).toBe(2);

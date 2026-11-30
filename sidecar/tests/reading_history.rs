@@ -6,17 +6,17 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
+use exoshelf_lib::db::connection::init_pool;
+use exoshelf_lib::domain::Book;
+use exoshelf_lib::repository::{books, metadata as metadata_repo};
+use exoshelf_lib::rpc::{handle_request_line, EventEmitter, RequestLineOutcome};
+use exoshelf_lib::services::library_reconciler::Reconciler;
+use exoshelf_lib::services::library_watcher::{LibraryWatcher, WatcherConfig};
+use exoshelf_lib::services::metadata;
+use exoshelf_lib::{AppState, ImportRegistry};
 use serde_json::{json, Value};
 use sqlx::SqlitePool;
 use tempfile::TempDir;
-use tuxbooks_lib::db::connection::init_pool;
-use tuxbooks_lib::domain::Book;
-use tuxbooks_lib::repository::{books, metadata as metadata_repo};
-use tuxbooks_lib::rpc::{handle_request_line, EventEmitter, RequestLineOutcome};
-use tuxbooks_lib::services::library_reconciler::Reconciler;
-use tuxbooks_lib::services::library_watcher::{LibraryWatcher, WatcherConfig};
-use tuxbooks_lib::services::metadata;
-use tuxbooks_lib::{AppState, ImportRegistry};
 
 fn minimal_epub() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../tests/fixtures/books/minimal.epub")
@@ -41,7 +41,7 @@ struct Env {
 
 async fn setup() -> Env {
     let tmp = tempfile::tempdir().unwrap();
-    let db_path = tmp.path().join("tuxbooks.db");
+    let db_path = tmp.path().join("exoshelf.db");
     let library = tmp.path().join("library");
     std::fs::create_dir_all(&library).unwrap();
     let pool = init_pool(&db_path).await.unwrap();

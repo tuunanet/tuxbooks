@@ -1,7 +1,7 @@
 [submodule "vendor/papers"]
 	path = vendor/papers
-	url = https://github.com/tuxbooks/papers
-	branch = tuxbooks
+	url = https://github.com/exoshelf/papers
+	branch = exoshelf
 [submodule "vendor/pagecurl-gl"]
 	path = vendor/pagecurl-gl
 	url = https://github.com/tuunanet/pagecurl-gl.git

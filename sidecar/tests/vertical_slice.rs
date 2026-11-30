@@ -4,16 +4,16 @@
 use std::path::Path;
 use std::path::PathBuf;
 
-use tuxbooks_lib::db::connection::init_pool;
-use tuxbooks_lib::domain::LibraryStats;
-use tuxbooks_lib::domain::ProgressUpdate;
-use tuxbooks_lib::repository::{
+use exoshelf_lib::db::connection::init_pool;
+use exoshelf_lib::domain::LibraryStats;
+use exoshelf_lib::domain::ProgressUpdate;
+use exoshelf_lib::repository::{
     books, collections,
     reading_progress::{get_progress, mark_finished, upsert_progress},
 };
-use tuxbooks_lib::services::book_importer::{import_directory, import_file};
-use tuxbooks_lib::services::reader::load_book_file;
-use tuxbooks_lib::services::search::search_books;
+use exoshelf_lib::services::book_importer::{import_directory, import_file};
+use exoshelf_lib::services::reader::load_book_file;
+use exoshelf_lib::services::search::search_books;
 
 fn fixture_dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../tests/fixtures/books")
@@ -36,7 +36,7 @@ async fn fixture_flows_through_the_whole_stack() -> anyhow::Result<()> {
     std::fs::create_dir_all(&library)?;
     std::fs::copy(fixture_epub(), library.join("minimal.epub"))?;
 
-    let db_path = tmp.path().join("tuxbooks.db");
+    let db_path = tmp.path().join("exoshelf.db");
     let pool = init_pool(&db_path).await?;
 
     let stats_before = LibraryStats {
@@ -185,8 +185,8 @@ async fn malformed_epub_is_reported_and_does_not_break_the_library() -> anyhow::
 /// installed, the import also rasterizes a page-1 cover.
 #[tokio::test]
 async fn fixture_pdfs_import_and_serve_their_bytes() -> anyhow::Result<()> {
-    let pdfium_dirs = tuxbooks_lib::pdfium_library_dirs();
-    let covers_expected = tuxbooks_lib::pdf::render::pdfium_is_available(&pdfium_dirs);
+    let pdfium_dirs = exoshelf_lib::pdfium_library_dirs();
+    let covers_expected = exoshelf_lib::pdf::render::pdfium_is_available(&pdfium_dirs);
 
     for name in ["minimal.pdf", "large.pdf", "mixed.pdf"] {
         let tmp = tempfile::tempdir()?;

@@ -71,7 +71,7 @@ async function turnPhaseAttributes(page: Page): Promise<number> {
   );
 }
 
-test.describe("tuxbooks book mode", () => {
+test.describe("exoshelf book mode", () => {
   test("reads a PDF as a book: cover alone, facing spread, keyboard turn, restore, scroll view off", async ({
     page,
   }) => {

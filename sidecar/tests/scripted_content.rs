@@ -15,8 +15,8 @@
 
 use std::path::PathBuf;
 
-use tuxbooks_lib::epub::build_session;
-use tuxbooks_lib::limits::ResourceLimits;
+use exoshelf_lib::epub::build_session;
+use exoshelf_lib::limits::ResourceLimits;
 
 fn corpus_book() -> Option<PathBuf> {
     let from_env = std::env::var("REALISTIC_LIBRARY_PATH")

@@ -144,7 +144,7 @@ describe("SyncSettings", () => {
       localLibraryId: "11111111111111111111111111111111",
       remoteLibraryId: "22222222222222222222222222222222",
     };
-    const archived = "/home/me/Dropbox/TuxBooks.before-20261029T150000Z";
+    const archived = "/home/me/Dropbox/ExoShelf.before-20261029T150000Z";
     invokeMock.mockImplementation((method: string, params?: Record<string, unknown>) => {
       if (method === "sync_status") return Promise.resolve(DISABLED);
       if (method === "sync_connect") {

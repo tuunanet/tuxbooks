@@ -1,5 +1,5 @@
 //! Reading-session layer over EPUB files: everything the Readium renderer
-//! needs when a book opens, and the bytes the `tuxbooks://` protocol serves
+//! needs when a book opens, and the bytes the `exoshelf://` protocol serves
 //! for it.
 //!
 //! - `build_session` produces the Readium Web Publication manifest (RWPM)
@@ -7,7 +7,7 @@
 //!   ZIP + OPF truth the import parser uses. Both are served as virtual
 //!   resources (`manifest.json`, `positions.json`) on the publication base
 //!   URL, so the renderer treats the stored EPUB exactly like any Readium
-//!   webpub served over `tuxbooks://`.
+//!   webpub served over `exoshelf://`.
 //! - `read_member` extracts one ZIP entry by (decoded, normalized) path for
 //!   the protocol handler (chapter documents, images, stylesheets, fonts).
 //!
@@ -285,7 +285,7 @@ fn resolve_spine_entries(
 /// The RWPM href space: percent-encoded zip-root paths. OPF hrefs are
 /// decoded to zip paths for lookups, then re-encoded byte by byte so every
 /// manifest/positions/TOC href is a valid URL path against the publication
-/// base (`tuxbooks://book/<id>/`).
+/// base (`exoshelf://book/<id>/`).
 fn encoded_href(decoded_zip_path: &str) -> String {
     let mut out = String::with_capacity(decoded_zip_path.len());
     for byte in decoded_zip_path.bytes() {

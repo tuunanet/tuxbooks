@@ -18,8 +18,8 @@ Two tables in `sidecar/migrations/0021_provider_links.sql`:
   link. A later page turn replaces the queued value. The row cascades with
   the link.
 
-The provider status is cached provider data, not a second TuxBooks reading
-status. TuxBooks keeps using `reading_progress` for its own state.
+The provider status is cached provider data, not a second ExoShelf reading
+status. ExoShelf keeps using `reading_progress` for its own state.
 
 ## Command contract
 
@@ -43,7 +43,7 @@ a link at a different remote id clears the cached status.
 
 ## Status mapping
 
-There is one TuxBooks reading model: `reading_progress.progress_percent` is
+There is one ExoShelf reading model: `reading_progress.progress_percent` is
 `NULL` before the book is opened, a value in `0..=100` while reading, and
 `100` for finished. The provider status maps onto it as follows.
 
@@ -111,7 +111,7 @@ Outside this module, the Hardcover adapter owns:
    provides the storage and the coalescing rule. Clearing and retry behaviour
    belongs with the adapter.
 6. Treating an absent book as linked, not missing. It can accept remote
-   updates, but TuxBooks must not push page turns for it.
+   updates, but ExoShelf must not push page turns for it.
 7. Calling `unlink_provider_book` on Forget and leaving the remote reading
    history intact.
 

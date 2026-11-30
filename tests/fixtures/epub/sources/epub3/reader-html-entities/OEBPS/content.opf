@@ -3,9 +3,9 @@
   <metadata>
     <dc:identifier id="pub-id">urn:uuid:f0000000-0000-4000-8000-000000000033</dc:identifier>
     <dc:title>Reader HTML Entities</dc:title>
-    <dc:creator>Tuxbooks Fixtures</dc:creator>
+    <dc:creator>ExoShelf Fixtures</dc:creator>
     <dc:language>en</dc:language>
-    <dc:publisher>Tuxbooks Press</dc:publisher>
+    <dc:publisher>ExoShelf Press</dc:publisher>
     <dc:description>Manifest-XHTML chapters carrying named HTML entities no XML parser resolves.</dc:description>
     <meta property="dcterms:modified">2024-01-01T00:00:00Z</meta>
   </metadata>

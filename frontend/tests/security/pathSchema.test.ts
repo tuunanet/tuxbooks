@@ -277,7 +277,7 @@ describe("isStorageRootId (storage rows are named by stable id, never a path)", 
 
   it("rejects every path, unknown id, and non-string", () => {
     for (const bad of [
-      "/home/user/.local/share/com.tuxbooks.app",
+      "/home/user/.local/share/com.exoshelf.app",
       "app-data/../etc",
       "app",
       "",
@@ -398,23 +398,23 @@ describe("boundary configuration tables (T-5)", () => {
 
   it("enumerates exactly the renderer-facing IPC channels", () => {
     expect(IPC_CHANNELS).toEqual({
-      invoke: "tuxbooks:invoke",
-      dialog: "tuxbooks:dialog",
-      reveal: "tuxbooks:reveal",
-      storageReport: "tuxbooks:storage-report",
-      openDataFolder: "tuxbooks:open-data-folder",
-      openLibraryLocation: "tuxbooks:open-library-location",
-      openSyncFolder: "tuxbooks:open-sync-folder",
-      copyDataPath: "tuxbooks:copy-data-path",
-      copyLibraryLocationPath: "tuxbooks:copy-library-location-path",
-      copyText: "tuxbooks:copy-text",
-      clearCache: "tuxbooks:clear-cache",
-      event: "tuxbooks:event",
+      invoke: "exoshelf:invoke",
+      dialog: "exoshelf:dialog",
+      reveal: "exoshelf:reveal",
+      storageReport: "exoshelf:storage-report",
+      openDataFolder: "exoshelf:open-data-folder",
+      openLibraryLocation: "exoshelf:open-library-location",
+      openSyncFolder: "exoshelf:open-sync-folder",
+      copyDataPath: "exoshelf:copy-data-path",
+      copyLibraryLocationPath: "exoshelf:copy-library-location-path",
+      copyText: "exoshelf:copy-text",
+      clearCache: "exoshelf:clear-cache",
+      event: "exoshelf:event",
     });
   });
 
-  it("declares exactly the tuxbooks and app privileged schemes", () => {
-    expect(PRIVILEGED_SCHEMES.map((entry) => entry.scheme)).toEqual(["tuxbooks", "app"]);
+  it("declares exactly the exoshelf and app privileged schemes", () => {
+    expect(PRIVILEGED_SCHEMES.map((entry) => entry.scheme)).toEqual(["exoshelf", "app"]);
     for (const entry of PRIVILEGED_SCHEMES) {
       expect(entry.privileges.standard).toBe(true);
       expect(entry.privileges.secure).toBe(true);
@@ -444,7 +444,7 @@ describe("isAllowedSenderUrl (T-6: IPC senders validated)", () => {
     expect(isAllowedSenderUrl("http://evil.example/", devServer)).toBe(false);
     expect(isAllowedSenderUrl("app://evil/index.html", undefined)).toBe(false);
     expect(isAllowedSenderUrl("file:///etc/passwd", undefined)).toBe(false);
-    expect(isAllowedSenderUrl("tuxbooks://book/1", undefined)).toBe(false);
+    expect(isAllowedSenderUrl("exoshelf://book/1", undefined)).toBe(false);
     expect(isAllowedSenderUrl("chrome-extension://abc/popup.html", devServer)).toBe(false);
     expect(isAllowedSenderUrl("", devServer)).toBe(false);
     expect(isAllowedSenderUrl("not a url", devServer)).toBe(false);
