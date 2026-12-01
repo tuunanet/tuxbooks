@@ -623,7 +623,7 @@ describe("Reader bookmarks", () => {
     const row = await screen.findByTestId("nav-highlight-0");
     expect(row).toHaveTextContent("the quoted words");
     expect(screen.getByTestId("nav-highlight-color-0")).toHaveStyle({
-      background: "rgba(255, 189, 26, 0.42)",
+      backgroundColor: "rgba(255, 189, 26, 0.42)",
     });
 
     await userEvent.click(screen.getByTestId("nav-highlight-delete-0"));
