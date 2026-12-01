@@ -56,9 +56,9 @@ export function Sidebar({
       aria-label="Library sidebar"
       className="flex w-72 min-w-72 shrink-0 flex-col border-r bg-muted/40 p-4"
     >
-      <div className="mb-5 flex items-center gap-3 px-3">
-        <img src={exoshelfLogo} alt="" className="size-10 shrink-0" />
-        <div>
+      <div className="mb-5 flex h-11 items-stretch gap-3 px-3">
+        <img src={exoshelfLogo} alt="" className="h-full w-auto shrink-0" />
+        <div className="flex flex-col justify-center">
           <h1 className="text-lg font-semibold">ExoShelf</h1>
           <p className="text-xs text-muted-foreground">Your personal ebook library</p>
         </div>
