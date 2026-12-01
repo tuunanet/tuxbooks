@@ -407,6 +407,7 @@ export class ReadiumEpubHandle {
         {
           positionChanged: (locator) => this.handlePositionChanged(locator),
           frameLoaded: (wnd) => this.handleFrameLoaded(wnd),
+          viewportChanged: () => {},
           handleLocator: (locator) => this.handleLocator(locator),
           textSelected: (selection) => this.handleTextSelected(selection),
           timelineItemChanged: () => {},
