@@ -21,6 +21,14 @@ describe("AboutSection", () => {
     expect(rows).toHaveTextContent("Created by Tuomo Tuunanen (2026–)");
   });
 
+  it("renders the decorative logo", () => {
+    render(<AboutSection />);
+
+    const logo = screen.getByTestId("about-logo");
+    expect(logo).toHaveAttribute("alt", "");
+    expect(logo).toHaveAttribute("src", expect.stringContaining("exoshelf-logo"));
+  });
+
   it("links to the contributor docs on the main branch", () => {
     render(<AboutSection />);
 
