@@ -22,6 +22,10 @@ regenerate it after editing the source art:
 python3 -c "from PIL import Image; im = Image.open('brand/exoshelf.png'); im.thumbnail((480, 480), Image.LANCZOS); im.save('site/img/logo.png', optimize=True)"
 ```
 
+The app UI (About page and sidebar brand) imports a 192px copy bundled by
+Vite from `frontend/src/assets/exoshelf-logo.png`; regenerate it the same
+way after editing the source art.
+
 The desktop app icons are rendered from the transparent square master
 `scripts/icon-source.png` (same art as `brand/exoshelf.png`; kept as a
 separate copy because the packaging pipeline pins that path). The packaging

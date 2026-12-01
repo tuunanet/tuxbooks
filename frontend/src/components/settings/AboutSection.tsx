@@ -1,3 +1,5 @@
+import exoshelfLogo from "@/assets/exoshelf-logo.png";
+
 const REPO_BLOB_BASE = "https://github.com/tuunanet/exoshelf/blob/main";
 
 const DOC_LINKS = [
@@ -22,8 +24,11 @@ export function AboutSection() {
   return (
     <div data-testid="settings-rows" className="mt-6 flex flex-col gap-6">
       <div className="rounded-lg border p-4">
-        <p className="text-sm font-medium">ExoShelf {__EXOSHELF_VERSION__}</p>
-        <p className="mt-0.5 text-xs text-muted-foreground">Created by Tuomo Tuunanen (2026–)</p>
+        <img src={exoshelfLogo} alt="" data-testid="about-logo" className="mx-auto block size-24" />
+        <p className="mt-3 text-center text-sm font-medium">ExoShelf {__EXOSHELF_VERSION__}</p>
+        <p className="mt-0.5 text-center text-xs text-muted-foreground">
+          Created by Tuomo Tuunanen (2026–)
+        </p>
         <div className="mt-4 flex flex-col gap-3">
           {DOC_LINKS.map((link) => (
             <a
