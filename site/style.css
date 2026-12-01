@@ -196,7 +196,6 @@ code {
 .hero-inner {
   position: relative;
   z-index: 1;
-  padding-bottom: 0;
 }
 
 .hero-logo {
@@ -333,61 +332,29 @@ code {
   text-align: center;
 }
 
-.section-lede {
-  max-width: 640px;
-  margin: 0 auto 48px;
-  text-align: center;
-  color: var(--muted);
-}
+/* Feature list: icon + one line, no card chrome */
 
-/* Feature cards */
-
-.grid {
+.features {
+  list-style: none;
+  margin: 40px 0 0;
+  padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: 18px 32px;
 }
 
-.card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 26px 24px;
-  transition:
-    border-color 0.15s ease,
-    transform 0.15s ease;
-}
-
-.card:hover {
-  border-color: rgba(232, 160, 76, 0.35);
-  transform: translateY(-2px);
-}
-
-.card-icon {
-  display: inline-flex;
+.features li {
+  display: flex;
   align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
-  background: rgba(232, 160, 76, 0.12);
+  gap: 14px;
+  font-size: 1.05rem;
+}
+
+.feature-icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
   color: var(--accent);
-  margin-bottom: 16px;
-}
-
-.card-icon svg {
-  width: 22px;
-  height: 22px;
-}
-
-.card h3 {
-  margin: 0 0 8px;
-  font-size: 1.15rem;
-}
-.card p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.95rem;
 }
 
 /* Screenshots */
@@ -396,6 +363,7 @@ code {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
   gap: 24px;
+  margin-top: 40px;
 }
 
 /* Two-up grid: center a lone trailing screenshot in its own row */
@@ -450,127 +418,18 @@ figcaption {
   font-size: 0.9rem;
 }
 
-/* Roadmap timeline */
+/* Roadmap */
 
-.timeline {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  position: relative;
-}
-
-.timeline::before {
-  content: "";
-  position: absolute;
-  left: 7px;
-  top: 8px;
-  bottom: 8px;
-  width: 2px;
-  background: linear-gradient(180deg, var(--accent) 0%, var(--border) 22%, var(--border) 100%);
-}
-
-.mile {
-  position: relative;
-  padding: 0 0 36px 40px;
-}
-
-.mile::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 6px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--bg);
-  border: 2px solid var(--muted);
-}
-
-.milestone--done::before {
-  border-color: var(--ok);
-  background: var(--ok);
-}
-.milestone--now::before {
-  border-color: var(--accent);
-  background: var(--accent);
-  box-shadow: 0 0 12px rgba(232, 160, 76, 0.6);
-}
-.milestone--next::before {
-  border-color: var(--accent);
-  background: var(--bg);
-}
-
-.mile-status {
-  display: inline-block;
-  margin-bottom: 8px;
-  padding: 2px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--muted);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.milestone--done .mile-status {
-  color: var(--ok);
-  border-color: rgba(127, 176, 105, 0.4);
-}
-.milestone--now .mile-status {
-  color: var(--accent-strong);
-  border-color: rgba(232, 160, 76, 0.45);
-}
-.milestone--next .mile-status {
-  color: var(--accent-strong);
-  border-color: rgba(232, 160, 76, 0.45);
-  border-style: dashed;
-}
-
-.mile h3 {
-  margin: 0 0 6px;
-  font-size: 1.2rem;
-}
-.mile p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.95rem;
-}
-
-/* Roadmap focus areas (current phase) */
-
-.focus-grid {
-  list-style: none;
-  margin: 16px 0 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 12px;
-}
-
-.focus-grid li {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 14px 16px;
-  font-size: 0.9rem;
-  color: var(--muted);
-}
-
-.focus-grid strong {
-  color: var(--text);
-  font-size: 0.95rem;
+.roadmap-text {
+  margin: 36px 0 0;
+  font-size: 1.05rem;
 }
 
 /* Roadmap possibilities (future phase) */
 
 .chips {
   list-style: none;
-  margin: 16px 0 0;
+  margin: 16px 0 24px;
   padding: 0;
   display: flex;
   flex-wrap: wrap;
@@ -582,15 +441,6 @@ figcaption {
   border: 1px solid var(--border);
   border-radius: 999px;
   background: var(--surface);
-  color: var(--muted);
-  font-size: 0.85rem;
-}
-
-.principles {
-  margin: 8px 0 0;
-  padding-top: 24px;
-  border-top: 1px solid var(--border);
-  text-align: center;
   color: var(--muted);
   font-size: 0.85rem;
 }
