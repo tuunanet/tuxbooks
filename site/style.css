@@ -104,9 +104,6 @@ a:hover {
 
 .brand img,
 .footer img {
-  /* Matches the artwork's own rounded frame (~13% of its width); a larger
-     radius clips into the frame's corners. */
-  border-radius: 3px;
   display: block;
 }
 
@@ -194,11 +191,13 @@ a:hover {
 
 .hero-logo {
   display: block;
-  width: 96px;
+  /* Sized in em of the h1's font-size so the robot tracks the wordmark's
+     rendered width (≈4×) across the whole clamp range. */
+  width: 4em;
   height: auto;
-  /* Pixel radius, not %: the artwork ships ~13%-of-width frame rounding that must not clip. */
-  border-radius: 13px;
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+  /* The art is transparent cutout work: no tile chrome, and a drop-shadow
+     that follows the robot's silhouette instead of a rectangle. */
+  filter: drop-shadow(0 20px 32px rgba(0, 0, 0, 0.45));
 }
 
 .badge {
@@ -224,9 +223,9 @@ a:hover {
 
 .hero h1 {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 22px;
+  gap: 12px;
   margin: 0 0 18px;
   font-size: clamp(2.6rem, 5vw, 3.6rem);
 }
