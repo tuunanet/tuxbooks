@@ -210,16 +210,16 @@ async fn issue_actions_and_targets_are_computed_on_the_server() {
         .fetch_all(&a.pool)
         .await
         .unwrap();
-    for (key, kind, action, expected_target) in cases {
+    for (index, (key, kind, action, expected_target)) in cases.into_iter().enumerate() {
         let id = ids
             .iter()
             .find(|(_, issue_key)| issue_key == &key)
-            .unwrap_or_else(|| panic!("missing issue {key}"))
-            .0;
+            .map(|(id, _)| *id)
+            .unwrap_or_else(|| panic!("no sync_issues row for case {index}"));
         let issue = issues
             .iter()
             .find(|issue| issue.id == id)
-            .unwrap_or_else(|| panic!("missing DTO for {key}"));
+            .unwrap_or_else(|| panic!("no DTO for the row of case {index}"));
         assert_eq!(issue.kind, kind);
         assert_eq!(
             serde_json::to_value(issue.action).unwrap(),
