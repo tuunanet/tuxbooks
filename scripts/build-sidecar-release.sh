@@ -84,8 +84,13 @@ retry 3 5 "${image_build[@]}" -f "$DOCKERFILE" -t "$IMAGE" "$ROOT/scripts"
 
 # --user keeps every file cargo writes in the bind-mounted workspace and
 # CARGO_HOME owned by the invoking user, so no root-owned target/ afterward.
-retry 3 5 "$ENGINE" run --rm \
-  --user "$(id -u):$(id -g)" \
+# Rootless podman maps that uid into its subordinate range instead, leaving
+# the mounts read-only to cargo; keep-id restores the invoking-user mapping.
+run_args=( --rm --user "$(id -u):$(id -g)" )
+if [ "$ENGINE" = "podman" ]; then
+  run_args+=( --userns=keep-id )
+fi
+retry 3 5 "$ENGINE" run "${run_args[@]}" \
   -e CARGO_HOME=/cargo \
   -v "$CARGO_HOME_HOST":/cargo \
   -v "$ROOT":/work \
