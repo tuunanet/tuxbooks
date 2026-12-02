@@ -1,4 +1,13 @@
-# ExoShelf
+<p align="center">
+  <a href="https://exoshelf.github.io/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="brand/exoshelf.png">
+      <img alt="ExoShelf" src="brand/exoshelf.png" width="200">
+    </picture>
+  </a>
+</p>
+
+<h1 align="center">ExoShelf</h1>
 
 [![CI](https://github.com/tuunanet/exoshelf/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/tuunanet/exoshelf/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/tuunanet/exoshelf?include_prereleases&label=release)](https://github.com/tuunanet/exoshelf/releases)
@@ -6,8 +15,6 @@
 [![Platform: Linux](https://img.shields.io/badge/platform-Linux-fcc624?logo=linux&logoColor=black)](docs/BUILD.md)
 [![CodeFactor Grade](https://www.codefactor.io/repository/github/tuunanet/exoshelf/badge)](https://www.codefactor.io/repository/github/tuunanet/exoshelf)
 [![Coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/tuunanet/exoshelf/badges/coverage.json)](docs/COVERAGE.md)
-
-<img align="left" src="brand/exoshelf.png" alt="ExoShelf mascot: a book-bodied robot holding a magnifying glass, a fountain pen, a reading lamp, and a glowing page" width="144">
 
 ExoShelf is a local-first ebook library and reader for Linux. Point it at a
 folder of EPUB and PDF files. ExoShelf indexes the metadata and covers into a
