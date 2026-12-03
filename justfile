@@ -306,7 +306,10 @@ snap:
         exit 1
     fi
     rm -f "$pack_log"
-    rm -rf parts prime stage
+    # The sudo retry's lifecycle dirs (parts/prime/stage) are root-owned:
+    # plain rm covers the container path (rootless engines map the files to
+    # the invoking user), sudo covers the runner path.
+    rm -rf parts prime stage 2>/dev/null || sudo rm -rf parts prime stage
 
 # Snap packaging gate: verifies the packed classic snap the way check-deb.sh
 # verifies the deb — exact version match against package.json (both the
