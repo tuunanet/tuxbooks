@@ -75,14 +75,16 @@ if [ "$PRERELEASE" -eq 0 ]; then
   # pre-release run is not CURRENT (X.Y.Z-pre.N): it still carries the last
   # stable tag (docs/RELEASE.md "Pre-releases"). Pin the assertion to the
   # advertised version so the badge moves from that tag to $NEW; a badge
-  # without a stable version token is drift and fails loudly.
-  BADGE="$(sed -n 's/.*v\([0-9]\+\.[0-9]\+\.[0-9]\+\) &middot;.*/\1/p' "$ROOT/site/index.html" | head -n1)"
+  # without a stable version token is drift and fails loudly. The markup is
+  # `<p class="badge">… v0.2.0</p>` (homepage redesign, PR #457); the
+  # pattern stops at the next `<`, which carries no sed delimiter.
+  BADGE="$(sed -n 's/.*class="badge">.* v\([0-9]\+\.[0-9]\+\.[0-9]\+\)<.*/\1/p' "$ROOT/site/index.html" | head -n1)"
   if [ -z "$BADGE" ]; then
-    echo "bump-version: site/index.html carries no stable 'vX.Y.Z &middot;' badge — fix the drift first" >&2
+    echo "bump-version: site/index.html carries no stable version badge — fix the drift first" >&2
     exit 1
   fi
   TARGET_FILES+=("site/index.html")
-  TARGET_PATTERNS+=("v$BADGE &middot;")
+  TARGET_PATTERNS+=("v$BADGE<")
   TARGET_OLDVERS+=("$BADGE")
 fi
 
