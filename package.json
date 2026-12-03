@@ -1,6 +1,6 @@
 {
   "name": "exoshelf",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "private": true,
   "description": "Local-first ebook library manager (bookshelf style) built with Electron + React + a Rust sidecar.",
   "homepage": "https://github.com/tuunanet/exoshelf",
