@@ -71,9 +71,12 @@ sudo pacman -U ./exoshelf-<version>-1-x86_64.pkg.tar.zst
 chmod +x exoshelf-<version>.AppImage && ./exoshelf-<version>.AppImage
 ```
 
-Check each download against `SHA256SUMS.txt` in the same release. There are no
-Flatpak or Snap packages. [docs/RELEASE.md](docs/RELEASE.md) describes the
-release process and the packages.
+Check each download against `SHA256SUMS.txt` in the same release. There are
+no Flatpak packages. A Snap package is in preparation, pending Canonical's
+classic-confinement review; until it is published on the Snap Store, the
+packages above are how you install ExoShelf.
+[docs/RELEASE.md](docs/RELEASE.md) describes the release process, the
+packages, and the snap's status.
 
 ## First steps
 
