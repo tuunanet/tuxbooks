@@ -3,7 +3,8 @@
 # "Cutting a release", step 1): the root package.json (the electron-builder
 # source of truth), the frontend package.json, the Rust crate's
 # Cargo.toml + Cargo.lock, and — for a stable release — the homepage version
-# badge in site/index.html.
+# badge in site/index.html and the AppStream release list in
+# build/appstream/com.exoshelf.app.appdata.xml.
 #
 # Usage: scripts/bump-version.sh X.Y.Z[-pre.N|-rc.N]
 #
@@ -16,6 +17,9 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+# The AppImage's AppStream metainfo: release list maintained below
+# (docs/RELEASE.md "AppImage specifics").
+METAINFO="$ROOT/build/appstream/com.exoshelf.app.appdata.xml"
 
 if [ "$#" -ne 1 ]; then
   echo "usage: $0 X.Y.Z[-pre.N|-rc.N]" >&2
@@ -96,6 +100,23 @@ if [ "$LOCK_VERSION" != "version = \"$CURRENT\"" ]; then
   exit 1
 fi
 
+# The AppImage's AppStream release list (docs/RELEASE.md "AppImage
+# specifics"): stable releases only, newest first. The newest entry carries
+# the current version when CURRENT is stable; right after a prerelease run
+# it still carries the last stable one, so that assertion is skipped there
+# (a prerelease never enters the file). Either way the new version must not
+# be in the file yet.
+if [ "$PRERELEASE" -eq 0 ]; then
+  if [[ "$CURRENT" != *-* ]] && ! grep -q "<release version=\"$CURRENT\"" "$METAINFO"; then
+    echo "bump-version: build/appstream/com.exoshelf.app.appdata.xml has no newest <release> for $CURRENT — fix the drift first" >&2
+    exit 1
+  fi
+  if grep -q "<release version=\"$NEW\"" "$METAINFO"; then
+    echo "bump-version: build/appstream/com.exoshelf.app.appdata.xml already carries $NEW — fix the drift first" >&2
+    exit 1
+  fi
+fi
+
 # Rewrite Cargo.lock into a temp file, then the sed pass below, and only
 # then move it into place: the same no-half-applied-state guarantee. The
 # EXIT trap drops the temp file if anything between here and the mv fails.
@@ -127,6 +148,15 @@ done
 mv "$ROOT/sidecar/Cargo.lock.tmp" "$ROOT/sidecar/Cargo.lock"
 changed+=("sidecar/Cargo.lock")
 
+# Insert the stable release into the AppStream release list, newest first.
+# The date is bump day: the same checklist commits the notes and tags
+# v$NEW, usually the same day (docs/RELEASE.md "Cutting a release").
+if [ "$PRERELEASE" -eq 0 ]; then
+  bump_day="$(date +%F)"
+  sed -i "/<releases>/a\\    <release version=\"$NEW\" date=\"$bump_day\"/>" "$METAINFO"
+  changed+=("build/appstream/com.exoshelf.app.appdata.xml")
+fi
+
 # Verify: every touched place now reports the new version.
 status=0
 version_files=(
@@ -135,7 +165,7 @@ version_files=(
   "sidecar/Cargo.toml"
 )
 if [ "$PRERELEASE" -eq 0 ]; then
-  version_files+=("site/index.html")
+  version_files+=("site/index.html" "build/appstream/com.exoshelf.app.appdata.xml")
 fi
 for version_line in "${version_files[@]}"; do
   if ! grep -q "$NEW" "$ROOT/$version_line"; then

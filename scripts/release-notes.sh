@@ -146,8 +146,8 @@ sudo pacman -U ./exoshelf-${NEW}-1-x86_64.pkg.tar.zst
 No \`libfuse2\` install is needed; the embedded runtime is statically linked.
 
 \`\`\`sh
-chmod +x exoshelf-${NEW}.AppImage
-./exoshelf-${NEW}.AppImage
+chmod +x exoshelf-${NEW}-x86_64.AppImage
+./exoshelf-${NEW}-x86_64.AppImage
 \`\`\`
 
 On a system with no FUSE at all, run it with

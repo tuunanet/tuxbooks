@@ -211,10 +211,12 @@ jobs:
       # fusermount3 helper (or the extract-and-run fallback). The snap gate
       # (just check-snap) unpacks the squashfs with unsquashfs
       # (squashfs-tools) and validates the desktop entry with
-      # desktop-file-validate (desktop-file-utils); riding this step shares
-      # one apt-get update across all packaging tooling.
+      # desktop-file-validate (desktop-file-utils); the AppImage gate
+      # validates the metainfo with appstreamcli (appstream) and boots the
+      # image under Xvfb (xvfb); riding this step shares one apt-get update
+      # across all packaging tooling.
       - name: Install packaging tooling (pacman, snap gate)
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libarchive-tools zstd squashfs-tools desktop-file-utils
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libarchive-tools zstd squashfs-tools desktop-file-utils appstream xvfb
 
       # deb for Ubuntu/Debian, pacman for Arch/Manjaro, AppImage for other
       # Linux setups. electron-builder wires the sidecar binary and the
@@ -297,7 +299,7 @@ jobs:
             --notes-file "$notes_file" \
             "dist-packages/exoshelf_${version}_amd64.deb" \
             "dist-packages/exoshelf-${version}-1-x86_64.pkg.tar.zst" \
-            "dist-packages/exoshelf-${version}.AppImage" \
+            "dist-packages/exoshelf-${version}-x86_64.AppImage" \
             "dist-packages/exoshelf_${version}_amd64.snap" \
             "dist-packages/SBOM-exoshelf-${version}.cdx.json" \
             "dist-packages/SHA256SUMS.txt"

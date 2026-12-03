@@ -13,10 +13,10 @@ CONF="$ROOT/package.json"
 
 shopt -s nullglob
 declared_version="$(jq -r .version "$CONF")"
-images=("$IMAGE_DIR"/exoshelf-"$declared_version".AppImage)
+images=("$IMAGE_DIR"/exoshelf-"$declared_version"-x86_64.AppImage)
 shopt -u nullglob
 if [ "${#images[@]}" -ne 1 ]; then
-  echo "check-appimage: expected exactly one exoshelf-${declared_version}.AppImage in $IMAGE_DIR, found ${#images[@]}" >&2
+  echo "check-appimage: expected exactly one exoshelf-${declared_version}-x86_64.AppImage in $IMAGE_DIR, found ${#images[@]}" >&2
   echo "check-appimage: run \`just package\` first" >&2
   exit 1
 fi
@@ -28,7 +28,8 @@ fail() {
 }
 
 work="$(mktemp -d)"
-trap 'rm -rf "$work"' EXIT
+probe_home="$(mktemp -d)"
+trap 'rm -rf "$work" "$probe_home"' EXIT
 
 echo "check-appimage: inspecting $(basename "$image")"
 
@@ -86,6 +87,48 @@ grep -q "^X-AppImage-Version=$declared_version\$" "$desktop" ||
 if command -v desktop-file-validate >/dev/null 2>&1; then
   desktop-file-validate "$desktop" || fail "desktop-file-validate rejected the desktop entry"
 fi
+# The appimage.github.io catalog lint requires exactly one desktop file at
+# the AppDir root.
+desktop_count="$(find "$appdir" -maxdepth 1 -name '*.desktop' | wc -l)"
+[ "$desktop_count" -eq 1 ] || fail "expected exactly one root desktop file, found $desktop_count"
+
+# --- AppStream metainfo ------------------------------------------------------
+# The appimage.github.io catalog and app stores read summary, license,
+# screenshots, and the release list from usr/share/metainfo/
+# (docs/RELEASE.md "AppImage specifics"). The newest <release> must carry
+# the packaged version: scripts/bump-version.sh inserts it, so a missing
+# entry means the release checklist was done by hand.
+metainfo="$appdir/usr/share/metainfo/com.exoshelf.app.appdata.xml"
+[ -f "$metainfo" ] || fail "AppStream metainfo missing (usr/share/metainfo/com.exoshelf.app.appdata.xml)"
+grep -A1 '<releases>' "$metainfo" | grep -q "<release version=\"$declared_version\"" ||
+  fail "metainfo's newest <release> is not the packaged version $declared_version (bump-version.sh inserts it at the top; fix by hand otherwise)"
+# The metainfo's reverse-DNS id pairs with a desktop file of the same name
+# under usr/share/applications/ (appstreamcli's lookup, and the reason the
+# static copy exists). That copy is generated-desktop-file content: fail the
+# build when it drifts from the generated exoshelf.desktop (order-insensitive
+# diff; the root file alone carries X-AppImage-Version, which electron-builder
+# stamps at package time).
+appdesktop="$appdir/usr/share/applications/com.exoshelf.app.desktop"
+[ -f "$appdesktop" ] || fail "desktop-file copy missing (usr/share/applications/com.exoshelf.app.desktop)"
+if ! diff <(grep -v '^X-AppImage-Version=' "$desktop" | sort) \
+          <(grep -v '^X-AppImage-Version=' "$appdesktop" | sort) >/dev/null; then
+  fail "usr/share/applications/com.exoshelf.app.desktop drifted from the generated exoshelf.desktop; update build/appstream/com.exoshelf.app.desktop"
+fi
+if command -v appstreamcli >/dev/null 2>&1; then
+  # validate-tree exits non-zero for warnings and infos too (1=errors,
+  # 2=warnings, 3=infos). The metainfo itself stays warning-free for the
+  # catalog (its lint fatals on any non-zero exit), but this gate fatals on
+  # errors only: the validator here and the catalog runner's can differ, and
+  # a warning one emits the other may not. Warnings and infos print.
+  appstream_out="$(appstreamcli validate-tree "$appdir" 2>&1)" &&
+    appstream_rc=0 || appstream_rc=$?
+  if [ "$appstream_rc" -eq 1 ] || printf '%s' "$appstream_out" | grep -q '^E: '; then
+    fail "appstreamcli validate-tree rejected the AppDir: $appstream_out"
+  fi
+  [ -z "$appstream_out" ] || printf '%s\n' "$appstream_out"
+else
+  echo "check-appimage: skipped appstreamcli validation (not installed)"
+fi
 
 # --- self-mount (best effort) ----------------------------------------------
 # Mounting needs /dev/fuse and a setuid fusermount helper; the runtime skips a
@@ -119,4 +162,51 @@ else
   echo "check-appimage: self-mount OK ($mount_out)"
 fi
 
-echo "check-appimage: OK (version $declared_version, static type2-runtime, payload complete)"
+# --- boot probe --------------------------------------------------------------
+# Start the image through its runtime on a scratch profile — the packaged
+# counterpart of justfile snap-install's probe, and what the
+# appimage.github.io catalog's bot does before it screenshots a listing: an
+# image whose payload cannot boot cannot be listed.
+# APPIMAGE_EXTRACT_AND_RUN bypasses mounting, so the probe runs where this
+# gate runs (containers and CI runners without /dev/fuse). Electron's
+# sandbox needs the SUID helper (a setuid bit does not survive a mounted
+# squashfs) or unprivileged user namespaces; hosts that restrict userns
+# (Ubuntu 23.10+) abort before our code runs. The probe boots plain first
+# and retries once with --no-sandbox when the shell never mounts, so the
+# payload is proven under both kernel policies and the log records which
+# one applied.
+if [ -z "${DISPLAY:-}" ]; then
+  command -v xvfb-run >/dev/null 2>&1 ||
+    fail "no DISPLAY and no xvfb-run: install the xvfb package to boot-probe the image"
+  display_prefix=(xvfb-run --auto-servernum)
+else
+  display_prefix=()
+fi
+probe_profile="$probe_home/config"
+mkdir -p "$probe_profile" "$probe_home/library"
+boot_log="$work/boot.log"
+boot_probe() {
+  set +e
+  timeout --kill-after=15 180 env -u WAYLAND_DISPLAY \
+    ELECTRON_OZONE_PLATFORM_HINT=x11 \
+    APPIMAGE_EXTRACT_AND_RUN=1 \
+    EXOSHELF_BOOT_PROBE=1 \
+    TEST_DATABASE_PATH="$probe_home/catalog.db" \
+    TEST_LIBRARY_PATH="$probe_home/library" \
+    XDG_CONFIG_HOME="$probe_profile" \
+    "${display_prefix[@]}" "$image" "$@" >"$boot_log" 2>&1
+  set -e
+}
+echo "check-appimage: boot-probing the image (180s bound per attempt; the app idles once mounted)"
+boot_probe
+if ! grep -q '\[boot\] renderer mounted' "$boot_log"; then
+  echo "check-appimage: plain boot did not reach the app shell; retrying with --no-sandbox (userns-restricted host)"
+  boot_probe --no-sandbox
+fi
+cat "$boot_log"
+grep -q '\[boot\] renderer mounted' "$boot_log" ||
+  fail "the image did not mount the app shell (probe log above)"
+grep -q '\[boot\] exoshelf://book/1 ->' "$boot_log" ||
+  fail "the image did not answer the exoshelf:// probe (probe log above)"
+
+echo "check-appimage: OK (version $declared_version, static type2-runtime, payload complete, boot probe passed)"

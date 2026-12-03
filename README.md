@@ -68,7 +68,7 @@ sudo apt install ./exoshelf_<version>_amd64.deb
 # Arch and Manjaro
 sudo pacman -U ./exoshelf-<version>-1-x86_64.pkg.tar.zst
 # Other Linux distributions: portable, no installation necessary
-chmod +x exoshelf-<version>.AppImage && ./exoshelf-<version>.AppImage
+chmod +x exoshelf-<version>-x86_64.AppImage && ./exoshelf-<version>-x86_64.AppImage
 ```
 
 Check each download against `SHA256SUMS.txt` in the same release. There are

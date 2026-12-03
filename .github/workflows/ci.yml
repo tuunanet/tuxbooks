@@ -373,10 +373,12 @@ jobs:
 
       # fpm builds Arch packages with bsdtar (for .MTREE) and zstd (the
       # tarball). Debian/Ubuntu ship bsdtar in libarchive-tools, not under
-      # the upstream `bsdtar` package name.
-      - name: Install pacman packaging tooling
+      # the upstream `bsdtar` package name. appstream validates the
+      # AppImage's metainfo and xvfb boots it for the AppImage gate's probe
+      # (docs/RELEASE.md "AppImage specifics").
+      - name: Install packaging tooling
         if: needs.changes.outputs.packaging == 'true'
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libarchive-tools zstd
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libarchive-tools zstd appstream xvfb
 
       # Packaging gates (docs/RELEASE.md): a packaging regression fails the
       # build like any other test. CI builds and verifies the deb, pacman and
