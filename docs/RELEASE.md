@@ -15,6 +15,7 @@ packaging-gate philosophy carry over from the earlier releases.
 | `exoshelf_<version>_amd64.deb`            | release workflow (tag) | Primary target: Ubuntu/Debian install via `sudo apt install ./…`                     |
 | `exoshelf-<version>-1-x86_64.pkg.tar.zst` | release workflow (tag) | Arch/Manjaro install via `sudo pacman -U ./…`                                        |
 | `exoshelf-<version>.AppImage`             | release workflow (tag) | Portable single-file build for other Linux setups, no installation, no host libfuse2 |
+| `exoshelf_<version>_amd64.snap`           | release workflow (tag) | Snap Store upload; published to `latest/edge`, `stable` promotion is manual          |
 | `SBOM-exoshelf-<version>.cdx.json`        | release workflow (tag) | CycloneDX dependency inventory (issue #89, S-4), docs/SUPPLY_CHAIN.md                |
 | `SHA256SUMS.txt`                          | release workflow (tag) | Checksums for the installers and the SBOM                                            |
 | deb + pacman + AppImage                   | `just package` (local) | Local packaging verification; same artifacts as the release                          |
@@ -227,6 +228,35 @@ and pacman packages carry the same sidecar and worker. CI also resolves the
 package transaction in a current `archlinux` container, so a dependency Arch
 drops from its repositories fails there instead of at install time.
 
+## Snap specifics
+
+The Snap Store target ships the same application payload as the native
+packages in a classic-confinement snap named `exoshelf` (ADR 0020 records
+the confinement decision and the alternatives it rejects). The artifact is
+`exoshelf_<version>_amd64.snap`, built x64 only by the hand-authored
+`snap/snapcraft.yaml`, deliberately not electron-builder's snap target. It
+declares `base: bare` + `build-base: core24` and `grade: stable`. Its payload is
+electron-builder's `dist-packages/linux-unpacked` tree: the same Electron
+binary, `app.asar`, and `resources/sidecar/exoshelf`, `exoshelf-worker` and
+`libpdfium.so` the other three formats carry. `chrome-sandbox` ships
+root:root 4755, so Chromium's renderer sandbox works under classic and the
+app starts without `--no-sandbox` (docs/BUILD.md "Packaging", ADR 0020 D3).
+
+Channels: every tagged release is published to `latest/edge` by the release
+workflow; `stable` is promoted by a deliberate manual store step. Publishing
+authenticates with the `SNAPCRAFT_STORE_CREDENTIALS` secret, a `snapcraft
+export-login` export scoped to the package_access, package_push,
+package_update and package_release ACLs, enough to upload and release on a
+channel and nothing broader.
+
+Classic confinement gets a manual store review: the request is a forum
+store-requests topic, and reviews start within roughly two weeks of filing.
+Until that review passes, the snap is validated by sideloading. `just
+snap-install` runs `sudo snap install --dangerous --classic` plus the boot
+probe, user-run because it needs sudo. `just check-snap` gates the packed
+snap's payload and metadata. The store listing and the
+first `stable` promotion are tracked separately (bd tuxbooks-6g1.5).
+
 ## Deliberate deferrals
 
 - **Signed artifacts:** `SHA256SUMS.txt` only. GPG/(sigstore) signing waits
@@ -240,7 +270,8 @@ drops from its repositories fails there instead of at install time.
   replaced by downloading the newer file. If auto-update is ever required,
   that is `electron-updater` with signed manifests — a later decision
   (ROADMAP: "update strategy if later required").
-- **Flatpak/Snap:** not planned; Ubuntu/Debian and Arch are served by the
-  native packages, the other Linux setups by the AppImage. The `exoshelf`
-  snap name is registered on the Snap Store (2026-12-03) so nobody else
-  can take it; the reservation is not a packaging plan.
+- **Flatpak:** not planned; Ubuntu/Debian and Arch are served by the native
+  packages, the other Linux setups by the AppImage, and Snap by the store
+  (see "Snap specifics" above). The `exoshelf` snap name was registered on
+  the Snap Store (2026-12-03) before the packaging work, so nobody else
+  could take it.

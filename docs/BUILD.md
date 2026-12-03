@@ -150,6 +150,36 @@ static type2-runtime (no host `libfuse2`), payload, and a self-mount probe
 packaging-relevant push, and the release workflow gates the published
 artifacts.
 
+### Snap packaging
+
+The Snap Store build is `snap/snapcraft.yaml`, hand-authored and deliberately
+not electron-builder's snap target; docs/adr/0020-snap-classic-confinement.md
+records the reasoning. It declares `base: bare` + `build-base: core24`,
+`confinement: classic`, `grade: stable`, x64 only, and packages
+electron-builder's `dist-packages/linux-unpacked` tree, the same Electron
+binary, `app.asar` and `resources/sidecar/` bits the deb, pacman and AppImage
+ship. `chrome-sandbox` ships root:root 4755 so Chromium's renderer sandbox
+works under classic (snap squashfs mounts are not nosuid), which is why the
+packaged app starts without `--no-sandbox`; this is the packaged counterpart
+of the `just setup-sandbox` fix in "Electron runtime binary" above. There is
+no XDG rewriting and no command-chain wrapper.
+
+Three recipes wrap the flow:
+
+- `just snap` packs `exoshelf_<version>_amd64.snap` from the linux-unpacked
+  output.
+- `just check-snap` is the payload/metadata gate; the snap is a squashfs
+  image, so it reads it with `unsquashfs` (`squashfs-tools` must be
+  installed).
+- `just snap-install` sideloads the snap with `sudo snap install --dangerous
+  --classic` and runs the boot probe; run it yourself, since it needs sudo.
+
+Build with snapcraft from the store (`sudo snap install snapcraft --classic`).
+Classic confinement runs the app against the host's libraries, so the glibc
+2.35 floor documented for the sidecar above applies to the host OS here. The
+supported-host floor matches the deb's (Ubuntu 22.04 / Debian 12 or newer,
+docs/RELEASE.md "AppImage specifics").
+
 ## E2E runtime
 
 There is no external browser driver to install: Playwright's Electron
