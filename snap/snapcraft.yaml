@@ -1,0 +1,77 @@
+# Hand-authored classic-confinement snap (bd tuxbooks-6g1). electron-builder's
+# snap target is deliberately not used: its classic launcher rewrites XDG
+# symlinks against the real HOME and dies silently on Ubuntu 26.04 with
+# rust-coreutils head (electron-builder#9704). This file instead dumps
+# electron-builder's linux-unpacked tree (`just package`), which BUILD.md's
+# boot probe already proves works.
+name: exoshelf
+base: bare
+build-base: core24
+
+adopt-info: exoshelf
+
+summary: Local-first ebook library and reader
+description: |
+  ExoShelf is a local-first ebook library manager (bookshelf style) built
+  with Electron + React + a Rust sidecar.
+
+  Import your EPUB and PDF books, organize them with pinned collections and
+  an All Books grid, and read in a distraction-free reader: reflowable EPUB,
+  PDF rendering, cover extraction, and reading progress.
+
+  The catalog lives in a local SQLite database managed by the bundled Rust
+  sidecar — no account, no telemetry; your library stays on your machine.
+
+license: GPL-3.0-or-later
+contact: https://github.com/tuunanet/exoshelf
+website: https://github.com/tuunanet/exoshelf
+source-code: https://github.com/tuunanet/exoshelf
+issues: https://github.com/tuunanet/exoshelf/issues
+
+confinement: classic
+grade: stable
+
+# Releases build x64 only (the electron-builder artifacts are amd64).
+platforms:
+  amd64:
+
+apps:
+  exoshelf:
+    command: exoshelf
+    desktop: meta/gui/exoshelf.desktop
+
+parts:
+  exoshelf:
+    plugin: dump
+    source: dist-packages/linux-unpacked
+    override-pull: |
+      craftctl default
+      # The version's source of truth is the root package.json (AGENTS.md);
+      # adopt-info reads it at pack time instead of hardcoding it here.
+      version="$(jq -r .version "$SNAPCRAFT_PROJECT_DIR/package.json")"
+      craftctl set version="$version"
+    override-build: |
+      craftctl default
+      # Chromium's renderer sandbox needs the SUID helper root:root 4755.
+      # classic keeps setuid working (squashfs mounts are nodev,ro but not
+      # nosuid) and mksquashfs -all-root owns the file root in the image, so
+      # the stored 4755 is enough — the app launches WITHOUT --no-sandbox.
+      chmod 4755 "$CRAFT_PART_INSTALL/chrome-sandbox"
+      install -d -m 755 "$CRAFT_PART_INSTALL/meta/gui"
+      install -m 644 "$SNAPCRAFT_PROJECT_DIR/build/icons/512x512.png" \
+        "$CRAFT_PART_INSTALL/meta/gui/icon.png"
+      # Mirrors the deb's desktop entry (electron-builder.yml linux.desktop);
+      # Exec/Icon use the snap forms: snapd rewrites Exec to the app launcher
+      # and expands ${SNAP} to the /snap/exoshelf/current mount dir.
+      cat > "$CRAFT_PART_INSTALL/meta/gui/exoshelf.desktop" <<'EOF'
+      [Desktop Entry]
+      Type=Application
+      Name=ExoShelf
+      Comment=Local-first ebook library and reader
+      Exec=exoshelf
+      Icon=${SNAP}/meta/gui/icon.png
+      Terminal=false
+      Categories=Office;Viewer;Literature;
+      Keywords=ebook;epub;pdf;library;reader;
+      StartupWMClass=exoshelf
+      EOF
