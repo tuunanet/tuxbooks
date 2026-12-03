@@ -5,6 +5,8 @@
 # electron-builder's linux-unpacked tree (`just package`), which BUILD.md's
 # boot probe already proves works.
 name: exoshelf
+# Human-readable display name for the store listing (the raw id stays lowercase).
+title: ExoShelf
 base: bare
 build-base: core24
 
