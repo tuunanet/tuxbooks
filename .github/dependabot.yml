@@ -78,17 +78,18 @@ updates:
       - dependency-name: "@types/node"
         versions: [">=25"]
       # 2026-10-31, GHSA-g3hv-75wg-m249 / CVE-2026-118764 (moderate, glob
-      # DoS; alert #49): the only patched version is minimatch 11.0.1
-      # (2026-10-27), a new major no parent range admits and younger than
-      # the 30-day floor, so the weekly security-update run fails instead
-      # of opening a PR. Dev-only: minimatch expands globs in build tooling
-      # from first-party config, never user input, and nothing here ships
-      # in the packaged app. There is no regular-train bump to wait for:
-      # the latest app-builder-lib (26.18.1) still asks ^10.2.5,
-      # @electron/asar 4.3.1 ^10.0.1, and @ts-morph/common 0.27.0
-      # ^10.0.1, so clearing the alert means overriding 11.x across every
-      # parent. Revisit when electron-builder adopts minimatch 11
-      # upstream; the override is the last resort.
+      # DoS; alert #49, re-raised as #50): the only fix is minimatch 11,
+      # a new major no parent range admits (app-builder-lib ^10.2.5,
+      # @electron/universal ^9.0.3, @ts-morph/common ^10.0.1). The
+      # 2026-12-03 Dependabot sweep (tuxbooks-l6xu) landed the override
+      # this entry anticipated: pnpm-workspace.yaml holds minimatch at
+      # 11.0.8 for the in-range majors (>=7.4.0), which fixes #50 and the
+      # newer medium GHSA-c859-jr93-m5j4 (#65). The ignore stays so
+      # Dependabot does not PR minimatch into a version the override would
+      # revert — bump the override and its minimumReleaseAgeExclude pin
+      # instead when a future minimatch advisory lands. Revisit when
+      # electron-builder adopts minimatch 11 upstream; then drop both the
+      # override and this ignore.
       - dependency-name: "minimatch"
     groups:
       minor-and-patch:

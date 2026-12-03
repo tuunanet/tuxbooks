@@ -17,58 +17,57 @@ minimumReleaseAge: 43200
 # only to get unstuck, then replace with pins. Each entry carries a dated
 # comment naming the advisory; remove entries once the versions age out.
 minimumReleaseAgeExclude:
-  # 2026-10-22: vite-plus@1.3.0 adoption (the stable unified toolchain this
-  # migration installs). vite-plus 1.3.0 shipped 2026-10-16 and its resolved
-  # dependency train is younger than the 30-day floor. Main packages are
-  # exact-pinned; the binding/binary packages are admitted via scoped
-  # patterns — safe because their parents pin them exactly (=1.88.0,
-  # =0.73.0, =1.2.14, =7.0.2004, =1.3.0), so nothing newer can slip in.
-  # Remove everything in this block once the versions age out
-  # (~2026-11-21); the install error names any member it misses.
-  - "vite-plus@1.3.0"
+  # 2026-12-03: vite-plus@1.5.1 adoption — Dependabot alerts #58/#59,
+  # GHSA-5qr3-w62x-jmwx and GHSA-p79r-mf8q-r78h (high), are patched only in
+  # 1.5.1 (2026-11-09, 24 days old at adoption), so the floor cannot clear
+  # it on its own. The welded train moves with it: the vite alias
+  # @voidzero-dev/vite-plus-core 1.5.1 (admitted by the scoped pattern
+  # below, which stays safe because vite-plus pins core exactly), vitest
+  # 5.1.0 with its @vitest/* members, @oxc-project 0.157.0 and
+  # oxlint-tsgolint 7.0.2005 — all released 2026-11-02 or earlier and
+  # already past the floor. Remove each pin once its version ages out
+  # (2026-12-09 for the core train); the install error names any member
+  # it misses.
+  - "vite-plus@1.5.1"
   - "@voidzero-dev/vite-plus-*"
-  - "vitest@5.0.5"
-  - "@vitest/coverage-v8@5.0.5"
-  - "@vitest/browser@5.0.5"
-  - "@vitest/browser-preview@5.0.5"
-  - "@vitest/mocker@5.0.5"
-  - "@vitest/pretty-format@5.0.5"
-  - "@vitest/snapshot@5.0.5"
-  - "@vitest/spy@5.0.5"
-  - "@vitest/utils@5.0.5"
-  - "@vitest/ui@5.0.5"
-  - "@vitest/istanbul-lib-coverage@1.0.2"
-  - "@vitest/istanbul-lib-report@1.0.2"
-  - "rolldown@1.2.14"
-  - "rolldown-plugin-dts@0.28.8"
-  - "oxlint@1.88.0"
-  - "oxlint-tsgolint@7.0.2004"
-  - "oxfmt@0.73.0"
-  - "tsdown@0.23.1"
+  # The @oxlint/* pattern is safe under S-5: vite-plus pins oxlint
+  # =1.91.0 and oxlint pins its plugins and platform bindings
+  # (=1.91.0) exactly, so nothing newer can slip in.
   - "@oxlint/*"
+  # Same S-5 rationale: oxfmt pins its platform bindings exactly.
   - "@oxfmt/*"
-  - "@oxlint-tsgolint/*"
-  - "@rolldown/*"
-  - "@oxc-project/runtime@0.154.0"
-  - "@oxc-project/types@0.154.0"
-  - "yuku-parser@0.19.0"
-  - "yuku-core@0.19.0"
-  - "@yuku-core/*"
-  - "@yuku-toolchain/types@0.19.0"
-  - "postcss@8.5.31"
-  - "nanoid@3.3.20"
-  - "ws@8.22.0"
-  - "chai@6.3.0"
-  - "cac@7.1.0"
-  - "es-module-lexer@3.0.4"
-  - "magic-string@1.4.3"
-  - "tinybench@6.2.2"
-  - "tinyrainbow@3.2.0"
-  - "std-env@4.3.0"
-  # 2026-10-21: vite GHSA-587h-7wmj-h5pm (high, dev-only build tool; npm
-  # files it against vite 7.3.6 via launch-editor). 7.3.7 fixes, and the
-  # repo's ^7.1.0 range already admits it. Remove 2026-11-05.
-  - "vite@7.3.7"
+  - "oxfmt@0.76.0"
+  - "oxlint@1.91.0"
+  # 2026-12-03: Dependabot alerts #58-#80 sweep (row in
+  # docs/SUPPLY_CHAIN.md). Every fix below is younger than the 30-day
+  # floor, so the exact pins admit it; the matching overrides block in
+  # this file holds tar and minimatch at the first patched release against
+  # the older mature versions the resolver would otherwise keep
+  # (cross-spawn needs no override — every parent asks ^7). All paths are
+  # dev-only tooling (electron-builder / node-gyp / @ts-morph / shadcn
+  # CLI); nothing ships in the packaged app. Remove each pin once its
+  # version ages out.
+  # cross-spawn GHSA-ghv9-86vm-4v8m (critical, alert #64): 7.1.0 (shipped
+  # 2026-11-28) is the first patched release. Remove 2026-12-28.
+  - "cross-spawn@7.1.0"
+  # tar alerts #60-#78: GHSA-7c32-79xj-j3jp (high) is patched only in
+  # 8.0.2 (shipped 2026-11-28), which also carries the other fixes.
+  # Remove 2026-12-28.
+  - "tar@8.0.2"
+  # tar 8's glob engine, new at 8.x (shipped 2026-11-06); enters only
+  # through the tar override above. Same removal date as tar@8.0.2.
+  - "@isaacs/nonrecursive-glob-match@1.1.0"
+  # minimatch GHSA-c859-jr93-m5j4 (medium, alert #65; 11.0.8 also clears
+  # alert #50's GHSA-g3hv-75wg-m249): first patched release 11.0.8
+  # (shipped 2026-11-11). Remove 2026-12-11.
+  - "minimatch@11.0.8"
+  # ws GHSA-37g9-w4hg-h9qr (high, unbounded automatic pong responses):
+  # surfaced by the post-bump audit, published after Dependabot's last
+  # sweep; the lockfile's 8.22.0 is in range on main too. 8.23.0
+  # (shipped 2026-11-12) is the first patched release; @vitest/browser's
+  # ^8.21.0 and openai's ws peer admit it, so no override. Dev-only.
+  # Remove 2026-12-12.
+  - "ws@8.23.0"
   # 2026-11-16: Dependabot alerts #53-#57 — GHSA-46wx-v44x-9hh2 (csrf
   # text/ping), GHSA-4h7h-rv7c-7m2v (form validator skips multipart),
   # GHSA-4m76-xfj5-7975 (mount path bypass), GHSA-h7mg-cq63-vhpq
@@ -169,10 +168,10 @@ onlyBuiltDependencies:
   # electron's postinstall downloads the runtime binary for the platform.
   - electron
 catalog:
-  vite: npm:@voidzero-dev/vite-plus-core@1.3.0
-  vitest: 5.0.5
-  vite-plus: 1.3.0
-  "@vitest/coverage-v8": 5.0.5
+  vite: npm:@voidzero-dev/vite-plus-core@1.5.1
+  vitest: 5.1.0
+  vite-plus: 1.5.1
+  "@vitest/coverage-v8": 5.1.0
 overrides:
   vite@*: "catalog:"
   vitest@*: "catalog:"
@@ -188,6 +187,18 @@ overrides:
   # resolver does not fall back to the older mature 5.33.14. Dev-only via
   # shadcn's @dotenvx/dotenvx CLI; remove when 5.33.16 ages past the floor.
   systeminformation: "5.33.16"
+  # 2026-12-03: Dependabot alerts #58-#80 sweep. tar GHSA-7c32-79xj-j3jp
+  # (high) is patched only in 8.0.2, and both parents cap below the fix
+  # (app-builder-lib ^7.5.7, node-gyp ^7.5.4), so the override forces the
+  # major bump the regular train cannot take yet. minimatch
+  # GHSA-c859-jr93-m5j4 (medium) is patched in 11.0.8 and its in-range
+  # parents cap below it (@electron/universal ^9.0.3, @ts-morph/common
+  # ^10.0.1, app-builder-lib ^10.2.5); the range selector leaves the
+  # out-of-range 3.1.5/5.1.9 copies on the API their parents expect. Both
+  # are dev-only tooling; nothing is packaged. Drop each when the parents
+  # adopt the fix upstream.
+  tar: "8.0.2"
+  "minimatch@>=7.4.0 <12": "11.0.8"
   # 2026-10-29: Dependabot alert sweep. These three pin the first patched
   # release instead of the newer release the resolver would otherwise take;
   # the matching minimumReleaseAgeExclude entries admit them.
