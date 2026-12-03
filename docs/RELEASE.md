@@ -241,4 +241,6 @@ drops from its repositories fails there instead of at install time.
   that is `electron-updater` with signed manifests — a later decision
   (ROADMAP: "update strategy if later required").
 - **Flatpak/Snap:** not planned; Ubuntu/Debian and Arch are served by the
-  native packages, the other Linux setups by the AppImage.
+  native packages, the other Linux setups by the AppImage. The `exoshelf`
+  snap name is registered on the Snap Store (2026-12-03) so nobody else
+  can take it; the reservation is not a packaging plan.
