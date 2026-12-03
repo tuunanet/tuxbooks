@@ -10,15 +10,15 @@ packaging-gate philosophy carry over from the earlier releases.
 
 ## Artifacts
 
-| Artifact                                  | Built by               | Purpose                                                                              |
-| ----------------------------------------- | ---------------------- | ------------------------------------------------------------------------------------ |
-| `exoshelf_<version>_amd64.deb`            | release workflow (tag) | Primary target: Ubuntu/Debian install via `sudo apt install ./…`                     |
-| `exoshelf-<version>-1-x86_64.pkg.tar.zst` | release workflow (tag) | Arch/Manjaro install via `sudo pacman -U ./…`                                        |
-| `exoshelf-<version>.AppImage`             | release workflow (tag) | Portable single-file build for other Linux setups, no installation, no host libfuse2 |
-| `exoshelf_<version>_amd64.snap`           | release workflow (tag) | Snap Store upload; published to `latest/edge`, `stable` promotion is manual          |
-| `SBOM-exoshelf-<version>.cdx.json`        | release workflow (tag) | CycloneDX dependency inventory (issue #89, S-4), docs/SUPPLY_CHAIN.md                |
-| `SHA256SUMS.txt`                          | release workflow (tag) | Checksums for the installers and the SBOM                                            |
-| deb + pacman + AppImage                   | `just package` (local) | Local packaging verification; same artifacts as the release                          |
+| Artifact                                  | Built by               | Purpose                                                                                                                                 |
+| ----------------------------------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `exoshelf_<version>_amd64.deb`            | release workflow (tag) | Primary target: Ubuntu/Debian install via `sudo apt install ./…`                                                                        |
+| `exoshelf-<version>-1-x86_64.pkg.tar.zst` | release workflow (tag) | Arch/Manjaro install via `sudo pacman -U ./…`                                                                                           |
+| `exoshelf-<version>-x86_64.AppImage`      | release workflow (tag) | Portable single-file build for other Linux setups, no installation, no host libfuse2; the artifact the appimage.github.io catalog lists |
+| `exoshelf_<version>_amd64.snap`           | release workflow (tag) | Snap Store upload; published to `latest/edge`, `stable` promotion is manual                                                             |
+| `SBOM-exoshelf-<version>.cdx.json`        | release workflow (tag) | CycloneDX dependency inventory (issue #89, S-4), docs/SUPPLY_CHAIN.md                                                                   |
+| `SHA256SUMS.txt`                          | release workflow (tag) | Checksums for the installers and the SBOM                                                                                               |
+| deb + pacman + AppImage                   | `just package` (local) | Local packaging verification; same artifacts as the release                                                                             |
 
 Every package ships the desktop entry
 (`usr/share/applications/exoshelf.desktop`), hicolor icons, the Electron
@@ -33,7 +33,7 @@ version stays below 1.0 while the app is in active development; that is a
 version number, not a release flag.
 
 Prerelease artifact filenames keep the semver string
-(`exoshelf_0.1.12-pre.1_amd64.deb`, `exoshelf-0.1.12-pre.1.AppImage`), but
+(`exoshelf_0.1.12-pre.1_amd64.deb`, `exoshelf-0.1.12-pre.1-x86_64.AppImage`), but
 the package metadata cannot carry the hyphen. electron-builder writes
 `0.1.12~pre.1` for the deb and `0.1.12_pre.1` for pacman, both of which
 sort before the final `0.1.12`; the packaging gates apply the same
@@ -128,8 +128,9 @@ releases, `0.y.0` for milestone-scale points, `1.0.0` at exit criteria):
    `X.Y.Z-rc.N` string for a pre-release). It updates root `package.json`
    (the electron-builder source of truth), the Rust crate's
    `Cargo.toml`/`Cargo.lock`, and `frontend/package.json`. A stable version
-   also moves the homepage badge in `site/index.html`; a prerelease leaves
-   the badge on the stable release the site advertises.
+   also moves the homepage badge in `site/index.html` and inserts the
+   release into `build/appstream/com.exoshelf.app.appdata.xml`; a prerelease leaves
+   both on the stable release the site advertises.
 2. Draft the release notes with `just release-notes X.Y.Z` (the same
    prerelease suffix is accepted): the script
    writes `docs/release-notes/vX.Y.Z.md`, grouping the user-facing
@@ -198,9 +199,37 @@ ABI floor"), so on Ubuntu 20.04 or Debian 11 they fail at start with
 
 `scripts/check-appimage.sh` (`just check-appimage`) guards this: it asserts
 the embedded runtime reports the type2-runtime, contains no `libfuse.so.2`
-reference, and is statically linked, then checks the payload and self-mounts
-the image when the host has a mount helper. CI and the release workflow run
-it after `just package`.
+reference, and is statically linked, then checks the payload (desktop entry
+plus AppStream metainfo), self-mounts the image when the host has a mount
+helper, and boot-probes it on a scratch profile (`EXOSHELF_BOOT_PROBE=1`,
+under Xvfb when the host has no display; on userns-restricted hosts it
+retries once with `--no-sandbox`, because a mounted squashfs cannot host
+the SUID sandbox helper). CI and the release workflow run it after
+`just package`.
+
+### The appimage.github.io catalog
+
+The AppImage is also the ticket to the appimage.github.io catalog: listing
+ExoShelf there is a one-file pull request pointing at this repository, and
+the catalog's bot boots the newest release's x86_64 AppImage and builds the
+listing page from what is inside it. What the image carries for that:
+
+- the architecture token in the artifact name — the catalog's resolver
+  picks the x86_64 build out of a release by it;
+- AppStream metainfo (`build/appstream/com.exoshelf.app.appdata.xml`,
+  packaged at `usr/share/metainfo/`): summary, license, screenshots, and
+  the release list. The `*appdata.xml` suffix is what the catalog's page
+  builder converts, and its AppDir lint runs `appstreamcli validate-tree`
+  over the image, so the file keeps zero warnings: the reverse-DNS id
+  pairs with the `com.exoshelf.app.desktop` copy under
+  `usr/share/applications/`, which `scripts/check-appimage.sh` checks for
+  drift from the generated desktop entry. `scripts/bump-version.sh`
+  inserts each stable release; `just check-appimage` runs
+  `appstreamcli validate-tree` when installed;
+- the boot probe above, mirroring what the bot does before it screenshots.
+
+Embedded update information (zsync) and a GPG signature remain deferred
+("Deliberate deferrals"); the catalog treats both as warnings only.
 
 ## Pacman specifics
 

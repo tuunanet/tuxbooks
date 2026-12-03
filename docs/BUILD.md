@@ -41,7 +41,8 @@ any frontend precondition.
   transaction in a current `archlinux` container, so a dependency Arch has
   removed fails here instead of on a user's system. Needs docker or podman.
 - `just check-appimage` — the AppImage packaging gate: static runtime,
-  payload, and a self-mount probe when the host can mount (docs/RELEASE.md
+  payload, AppStream metainfo, a self-mount probe when the host can mount,
+  and a boot probe of the image on a scratch profile (docs/RELEASE.md
   "AppImage specifics").
 - `just audit` — the dependency audits (issue #89): the npm audit gate plus
   RustSec `cargo audit` over the sidecar and fuzz lockfiles. Networked.

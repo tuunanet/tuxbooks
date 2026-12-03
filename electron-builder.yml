@@ -7,13 +7,15 @@ productName: ExoShelf
 copyright: GPL-3.0-or-later
 
 # The published AppImage name is pinned to the lowercase technical
-# identifier (docs/RELEASE.md artifact table, the release workflow's
-# checksums + upload globs); electron-builder's default would derive
+# identifier with the architecture encoded (docs/RELEASE.md artifact table,
+# the release workflow's checksums + upload globs, and the
+# appimage.github.io catalog, whose resolver picks the x86_64 build out of a
+# release by that token); electron-builder's default would derive
 # `ExoShelf-<version>.AppImage` from the productName. Top-level block:
 # per-target options (like deb/pacman) are siblings of the platform
 # sections, and linux.artifactName would also rename the deb.
 appImage:
-  artifactName: exoshelf-${version}.${ext}
+  artifactName: exoshelf-${version}-x86_64.${ext}
 
 # The Arch/Manjaro package (electron-builder's pacman target, beta upstream).
 # fpm assembles it, so the build host needs bsdtar and zstd (Debian/Ubuntu:
@@ -96,6 +98,27 @@ extraResources:
   - from: build/icons
     to: icons
 
+# AppStream metainfo for the AppImage (docs/RELEASE.md "AppImage specifics"):
+# the appimage.github.io catalog reads the summary, license, screenshots,
+# and release list from usr/share/metainfo/ inside the image (its page
+# builder converts *appdata.xml files, hence the suffix), and its AppDir
+# lint runs appstreamcli validate-tree over the image, so the metainfo and
+# the com.exoshelf.app.desktop copy it pairs with under usr/share/applications/
+# must stay warning-free — scripts/check-appimage.sh asserts both, plus that
+# the desktop copy never drifts from the generated exoshelf.desktop. The
+# copy mirrors the GENERATED root desktop file: for AppImage,
+# electron-builder writes linux.category ("Utility;") and StartupWMClass
+# into it, not the desktop.entry.Categories the deb carries.
+# extraFiles is shared across the Linux targets, so the deb also carries
+# harmless copies under /opt/ExoShelf/usr/share/ (nothing reads them there;
+# shipping them at the deb's proper /usr/share would need a packaging change
+# nothing uses yet).
+extraFiles:
+  - from: build/appstream/com.exoshelf.app.appdata.xml
+    to: usr/share/metainfo/com.exoshelf.app.appdata.xml
+  - from: build/appstream/com.exoshelf.app.desktop
+    to: usr/share/applications/com.exoshelf.app.desktop
+
 linux:
   category: Utility
   maintainer: Tuomo Tuunanen <47913151+tuunanet@users.noreply.github.com>
@@ -118,3 +141,5 @@ linux:
       Terminal: false
       Categories: Office;Viewer;Literature;
       Keywords: ebook;epub;pdf;library;reader;
+      # Standard desktop metadata: desktop launchers display it.
+      Comment: Local-first ebook library and reader
