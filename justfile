@@ -237,6 +237,131 @@ check-pacman-arch:
 check-appimage:
     bash scripts/check-appimage.sh
 
+# Build the classic-confinement snap (bd tuxbooks-6g1): snapcraft packs
+# electron-builder's linux-unpacked tree per snap/snapcraft.yaml on this host
+# (`snapcraft pack --destructive-mode`; the dump part stages prebuilt files
+# only, no managed instance). Builds the tree first when absent — AppImage is
+# the lightest `just package` target that yields dist-packages/linux-unpacked.
+# Packs whatever linux-unpacked currently holds; delete it to force a rebuild.
+# Needs snapcraft + podman (`just build`'s glibc-floor container step; CI sets
+# EXOSHELF_SIDECAR_CACHE=gha there).
+#
+# craft-application refuses a destructive build when the host release differs
+# from build-base core24 (any Ubuntu host newer or older than 24.04), so the
+# pack retries inside an ubuntu:24.04 container (podman or docker, like
+# `just sidecar-release`) running the same snapcraft 9.2.2 against the project
+# bind-mounted at /project. A 24.04 host (the CI runner) never takes that
+# path. The parts/prime/stage state dirs are disposable for a dump part and
+# are removed after packing so the checkout stays clean.
+snap:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    cd "{{root}}"
+    if [ ! -x dist-packages/linux-unpacked/exoshelf ]; then
+        echo "snap: dist-packages/linux-unpacked is missing; building it first (just build + just package AppImage)"
+        just build
+        just package "AppImage"
+    fi
+    pack_log="$(mktemp)"
+    if snapcraft pack --destructive-mode --output dist-packages/ 2>&1 | tee "$pack_log"; then
+        :
+    else
+        if ! grep -q "cannot be performed on this" "$pack_log"; then
+            echo "snap: snapcraft pack failed (log below)" >&2
+            cat "$pack_log" >&2
+            exit 1
+        fi
+        engine="$(command -v podman || command -v docker || true)"
+        if [ -z "$engine" ]; then
+            echo >&2 "snap: this host cannot build core24 snaps destructively and no podman or docker was found"
+            echo >&2 "snap: install podman (or docker), or run on an ubuntu:24.04 host"
+            exit 1
+        fi
+        echo "snap: host release differs from build-base core24; packing in an ubuntu:24.04 container"
+        # The Dockerfile lines go through printf (one quoted arg per line): a
+        # heredoc cannot work inside a just recipe, whose lines must stay
+        # indented. Pinned to the snapcraft 9.2.2 tag the host snap ships.
+        printf '%s\n' \
+            'FROM ubuntu:24.04' \
+            'ENV DEBIAN_FRONTEND=noninteractive' \
+            'RUN apt-get update \' \
+            ' && apt-get install -y --no-install-recommends python3 python3-venv python3-pip python3-apt git ca-certificates squashfs-tools snapd jq \' \
+            ' && rm -rf /var/lib/apt/lists/* \' \
+            ' && python3 -m venv --system-site-packages /opt/venv \' \
+            ' && /opt/venv/bin/pip install --no-input "snapcraft @ git+https://github.com/canonical/snapcraft.git@9.2.2"' \
+            'ENV PATH=/opt/venv/bin:$PATH' \
+            | "$engine" build -q -t exoshelf-snapcraft:24.04 -
+        "$engine" run --rm -v "$PWD":/project -w /project \
+            exoshelf-snapcraft:24.04 \
+            snapcraft pack --destructive-mode --output dist-packages/
+    fi
+    rm -f "$pack_log"
+    rm -rf parts prime stage
+
+# Snap packaging gate: verifies the packed classic snap the way check-deb.sh
+# verifies the deb — exact version match against package.json (both the
+# filename and meta/snap.yaml, so adopt-info can't drift), classic/stable
+# metadata, the payload (chrome-sandbox with its stored setuid bit, sidecar +
+# document worker + PDFium, window icon), the desktop entry, and the glibc
+# floor. All unprivileged (docs/RELEASE.md).
+check-snap:
+    bash scripts/check-snap.sh
+
+# Sideload the packed snap and boot-probe it (docs/RELEASE.md packaged
+# probe). The only packaging recipe that needs root — run it yourself in your
+# own terminal, never from `just snap` or any gate. Installs with
+# `--dangerous --classic`, then runs EXOSHELF_BOOT_PROBE=1 against the
+# installed snap under a scratch profile (TEST_DATABASE_PATH /
+# TEST_LIBRARY_PATH / XDG_CONFIG_HOME, like the E2E harness). The probe runs
+# as the invoking user because Chromium refuses to run as root without
+# --no-sandbox, which this packaging never passes; Xvfb keeps it headless the
+# same way the E2E recipes are (a Wayland desktop's compositor socket would
+# leak in through XDG_RUNTIME_DIR otherwise).
+snap-install:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    cd "{{root}}"
+    fail() {
+        echo >&2 "snap-install: FAIL: $*"
+        exit 1
+    }
+    shopt -s nullglob
+    snaps=(dist-packages/exoshelf_*.snap)
+    shopt -u nullglob
+    if [ "${#snaps[@]}" -ne 1 ]; then
+        fail "expected exactly one dist-packages/exoshelf_*.snap, found ${#snaps[@]}; run just snap first"
+    fi
+    if snap list exoshelf >/dev/null 2>&1; then
+        fail "exoshelf is already installed; remove it first (sudo snap remove exoshelf) so the probe tests the freshly packed snap"
+    fi
+    if ! command -v xvfb-run >/dev/null 2>&1; then
+        fail "xvfb-run is required for the headless boot probe (install the xvfb package; see docs/TESTING.md)"
+    fi
+    echo "snap-install: installing ${snaps[0]} (sudo)"
+    sudo snap install --dangerous --classic "${snaps[0]}"
+    probe_home="$(mktemp -d /tmp/exoshelf-snap-probe.XXXXXX)"
+    trap 'rm -rf "$probe_home"' EXIT
+    mkdir -p "$probe_home/config" "$probe_home/library"
+    probe_log="$probe_home/probe.log"
+    echo "snap-install: boot-probing the installed snap (180s bound; the probe does not exit on its own)"
+    set +e
+    timeout --kill-after=15 180 env -u WAYLAND_DISPLAY ELECTRON_OZONE_PLATFORM_HINT=x11 \
+        xvfb-run --auto-servernum env \
+        EXOSHELF_BOOT_PROBE=1 \
+        TEST_DATABASE_PATH="$probe_home/catalog.db" \
+        TEST_LIBRARY_PATH="$probe_home/library" \
+        XDG_CONFIG_HOME="$probe_home/config" \
+        snap run exoshelf >"$probe_log" 2>&1
+    set -e
+    cat "$probe_log"
+    grep -q '\[boot\] renderer mounted' "$probe_log" ||
+        fail "the installed snap did not mount the app shell (probe log above)"
+    grep -q '\[boot\] exoshelf://book/1 ->' "$probe_log" ||
+        fail "the installed snap did not answer the exoshelf:// probe (probe log above)"
+    echo "snap-install: OK (renderer mounted, exoshelf:// probe answered)"
+    echo "snap-install: try it: snap run exoshelf"
+    echo "snap-install: remove it: sudo snap remove exoshelf"
+
 # Draft the next release's GitHub notes into docs/release-notes/vX.Y.Z.md
 # (docs/RELEASE.md "Cutting a release"): groups the user-facing commits
 # since the last tag into New / Changed / Fixed, plus the install and
