@@ -263,14 +263,17 @@ snap:
         just package "AppImage"
     fi
     pack_log="$(mktemp)"
+    # Attempt 1: the host snapcraft, unprivileged. On an ubuntu:24.04 host
+    # (the CI runner) it accepts the core24 build-base but then needs root
+    # to install the base snaps into the lifecycle through snapd and dies
+    # with "Error installing snap 'bare'": the sudo retry below is the
+    # supported path there (the runner ships snapd with passwordless sudo).
+    # On any other host snapcraft refuses core24 outright with "cannot be
+    # performed on this" and the container path takes over, without a sudo
+    # prompt.
     if snapcraft pack --destructive-mode --output dist-packages/ 2>&1 | tee "$pack_log"; then
         :
-    else
-        if ! grep -q "cannot be performed on this" "$pack_log"; then
-            echo "snap: snapcraft pack failed (log below)" >&2
-            cat "$pack_log" >&2
-            exit 1
-        fi
+    elif grep -q "cannot be performed on this" "$pack_log"; then
         engine="$(command -v podman || command -v docker || true)"
         if [ -z "$engine" ]; then
             echo >&2 "snap: this host cannot build core24 snaps destructively and no podman or docker was found"
@@ -294,6 +297,13 @@ snap:
         "$engine" run --rm -v "$PWD":/project -w /project \
             exoshelf-snapcraft:24.04 \
             snapcraft pack --destructive-mode --output dist-packages/
+    elif grep -q "Error installing snap" "$pack_log" && command -v sudo >/dev/null 2>&1; then
+        echo "snap: base-snap install failed without root; retrying with sudo (the destructive pack installs base snaps through snapd)"
+        sudo snapcraft pack --destructive-mode --output dist-packages/
+    else
+        echo "snap: snapcraft pack failed (log below)" >&2
+        cat "$pack_log" >&2
+        exit 1
     fi
     rm -f "$pack_log"
     rm -rf parts prime stage
