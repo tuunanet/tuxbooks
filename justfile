@@ -242,6 +242,15 @@ check-pacman-arch:
 check-appimage:
     bash scripts/check-appimage.sh
 
+# Regenerate the Flathub manifest's generated source JSONs
+# (packaging/flatpak/{generated,cargo}-sources.json) from the CURRENT
+# lockfiles. The committed files must match the release tag the manifest
+# pins: regenerate on the release commit before bumping the tag in the
+# manifest (packaging/flatpak/README.md). Needs flatpak-node-generator
+# (uv tool install, exact pin in the script) and uv.
+flatpak-gen-sources:
+    bash scripts/gen-flatpak-sources.sh
+
 # Build the classic-confinement snap (bd tuxbooks-6g1): snapcraft packs
 # electron-builder's linux-unpacked tree per snap/snapcraft.yaml on this host
 # (`snapcraft pack --destructive-mode`; the dump part stages prebuilt files
