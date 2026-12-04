@@ -10,16 +10,17 @@ packaging-gate philosophy carry over from the earlier releases.
 
 ## Artifacts
 
-| Artifact                                   | Built by               | Purpose                                                                                                                                 |
-| ------------------------------------------ | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `exoshelf_<version>_amd64.deb`             | release workflow (tag) | Primary target: Ubuntu/Debian install via `sudo apt install ./…`                                                                        |
-| `exoshelf-<version>-1-x86_64.pkg.tar.zst`  | release workflow (tag) | Arch/Manjaro install via `sudo pacman -U ./…`                                                                                           |
-| `exoshelf-<version>-x86_64.AppImage`       | release workflow (tag) | Portable single-file build for other Linux setups, no installation, no host libfuse2; the artifact the appimage.github.io catalog lists |
-| `exoshelf-<version>-x86_64.AppImage.zsync` | release workflow (tag) | AppImageUpdate delta metadata for the AppImage; consumed transparently, nothing to install                                              |
-| `exoshelf_<version>_amd64.snap`            | release workflow (tag) | Snap Store upload; published to `latest/edge`, `stable` promotion is manual                                                             |
-| `SBOM-exoshelf-<version>.cdx.json`         | release workflow (tag) | CycloneDX dependency inventory (issue #89, S-4), docs/SUPPLY_CHAIN.md                                                                   |
-| `SHA256SUMS.txt`                           | release workflow (tag) | Checksums for the installers and the SBOM                                                                                               |
-| deb + pacman + AppImage                    | `just package` (local) | Local packaging verification; same artifacts as the release                                                                             |
+| Artifact                                   | Built by               | Purpose                                                                                                                                  |
+| ------------------------------------------ | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `exoshelf_<version>_amd64.deb`             | release workflow (tag) | Primary target: Ubuntu/Debian install via `sudo apt install ./…`                                                                         |
+| `exoshelf-<version>-1-x86_64.pkg.tar.zst`  | release workflow (tag) | Arch/Manjaro install via `sudo pacman -U ./…`                                                                                            |
+| `exoshelf-<version>-x86_64.AppImage`       | release workflow (tag) | Portable single-file build for other Linux setups, no installation, no host libfuse2; the artifact the appimage.github.io catalog lists  |
+| `exoshelf-<version>-x86_64.AppImage.zsync` | release workflow (tag) | AppImageUpdate delta metadata for the AppImage; consumed transparently, nothing to install                                               |
+| `exoshelf_<version>_amd64.snap`            | release workflow (tag) | Snap Store upload; published to `latest/edge`, `stable` promotion is manual                                                              |
+| `exoshelf-<version>-x86_64.flatpak`        | release workflow (tag) | Flatpak single-file bundle (`flatpak install ./…`); self-distributed from the release, not a store submission (docs/ADR/0021 as amended) |
+| `SBOM-exoshelf-<version>.cdx.json`         | release workflow (tag) | CycloneDX dependency inventory (issue #89, S-4), docs/SUPPLY_CHAIN.md                                                                    |
+| `SHA256SUMS.txt`                           | release workflow (tag) | Checksums for the installers and the SBOM                                                                                                |
+| deb + pacman + AppImage + Flatpak          | `just package` (local) | Local packaging verification; same artifacts as the release                                                                              |
 
 Every package ships the desktop entry
 (`usr/share/applications/exoshelf.desktop`), hicolor icons, the Electron
@@ -156,7 +157,7 @@ releases, `0.y.0` for milestone-scale points, `1.0.0` at exit criteria):
    - **publish** waits for approval of the `release` environment, which only
      accepts `v*` tags, then refuses to run unless the tag exactly matches
      the version in the packaging manifest and the committed notes file
-     exists. It builds deb + pacman + AppImage, generates the SBOM
+     exists. It builds deb + pacman + AppImage + the Flatpak bundle, generates the SBOM
      (`just sbom`), writes `SHA256SUMS.txt` over the installers and the SBOM,
      and publishes the release with those notes and install instructions.
      A tag containing a `-` is published as a GitHub pre-release; a stable
@@ -291,6 +292,48 @@ probe, user-run because it needs sudo. `just check-snap` gates the packed
 snap's payload and metadata. The store listing and the
 first `stable` promotion are tracked separately (bd tuxbooks-6g1.5).
 
+## Flatpak specifics
+
+The Flatpak is a single-file bundle built from source on the
+`org.freedesktop` 26.08 runtime with the Electron BaseApp (ADR 0021): the
+manifest set lives in `packaging/flatpak/` under the Flathub-shaped app id
+`io.github.tuunanet.exoshelf` (the native formats keep `com.exoshelf.app`,
+so this build's app data separates into
+`~/.var/app/io.github.tuunanet.exoshelf/` — moving a library across is the
+documented one-time copy-over). The artifact is
+`exoshelf-<version>-x86_64.flatpak`, built x64 only by `just package
+Flatpak` (`scripts/package-flatpak.sh`: regenerate the dependency sources
+at the manifest's pinned release commit, `flatpak-builder`,
+`flatpak build-bundle`). It ships as a self-distributed release artifact:
+it installs with `flatpak install --user ./exoshelf-<version>-x86_64.flatpak`,
+**not** through the Flathub store — that submission is deferred
+(docs/adr/0021-flathub.md "Update", bd tuxbooks-0f36.6).
+
+The runtimes are not in the bundle: at install time flatpak resolves
+`org.freedesktop.Platform//26.08`, the Electron BaseApp and their
+extensions from the flathub remote (~2 GB on first install). That is
+runtime hosting from the flathub project's CDN, which every Flatpak user
+already has configured — it is not publication of ExoShelf in the Flathub
+store, and no store review is involved.
+
+Updates ride re-downloads: a bundle installs one exact version, and a newer
+release is installed by downloading that release's `.flatpak` again
+(`flatpak install` over the old version replaces it). There is no delta
+mechanism and no auto-update channel — unlike the deb/pacman packages,
+which upgrade in place from the same package name, and the AppImage, which
+delta-updates through AppImageUpdate (see "Deliberate deferrals"). The
+manifest keeps its `x-checker-data` for the eventual Flathub submission,
+where the bot would open version-bump PRs; while self-distributed it has
+no effect.
+
+`scripts/check-flatpak.sh` (`just check-flatpak`) guards the bundle: it
+asserts the version against `package.json` and the manifest's pin, installs
+into a throwaway flatpak user installation, and boot-probes the installed
+app under Xvfb (`EXOSHELF_BOOT_PROBE=1`, the exoshelf:// probe). CI pull
+requests run only `just check-flatpak-manifest` (manifest parses, pin
+matches, source generation deterministic); the full build + gate runs in
+the release workflow, like the Snap Store upload path.
+
 ## Deliberate deferrals
 
 - **Signed artifacts:** `SHA256SUMS.txt` only. GPG/(sigstore) signing waits
@@ -304,12 +347,17 @@ first `stable` promotion are tracked separately (bd tuxbooks-6g1.5).
   installed copy from the latest stable release. In-app auto-update is
   not built: deb installs upgrade in place via `apt` and pacman via
   `pacman -U` (same package name and identifier), AppImage is replaced by
-  downloading the newer file or delta-updated by AppImageUpdate. If
+  downloading the newer file or delta-updated by AppImageUpdate, and the
+  Flatpak bundle is re-downloaded per release (no delta or auto-update
+  channel; "Flatpak specifics" above). If
   in-app auto-update is ever required, that is `electron-updater` with
   signed manifests — a later decision (ROADMAP: "update strategy if
   later required").
-- **Flatpak:** not planned; Ubuntu/Debian and Arch are served by the native
-  packages, the other Linux setups by the AppImage, and Snap by the store
-  (see "Snap specifics" above). The `exoshelf` snap name was registered on
-  the Snap Store (2026-12-03) before the packaging work, so nobody else
-  could take it.
+- **Flatpak store submission:** the Flatpak ships as a self-distributed
+  release artifact (see "Flatpak specifics" above), but publication in the
+  Flathub store is deferred until Flathub's Generative AI policy changes:
+  it forbids AI-authored content in submitted manifests, and this
+  manifest recipe is agent-validated (bd tuxbooks-0f36.6,
+  docs/adr/0021-flathub.md "Update"). The `exoshelf` snap name was
+  registered on the Snap Store (2026-12-03) before the packaging work, so
+  nobody else could take it.

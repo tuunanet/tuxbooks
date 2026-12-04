@@ -52,6 +52,12 @@ dist-packages/
 # Fetched PDFium shared library for cover extraction (scripts/fetch-pdfium.sh)
 sidecar/pdfium/
 
+# Flatpak generated dependency sources (4k-6k lines; regenerate on the
+# manifest's pinned commit with `just flatpak-gen-sources`,
+# packaging/flatpak/README.md)
+packaging/flatpak/generated-sources.json
+packaging/flatpak/cargo-sources.json
+
 # Fuzzing (issue #88): libFuzzer build output, runtime corpus, and crash
 # artifacts are disposable. The committed seeds live in sidecar/fuzz/seeds/.
 sidecar/fuzz/target/
