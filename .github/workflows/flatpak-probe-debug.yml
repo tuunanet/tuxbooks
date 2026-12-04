@@ -6,7 +6,8 @@ name: Flatpak probe debug
 # Delete once the payload gate passes (bd tuxbooks-k7ld).
 
 on:
-  workflow_dispatch:
+  pull_request:
+    branches: [main]
 
 jobs:
   probe:
