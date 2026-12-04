@@ -304,7 +304,10 @@ documented one-time copy-over). The artifact is
 `exoshelf-<version>-x86_64.flatpak`, built x64 only by `just package
 Flatpak` (`scripts/package-flatpak.sh`: regenerate the dependency sources
 at the manifest's pinned release commit, `flatpak-builder`,
-`flatpak build-bundle`). It ships as a self-distributed release artifact:
+`flatpak build-bundle`). Per release, bump the manifest's pin to the new
+tag before packaging; `scripts/package-flatpak.sh` refuses to build while
+the pin and `package.json`'s version drift (docs/BUILD.md "Pin
+discipline"). It ships as a self-distributed release artifact:
 it installs with `flatpak install --user ./exoshelf-<version>-x86_64.flatpak`,
 **not** through the Flathub store — that submission is deferred
 (docs/adr/0021-flathub.md "Update", bd tuxbooks-0f36.6).
