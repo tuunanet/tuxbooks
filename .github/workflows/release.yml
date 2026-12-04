@@ -212,11 +212,12 @@ jobs:
       # (just check-snap) unpacks the squashfs with unsquashfs
       # (squashfs-tools) and validates the desktop entry with
       # desktop-file-validate (desktop-file-utils); the AppImage gate
-      # validates the metainfo with appstreamcli (appstream) and boots the
-      # image under Xvfb (xvfb); riding this step shares one apt-get update
+      # validates the metainfo with appstreamcli (appstream), boots the
+      # image under Xvfb (xvfb), and its update-info embed needs
+      # zsyncmake (zsync); riding this step shares one apt-get update
       # across all packaging tooling.
       - name: Install packaging tooling (pacman, snap gate)
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libarchive-tools zstd squashfs-tools desktop-file-utils appstream xvfb
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libarchive-tools zstd squashfs-tools desktop-file-utils appstream xvfb zsync
 
       # deb for Ubuntu/Debian, pacman for Arch/Manjaro, AppImage for other
       # Linux setups. electron-builder wires the sidecar binary and the
@@ -268,7 +269,7 @@ jobs:
       - name: Write SHA256SUMS.txt
         run: |
           cd dist-packages
-          sha256sum exoshelf_*.deb exoshelf-*.pkg.tar.zst exoshelf-*.AppImage exoshelf_*_amd64.snap SBOM-exoshelf-*.cdx.json > SHA256SUMS.txt
+          sha256sum exoshelf_*.deb exoshelf-*.pkg.tar.zst exoshelf-*.AppImage exoshelf-*.AppImage.zsync exoshelf_*_amd64.snap SBOM-exoshelf-*.cdx.json > SHA256SUMS.txt
 
       - name: Publish GitHub release
         env:
@@ -300,6 +301,7 @@ jobs:
             "dist-packages/exoshelf_${version}_amd64.deb" \
             "dist-packages/exoshelf-${version}-1-x86_64.pkg.tar.zst" \
             "dist-packages/exoshelf-${version}-x86_64.AppImage" \
+            "dist-packages/exoshelf-${version}-x86_64.AppImage.zsync" \
             "dist-packages/exoshelf_${version}_amd64.snap" \
             "dist-packages/SBOM-exoshelf-${version}.cdx.json" \
             "dist-packages/SHA256SUMS.txt"

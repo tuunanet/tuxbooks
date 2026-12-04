@@ -378,7 +378,7 @@ jobs:
       # (docs/RELEASE.md "AppImage specifics").
       - name: Install packaging tooling
         if: needs.changes.outputs.packaging == 'true'
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libarchive-tools zstd appstream xvfb
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libarchive-tools zstd appstream xvfb zsync
 
       # Packaging gates (docs/RELEASE.md): a packaging regression fails the
       # build like any other test. CI builds and verifies the deb, pacman and

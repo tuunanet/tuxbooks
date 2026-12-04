@@ -32,8 +32,10 @@ any frontend precondition.
 - `just package [targets]` — electron-builder (`electron-builder.yml`)
   over the `just build` artifacts; default targets deb + pacman + AppImage,
   output in `dist-packages/`. The pacman target needs `bsdtar` and `zstd`
-  (`libarchive-tools` and `zstd` on Debian/Ubuntu); the deb and AppImage
-  targets are self-contained.
+  (`libarchive-tools` and `zstd` on Debian/Ubuntu); the deb target is
+  self-contained; the AppImage target needs `objcopy` (`binutils`) and
+  `zsyncmake` (`zsync`) to embed AppImageUpdate information and write the
+  `.AppImage.zsync` asset (docs/RELEASE.md "AppImage specifics").
 - `just check-deb` — the deb packaging gate (below).
 - `just check-pacman` — the Arch packaging gate: `.PKGINFO` metadata and
   dependencies, payload, glibc floor, desktop entry, icons (below).
