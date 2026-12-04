@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=ExoShelf
+Comment=Local-first ebook library and reader
+Exec=run.sh
+Icon=io.github.tuunanet.exoshelf
+Terminal=false
+StartupWMClass=exoshelf
+Categories=Office;Viewer;Literature;
+Keywords=ebook;epub;pdf;library;reader;

@@ -1,0 +1,155 @@
+# Flathub manifest for ExoShelf (bd tuxbooks-0f36.5; ADR 0021,
+# docs/adr/0021-flathub.md). Flathub-only, and diverging from the native
+# packaging on purpose:
+#   - app id io.github.tuunanet.exoshelf, required by Flathub's ID rules;
+#     the native formats keep com.exoshelf.app (ADR 0021 D1)
+#   - built from source on the org.freedesktop 26.08 runtime (D2/D3)
+#     instead of packaging the electron-builder payload
+#   - app data lands in the Flatpak default
+#     ~/.var/app/io.github.tuunanet.exoshelf (D6); no --persist bridge to
+#     the native install's directory
+# What ships inside (asar layout, sidecar + libpdfium.so extraResources)
+# stays electron-builder's call: this manifest reuses
+# electron-builder.yml unmodified via electron-builder --dir, the same
+# layout the deb, pacman, AppImage, and snap packages carry.
+app-id: io.github.tuunanet.exoshelf
+runtime: org.freedesktop.Platform
+runtime-version: "26.08"
+sdk: org.freedesktop.Sdk
+# Electron's BaseApp carries the shared Electron stack and Zypak, the
+# zygote proxy Chromium's sandbox needs when SUID chrome-sandbox is
+# unavailable (ADR 0021 D2).
+base: org.electronjs.Electron2.BaseApp
+base-version: "26.08"
+sdk-extensions:
+  # The Rust sidecar (ADR 0021 D2/D3).
+  - org.freedesktop.Sdk.Extension.rust-stable
+  # Node for the renderer/esbuild build steps; not used at runtime.
+  - org.freedesktop.Sdk.Extension.node24
+separate-locales: false
+command: run.sh
+finish-args:
+  # ADR 0021 D4: X11 socket with Wayland fallback (Electron runs under
+  # XWayland by default; the Wayland socket keeps the native path
+  # reachable), GPU rendering, and the local-first library's filesystem.
+  - --share=ipc
+  - --socket=x11
+  - --socket=wayland
+  - --device=dri
+  # Watched folders and synced libraries live anywhere under $HOME;
+  # /run/media covers libraries on external drives.
+  - --filesystem=home
+  - --filesystem=/run/media
+  # Cursor scaling on Wayland (electron/electron#19810); carried by the
+  # flathub Electron sample manifest.
+  - --env=XCURSOR_PATH=/run/host/user-share/icons:/run/host/share/icons
+modules:
+  - name: exoshelf
+    buildsystem: simple
+    build-options:
+      append-path: /usr/lib/sdk/rust-stable/bin:/usr/lib/sdk/node24/bin:/run/build/exoshelf/bin
+      env:
+        # Where the generated sources pre-place their caches: electron
+        # zips + pnpm store under flatpak-node/, vendored crates under
+        # cargo/ (the generator's config makes cargo read it).
+        XDG_CACHE_HOME: /run/build/exoshelf/flatpak-node/cache
+        npm_config_cache: /run/build/exoshelf/flatpak-node/npm-cache
+        CARGO_HOME: /run/build/exoshelf/cargo
+        CARGO_NET_OFFLINE: "true"
+    build-commands:
+      # pnpm is not in the SDK: use the standalone binary pinned to
+      # package.json's packageManager field (arch-matched below).
+      - case "$FLATPAK_ARCH" in x86_64) install -Dm755 pnpm-linux-x64 bin/pnpm ;; aarch64) install -Dm755 pnpm-linux-arm64 bin/pnpm ;; esac
+      # Install from the generated pnpm store (offline, lockfile frozen).
+      - pnpm install --offline --frozen-lockfile
+      # Renderer bundle (typecheck + vite) and Electron main/preload
+      # bundles (esbuild): the same steps as `just build` minus the
+      # sidecar container step, which the sandbox replaces.
+      - pnpm run build
+      - pnpm run build:electron
+      # PDFium at the build scripts/fetch-pdfium.sh pin (chromium/7881),
+      # checksummed below: the archive applies with flatpak-builder's
+      # default strip-components, which lands libpdfium.so exactly at the
+      # path the sidecar probes and electron-builder packs
+      # (sidecar/pdfium/, as fetch-pdfium.sh lays it out).
+      - test -f sidecar/pdfium/libpdfium.so
+      # Sidecar + sandboxed document worker, both [[bin]]s of the one
+      # crate (ADR 0001); lands at sidecar/target/release/.
+      - cargo build --offline --release --locked --manifest-path sidecar/Cargo.toml
+      # Package exactly like the native builds (electron-builder.yml):
+      # app.asar plus the sidecar/PDFium/icons extraResources, output in
+      # dist-packages/linux-unpacked (arch-suffixed elsewhere).
+      - . ./flatpak-node/electron-builder-arch-args.sh && pnpm exec electron-builder --linux --dir $ELECTRON_BUILDER_ARCH_ARGS
+      - cp -a dist-packages/linux*unpacked /app/main
+      - install -Dm755 run.sh /app/bin/run.sh
+      - install -Dm644 io.github.tuunanet.exoshelf.metainfo.xml /app/share/metainfo/io.github.tuunanet.exoshelf.metainfo.xml
+      - install -Dm644 io.github.tuunanet.exoshelf.desktop /app/share/applications/io.github.tuunanet.exoshelf.desktop
+      - for size in 32 64 128 256 512; do install -Dm644 build/icons/${size}x${size}.png /app/share/icons/hicolor/${size}x${size}/apps/io.github.tuunanet.exoshelf.png; done
+    sources:
+      # The release this manifest pins. The flathub update bot bumps tag
+      # and commit from GitHub releases (ADR 0021 D5); regenerating the
+      # two *-sources.json files for the new tag is the one maintainer
+      # step per release (packaging/flatpak/README.md,
+      # `just flatpak-gen-sources`).
+      - type: git
+        url: https://github.com/tuunanet/exoshelf.git
+        tag: v0.2.3
+        commit: 32613c024a33e0e32e0675702aaa96f274d22e36
+        # vendor/papers (the PDF oracle corpus, private) and
+        # vendor/pagecurl-gl (unreferenced prototype) are test-time
+        # submodules; nothing under them reaches the app build, and the
+        # anonymous clone flathub's buildbot makes cannot fetch the
+        # private one.
+        disable-submodules: true
+        x-checker-data:
+          type: git
+          tag-pattern: ^v([\d.]+)$
+      # Dependency sources generated from the pinned lockfiles:
+      # pnpm-lock.yaml at the tag through flatpak-node-generator's pnpm
+      # mode (the repo uses pnpm with catalogs and overrides, so an npm
+      # regeneration is not an option), sidecar/Cargo.lock through
+      # flatpak-cargo-generator. These two files stay branch-local
+      # (the repo's push gate caps files at 500 lines; they run 4k-6k):
+      # regenerate them with `just flatpak-gen-sources` on the pinned
+      # commit before building, and carry them in the flathub submission.
+      - generated-sources.json
+      - cargo-sources.json
+      # Installed into /app by the build-commands above; relative paths
+      # resolve next to this manifest, here and in the flathub repo.
+      - type: file
+        path: io.github.tuunanet.exoshelf.metainfo.xml
+      - type: file
+        path: io.github.tuunanet.exoshelf.desktop
+      # pnpm standalone binaries (self-contained, no node needed),
+      # checksummed.
+      - type: file
+        url: https://github.com/pnpm/pnpm/releases/download/v10.34.5/pnpm-linux-x64
+        sha256: 69a535476f407fb0f64427913c2b592ca2ed6bf93f92e2cb82a32349e31f36eb
+        dest-filename: pnpm-linux-x64
+        only-arches: [x86_64]
+      - type: file
+        url: https://github.com/pnpm/pnpm/releases/download/v10.34.5/pnpm-linux-arm64
+        sha256: 22391362c31edf522fd698d0b43d38fe9228e28d5b5e32124ffd0038fb60f9f0
+        dest-filename: pnpm-linux-arm64
+        only-arches: [aarch64]
+      # PDFium shared library at the fetch-pdfium.sh pin (chromium/7881,
+      # the pdfium-render 0.9.x bindings build; docs/SUPPLY_CHAIN.md S-1),
+      # checksummed as Flathub requires for prebuilt third-party
+      # binaries. Applied under sidecar/pdfium/ with the default
+      # strip-components, matching the fetch script's layout.
+      - type: archive
+        url: https://github.com/bblanchon/pdfium-binaries/releases/download/chromium/7881/pdfium-linux-x64.tgz
+        sha256: 1470e21b8b4a3b4ad7f85684e2da11d94f3b69a86d81dee11b9b6709d927ac1d
+        dest: sidecar/pdfium
+        only-arches: [x86_64]
+      - type: archive
+        url: https://github.com/bblanchon/pdfium-binaries/releases/download/chromium/7881/pdfium-linux-arm64.tgz
+        sha256: ee7f7b7d5468958336a818c1cd580bdd20972846b7377b13f9a923d92d1d4674
+        dest: sidecar/pdfium
+        only-arches: [aarch64]
+      # Zypak-wrapped launch: the SUID chrome-sandbox route the snap uses
+      # is unavailable inside a Flatpak (ADR 0021 D2).
+      - type: script
+        dest-filename: run.sh
+        commands:
+          - zypak-wrapper.sh /app/main/exoshelf "$@"
