@@ -313,7 +313,14 @@ jobs:
     permissions:
       contents: read
     steps:
+      # Full history: check-flatpak-manifest runs `git worktree add
+      # --detach <pinned commit>` on the manifest's pin, which names an
+      # ancestor of this PR (the release commit). A depth-1 clone of the
+      # merge ref carries only the merge commit itself, so the pin is not
+      # resolvable and the gate fails (v0.2.4, PR #490).
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
 
       # electron-builder re-downloads Electron and its helper tooling on every
       # run. Cache the downloads; the key follows the lockfile and builder
