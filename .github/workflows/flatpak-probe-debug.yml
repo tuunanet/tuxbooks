@@ -65,7 +65,15 @@ jobs:
       - name: Install the bundle
         run: flatpak --user install -y --noninteractive dist-packages/exoshelf-0.2.4-x86_64.flatpak
 
-      - name: Probe the installed app (verbose, bounded)
+      # A/B: the repo gate uses a throwaway XDG_DATA_HOME, the manual probe
+      # below uses the default installation. Attempt 4 of the release failed
+      # only in the throwaway case ("app ... not installed"), so run the
+      # gate first to reproduce it on this runner.
+      - name: Probe via the repo gate (reproduction)
+        run: dbus-run-session -- just check-flatpak
+
+      - name: Probe the installed app manually (verbose, bounded)
+        if: failure()
         run: |
           mkdir -p "$HOME/probe/library"
           dbus-run-session -- bash -c '
