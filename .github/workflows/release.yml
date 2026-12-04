@@ -266,8 +266,12 @@ jobs:
       # the app from source inside the sandbox, so this does not reuse the
       # electron-builder payload above — it is the one artifact whose build
       # exists only here and in `just package Flatpak` locally.
+      # elfutils (eu-strip) is a Recommends of flatpak-builder, and
+      # --no-install-recommends drops it: the strip step that runs after
+      # each module then dies with 'Failed to execute child process
+      # "eu-strip"' (v0.2.4).
       - name: Install Flatpak tooling
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends flatpak flatpak-builder
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends flatpak flatpak-builder elfutils
 
       # The runtimes the manifest pins (freedesktop 26.08 set, ~2 GB)
       # download from the flathub remote once and ride this cache; the key

@@ -210,8 +210,11 @@ inside the sandbox.
 
 Tooling requirements:
 
-- `flatpak` and `flatpak-builder` (Debian/Ubuntu packages of the same
-  names), plus the 26.08 runtime set from the flathub remote
+- `flatpak`, `flatpak-builder` and `elfutils` (Debian/Ubuntu packages of
+  the same names; `elfutils` provides `eu-strip`, which flatpak-builder
+  runs after each module and only Recommends, so a
+  `--no-install-recommends` install of the other two is not enough),
+  plus the 26.08 runtime set from the flathub remote
   (`flatpak --user remote-add --if-not-exists flathub
   https://dl.flathub.org/repo/flathub.flatpakrepo`, then `flatpak --user
   install` the four refs `org.freedesktop.Platform//26.08`,
