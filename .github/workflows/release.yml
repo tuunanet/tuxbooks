@@ -312,9 +312,11 @@ jobs:
 
       # The same gate the repo runs locally (just check-flatpak): install
       # into a throwaway user installation and boot-probe under Xvfb before
-      # anything is attached to the release.
+      # anything is attached to the release. dbus-run-session supplies the
+      # session bus zypak-helper connects to: the runner has none, and
+      # dbus-daemon's X11 autolaunch is compiled out (v0.2.4).
       - name: Check the Flatpak payload
-        run: just check-flatpak
+        run: dbus-run-session -- just check-flatpak
 
       # SBOM / dependency inventory (issue #89, S-4): CycloneDX over the
       # npm and Rust trees, uploaded with the release and covered by
