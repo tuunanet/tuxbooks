@@ -76,10 +76,8 @@ flatpak install --user ./exoshelf-<version>-x86_64.flatpak
 Check each download against `SHA256SUMS.txt` in the same release. ExoShelf
 ships a Flatpak bundle in each release; its runtimes install from the
 flathub remote at install time, which is runtime hosting, not the Flathub
-store. ExoShelf is not published on Flathub. The snap is published on the
-Snap Store edge channel since v0.2.3; only the stable channel awaits
-Canonical's classic-confinement review. The packages above, including the
-Flatpak bundle, are how you install ExoShelf.
+store. ExoShelf is not published on Flathub. The packages above, including
+the Flatpak bundle, are how you install ExoShelf.
 [docs/RELEASE.md](docs/RELEASE.md) describes the release process, the
 packages, and the snap's status.
 
