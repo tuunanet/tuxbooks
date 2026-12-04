@@ -25,11 +25,11 @@ the flathub/flathub submission PR when that happens.
 
 The two generated JSONs must always match the lockfiles **at the tag the
 manifest pins** (`type: git` source in the manifest). The flathub update
-bot bumps the tag/commit per release (ADR 0021 D5); regenerating the JSONs
+bot bumps the tag per release (ADR 0021 D5); regenerating the JSONs
 for that new tag is the maintainer step that rides the same PR:
 
 ```sh
-git checkout v0.2.3   # or the release commit the manifest pins
+git checkout v0.2.3   # or the pinned tag's commit
 just flatpak-gen-sources
 ```
 
@@ -42,7 +42,7 @@ drifts between releases.
 ## Building locally
 
 The packaging pipeline wraps the whole flow: `just package Flatpak`
-(scripts/package-flatpak.sh) regenerates the sources at the pinned commit,
+(scripts/package-flatpak.sh) regenerates the sources at the pinned tag,
 runs flatpak-builder, and exports
 `dist-packages/exoshelf-<version>-x86_64.flatpak`; `just check-flatpak`
 installs that bundle into a throwaway user installation and boot-probes it

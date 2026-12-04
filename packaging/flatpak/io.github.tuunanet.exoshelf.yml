@@ -86,15 +86,15 @@ modules:
       - install -Dm644 io.github.tuunanet.exoshelf.desktop /app/share/applications/io.github.tuunanet.exoshelf.desktop
       - for size in 32 64 128 256 512; do install -Dm644 build/icons/${size}x${size}.png /app/share/icons/hicolor/${size}x${size}/apps/io.github.tuunanet.exoshelf.png; done
     sources:
-      # The release this manifest pins. The flathub update bot bumps tag
-      # and commit from GitHub releases (ADR 0021 D5); regenerating the
-      # two *-sources.json files for the new tag is the one maintainer
-      # step per release (packaging/flatpak/README.md,
-      # `just flatpak-gen-sources`).
+      # The release this manifest pins. Tag only: flatpak-builder resolves
+      # the tag and rejects a `commit:` that differs from it, and the
+      # tagged commit cannot contain its own SHA, so the pair can never be
+      # authored before the tag exists. Regenerating the two
+      # *-sources.json files for the new tag is the one maintainer step per
+      # release (packaging/flatpak/README.md, `just flatpak-gen-sources`).
       - type: git
         url: https://github.com/tuunanet/exoshelf.git
         tag: v0.2.4
-        commit: cc6231142ec53e64b3e6224348692a19d21fd262
         # vendor/papers (the PDF oracle corpus, private) and
         # vendor/pagecurl-gl (unreferenced prototype) are test-time
         # submodules; nothing under them reaches the app build, and the

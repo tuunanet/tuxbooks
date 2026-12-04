@@ -37,22 +37,40 @@ done
 
 declared_version="$(jq -r .version "$ROOT/package.json")"
 
-# The manifest pins one release tag + commit (its `type: git` source). The
-# bundle is named for package.json but built from the pinned tag's tree, so
-# the two are asserted together: a version bump that forgot the manifest
+# The manifest pins one release tag (its `type: git` source). The bundle
+# is named for package.json but built from the pinned tag's tree, so the
+# two are asserted together: a version bump that forgot the manifest
 # re-pin would otherwise ship old code under the new version's name.
 pinned_tag="$(grep -m1 -E '^[[:space:]]+tag: v' "$MANIFEST" | awk '{print $2}')" ||
   fail "manifest has no pinned tag"
 [ "$pinned_tag" = "v$declared_version" ] ||
   fail "manifest pins $pinned_tag but package.json declares $declared_version; re-pin the manifest and regenerate the sources at the release commit (packaging/flatpak/README.md)"
-pinned_commit="$(grep -m1 -E '^[[:space:]]+commit: [0-9a-f]{40}$' "$MANIFEST" | awk '{print $2}')" ||
-  fail "manifest has no pinned commit"
+pinned_commit="$(grep -m1 -E '^[[:space:]]+commit: [0-9a-f]{40}$' "$MANIFEST" | awk '{print $2}')" || true
+if [ -n "$pinned_commit" ]; then
+  # `commit:` is optional (packaging/flatpak/README.md): flatpak-builder
+  # resolves the pinned tag and rejects a commit that differs from it, and
+  # the tagged commit cannot contain its own SHA, so release manifests pin
+  # the tag alone. A present commit must match the tag, which is the
+  # assertion the builder makes below.
+  tag_commit="$(git -C "$ROOT" rev-parse -q --verify "refs/tags/$pinned_tag^{commit}" 2>/dev/null || true)"
+  if [ -z "$tag_commit" ]; then
+    git -C "$ROOT" fetch --depth 1 origin "refs/tags/$pinned_tag:refs/tags/$pinned_tag" >/dev/null 2>&1 || true
+    tag_commit="$(git -C "$ROOT" rev-parse -q --verify "refs/tags/$pinned_tag^{commit}" 2>/dev/null || true)"
+  fi
+  [ -n "$tag_commit" ] ||
+    fail "manifest carries a commit but $pinned_tag does not exist yet; pin the tag alone"
+  [ "$pinned_commit" = "$tag_commit" ] ||
+    fail "manifest pins commit $pinned_commit but $pinned_tag resolves to $tag_commit; flatpak-builder rejects the pair"
+else
+  # Tag-only pin: the tag's commit once it exists (a release build), HEAD
+  # before it is cut.
+  pinned_commit="$(git -C "$ROOT" rev-parse -q --verify "refs/tags/$pinned_tag^{commit}" 2>/dev/null || git -C "$ROOT" rev-parse HEAD)"
+fi
 
-# Read the lockfiles at the pinned commit. On a release build HEAD already
-# is that commit (the version bump re-pins the manifest in the tagged
-# commit); otherwise check it out into a throwaway worktree so the current
-# checkout stays untouched. A shallow clone may not carry the pinned
-# commit: fetch the single tag then.
+# Read the lockfiles at the pinned commit. On a release build that commit
+# is HEAD (the tag resolves to it); otherwise check it out into a
+# throwaway worktree so the current checkout stays untouched. A shallow
+# clone may not carry the pinned commit: fetch the single tag then.
 head_commit="$(git -C "$ROOT" rev-parse HEAD)"
 source_root="$ROOT"
 worktree=""

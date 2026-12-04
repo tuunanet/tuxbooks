@@ -226,10 +226,13 @@ Tooling requirements:
   provides `flatpak-node-generator`; `uv` runs the cargo generator.
 - `xvfb` for the `just check-flatpak` boot probe.
 
-Pin discipline: the manifest pins a release tag + commit, and the two
-generated source JSONs must be regenerated from that commit's lockfiles
+Pin discipline: the manifest pins a release tag, and the two
+generated source JSONs must be regenerated from that tag's lockfiles
 (`just flatpak-gen-sources <checkout>` does the checkout dance; the recipe
-in `just package Flatpak` uses a throwaway worktree). The scripts refuse to
+in `just package Flatpak` uses a throwaway worktree). The `commit:` field
+is optional and must equal the tag when present: flatpak-builder resolves
+the tag itself and rejects a mismatch, and the tagged commit cannot carry
+its own SHA, so release prep pins the tag alone. The scripts refuse to
 build when the pin and `package.json`'s version drift apart. The generated
 JSONs are gitignored (4k-6k lines, above the repo's push gate) and
 regenerate byte-for-byte. Build scratch (build tree, repo, flatpak-builder
