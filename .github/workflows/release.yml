@@ -315,16 +315,26 @@ jobs:
         env:
           SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
         run: |
+          # snapcraft upload expands no globs and the action passes its
+          # input through verbatim, so the publish needs the exact artifact
+          # name (the v0.2.3 run failed on the literal
+          # 'dist-packages/exoshelf_*_amd64.snap'; tuxbooks-gbxf).
+          snap_file="dist-packages/exoshelf_${GITHUB_REF_NAME#v}_amd64.snap"
+          echo "snap-file=$snap_file" >> "$GITHUB_OUTPUT"
           if [ -z "$SNAPCRAFT_STORE_CREDENTIALS" ]; then
             echo "::notice::SNAPCRAFT_STORE_CREDENTIALS is unset: skipping the Snap Store publish to latest/edge. The .snap is still attached to the GitHub release. Add the secret (snapcraft export-login --snaps exoshelf --acls package_access,package_push,package_update,package_release) to enable the publish."
             echo "publish=false" >> "$GITHUB_OUTPUT"
+          elif [ ! -f "$snap_file" ]; then
+            echo "::error::$snap_file is missing; the snap pack step did not produce the expected artifact"
+            exit 1
           else
             echo "publish=true" >> "$GITHUB_OUTPUT"
           fi
 
       # canonical/action-publish drives `snapcraft upload <snap> --release
-      # <channels>`; snapcraft resolves the artifactName glob itself. edge
-      # only: promotion to stable stays manual until the classic-confinement
+      # <channels>` and passes <snap> through verbatim — the credential
+      # step above resolves the exact artifact name for it. edge only:
+      # promotion to stable stays manual until the classic-confinement
       # store review is approved (tuxbooks-6g1).
       - name: Publish snap to latest/edge
         if: steps.snap-store.outputs.publish == 'true'
@@ -332,5 +342,5 @@ jobs:
         env:
           SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
         with:
-          snap: dist-packages/exoshelf_*_amd64.snap
+          snap: ${{ steps.snap-store.outputs.snap-file }}
           release: edge
