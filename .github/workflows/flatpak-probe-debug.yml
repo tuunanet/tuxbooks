@@ -1,0 +1,79 @@
+name: Flatpak probe debug
+
+# Throwaway diagnostic for the v0.2.4 release: the boot probe hangs on the
+# runner while the same bundle boots on a desktop. Runs the probe with
+# flatpak --verbose and prints the runner's sandbox-related settings first.
+# Delete once the payload gate passes (bd tuxbooks-k7ld).
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Runner diagnostics
+        run: |
+          echo "== kernel =="
+          uname -a
+          sysctl kernel.apparmor_restrict_unprivileged_userns || true
+          echo "== bubblewrap =="
+          ls -l "$(command -v bwrap || echo /usr/bin/bwrap)" || true
+          bwrap --version || true
+          echo "== flatpak =="
+          flatpak --version || true
+          echo "== environment =="
+          echo "XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-unset}"
+          echo "DBUS_SESSION_BUS_ADDRESS=${DBUS_SESSION_BUS_ADDRESS:-unset}"
+          echo "HOME=$HOME"
+          id
+          echo "== apparmor =="
+          cat /sys/module/apparmor/parameters/enabled 2>/dev/null || true
+          ls /etc/apparmor.d 2>/dev/null | head -20 || true
+
+      - name: Install Flatpak tooling
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends flatpak flatpak-builder elfutils xvfb
+
+      - name: Install just
+        run: |
+          bash scripts/install-just.sh
+          echo "$GITHUB_WORKSPACE/.build/bin" >> "$GITHUB_PATH"
+
+      - name: Install the 26.08 runtime set
+        run: |
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak install --user -y --noninteractive flathub \
+            org.freedesktop.Platform//26.08 \
+            org.freedesktop.Sdk//26.08 \
+            org.electronjs.Electron2.BaseApp//26.08
+
+      - name: Install the source generators
+        run: |
+          pip install uv
+          uv tool install 'git+https://github.com/flatpak/flatpak-builder-tools@9d86d336a39b9af38b86f114b6ce5820fe260f91#subdirectory=node'
+
+      - name: Build the bundle
+        run: just package Flatpak
+
+      - name: Install the bundle
+        run: flatpak --user install -y --noninteractive dist-packages/exoshelf-0.2.4-x86_64.flatpak
+
+      - name: Probe the installed app (verbose, bounded)
+        run: |
+          mkdir -p "$HOME/probe/library"
+          dbus-run-session -- bash -c '
+            timeout --kill-after=15 90 xvfb-run --auto-servernum \
+              env -u WAYLAND_DISPLAY \
+                ELECTRON_OZONE_PLATFORM_HINT=x11 \
+                EXOSHELF_BOOT_PROBE=1 \
+                TEST_DATABASE_PATH="$HOME/probe/catalog.db" \
+                TEST_LIBRARY_PATH="$HOME/probe/library" \
+                ELECTRON_ENABLE_LOGGING=1 \
+              flatpak --user run --verbose io.github.tuunanet.exoshelf
+            echo "probe-exit=$?"
+          ' 2>&1 | tee probe.log
+          echo "== tail =="
+          tail -40 probe.log
