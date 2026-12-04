@@ -1,6 +1,6 @@
 [package]
 name = "exoshelf"
-version = "0.2.3"
+version = "0.2.4"
 description = "Local-first ebook library manager"
 authors = ["exoshelf"]
 edition = "2021"
