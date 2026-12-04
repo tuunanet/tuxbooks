@@ -35,7 +35,10 @@ any frontend precondition.
   (`libarchive-tools` and `zstd` on Debian/Ubuntu); the deb target is
   self-contained; the AppImage target needs `objcopy` (`binutils`) and
   `zsyncmake` (`zsync`) to embed AppImageUpdate information and write the
-  `.AppImage.zsync` asset (docs/RELEASE.md "AppImage specifics").
+  `.AppImage.zsync` asset (docs/RELEASE.md "AppImage specifics"). The
+  Flatpak target (`just package Flatpak`) is separate: it rebuilds the app
+  from source inside the flatpak sandbox and exports a single-file bundle
+  (below), so it consumes no `just build` artifacts.
 - `just check-deb` — the deb packaging gate (below).
 - `just check-pacman` — the Arch packaging gate: `.PKGINFO` metadata and
   dependencies, payload, glibc floor, desktop entry, icons (below).
@@ -46,6 +49,15 @@ any frontend precondition.
   payload, AppStream metainfo, a self-mount probe when the host can mount,
   and a boot probe of the image on a scratch profile (docs/RELEASE.md
   "AppImage specifics").
+- `just check-flatpak` — the Flatpak packaging gate: installs the bundle
+  into a throwaway flatpak user installation and boot-probes it under Xvfb
+  on a scratch library (docs/RELEASE.md "Flatpak specifics"). Needs
+  `flatpak` and `xvfb`.
+- `just check-flatpak-manifest` — the Flatpak manifest gate: the manifest
+  parses with the real builder, pins `package.json`'s version, and the
+  source generators are byte-identical across two runs at the pinned
+  commit. This is the slice CI runs on pull requests; the heavy
+  flatpak-builder build itself is release-only.
 - `just audit` — the dependency audits (issue #89): the npm audit gate plus
   RustSec `cargo audit` over the sidecar and fuzz lockfiles. Networked.
   The same gates run in CI (.github/workflows/audit.yml, with a weekly
@@ -182,6 +194,52 @@ Classic confinement runs the app against the host's libraries, so the glibc
 2.35 floor documented for the sidecar above applies to the host OS here. The
 supported-host floor matches the deb's (Ubuntu 22.04 / Debian 12 or newer,
 docs/RELEASE.md "AppImage specifics").
+
+### Flatpak packaging
+
+The Flatpak is a build-from-source manifest on the `org.freedesktop` 26.08
+runtime, not an electron-builder target: `packaging/flatpak/` holds the
+manifest set (app id `io.github.tuunanet.exoshelf`, the Flathub-shaped ID
+ADR 0021 records, while the native formats keep `com.exoshelf.app`), and
+`just package Flatpak` (scripts/package-flatpak.sh) regenerates the
+dependency sources at the manifest's pinned release commit, runs
+`flatpak-builder`, and exports
+`dist-packages/exoshelf-<version>-x86_64.flatpak` via `flatpak
+build-bundle`. It consumes no `just build` artifacts — everything compiles
+inside the sandbox.
+
+Tooling requirements:
+
+- `flatpak` and `flatpak-builder` (Debian/Ubuntu packages of the same
+  names), plus the 26.08 runtime set from the flathub remote
+  (`flatpak --user remote-add --if-not-exists flathub
+  https://dl.flathub.org/repo/flathub.flatpakrepo`, then `flatpak --user
+  install` the four refs `org.freedesktop.Platform//26.08`,
+  `org.freedesktop.Sdk//26.08`,
+  `org.freedesktop.Sdk.Extension.rust-stable//26.08`,
+  `org.electronjs.Electron2.BaseApp//26.08`;
+  flatpak-builder also pulls `org.freedesktop.Sdk.Extension.node24//26.08`,
+  the manifest's second sdk-extension). ~2 GB, downloaded once.
+- The source generators (pinned in scripts/gen-flatpak-sources.sh):
+  `uv tool install
+  git+https://github.com/flatpak/flatpak-builder-tools@9d86d336a39b9af38b86f114b6ce5820fe260f91#subdirectory=node`
+  provides `flatpak-node-generator`; `uv` runs the cargo generator.
+- `xvfb` for the `just check-flatpak` boot probe.
+
+Pin discipline: the manifest pins a release tag + commit, and the two
+generated source JSONs must be regenerated from that commit's lockfiles
+(`just flatpak-gen-sources <checkout>` does the checkout dance; the recipe
+in `just package Flatpak` uses a throwaway worktree). The scripts refuse to
+build when the pin and `package.json`'s version drift apart. The generated
+JSONs are gitignored (4k-6k lines, above the repo's push gate) and
+regenerate byte-for-byte. Build scratch (build tree, repo, flatpak-builder
+state) defaults under `dist-packages/` and is relocatable for a warm cache
+via `EXOSHELF_FLATPAK_BUILD_DIR` / `EXOSHELF_FLATPAK_REPO_DIR` /
+`EXOSHELF_FLATPAK_STATE_DIR`. Details and the flathub-submission view:
+packaging/flatpak/README.md. Gating: `just check-flatpak` installs the
+bundle into a throwaway user installation and boot-probes it; CI pull
+requests run only `just check-flatpak-manifest` (the recipe validation) and
+the release workflow runs the full build + gate.
 
 ## E2E runtime
 

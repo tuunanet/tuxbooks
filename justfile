@@ -202,21 +202,50 @@ build: fetch-pdfium
     node scripts/build-electron.mjs
     just sidecar-release
 
-# Package the distributable Linux bundles with electron-builder
-# (electron-builder.yml). Requires `just build` artifacts — the recipe runs
-# it first. Default targets: deb + pacman + AppImage (docs/RELEASE.md); a
-# target list argument narrows the run (e.g. `just package deb`). The pacman
-# target needs bsdtar and zstd (libarchive-tools and zstd on Debian/Ubuntu).
+# Package the distributable Linux bundles. electron-builder
+# (electron-builder.yml) packs the `just build` artifacts into deb, pacman
+# and AppImage (docs/RELEASE.md); a target list argument narrows the run
+# (e.g. `just package deb`). The Flatpak target rebuilds the app from
+# source inside the flatpak sandbox instead (scripts/package-flatpak.sh,
+# ADR 0021), so it consumes no `just build` artifacts and skips the
+# electron-builder run entirely. The pacman target needs bsdtar and zstd
+# (libarchive-tools and zstd on Debian/Ubuntu); the AppImage target needs
+# objcopy (binutils) and zsyncmake (zsync); the Flatpak target needs
+# flatpak + flatpak-builder + the source generators (docs/BUILD.md "Flatpak
+# packaging").
 # `--publish never`: this recipe only builds artifacts — electron-builder 26
 # otherwise publishes implicitly on CI push builds (which needs GH_TOKEN);
 # release.yml cuts the release itself via `gh release create`.
-package TARGETS="deb pacman AppImage": build
-    pnpm exec electron-builder --linux {{TARGETS}} --publish never
-    # Embedded AppImageUpdate info + .zsync (docs/RELEASE.md "AppImage
-    # specifics"): electron-builder 26 dropped the updateInformation option,
-    # so the embedding post-processes the finished AppImage. Only when the
-    # AppImage target is among the selected ones.
-    if echo "{{TARGETS}}" | grep -q AppImage; then bash scripts/embed-appimage-update-info.sh; fi
+package TARGETS="deb pacman AppImage":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    cd "{{root}}"
+    eb_targets=""
+    want_flatpak=false
+    for target in {{TARGETS}}; do
+        case "$target" in
+            deb|pacman|AppImage) eb_targets="$eb_targets $target" ;;
+            Flatpak) want_flatpak=true ;;
+            *)
+                echo "package: unknown target '$target' (deb, pacman, AppImage, Flatpak)" >&2
+                exit 1
+                ;;
+        esac
+    done
+    if [ -n "$eb_targets" ]; then
+        just build
+        # shellcheck disable=SC2086
+        pnpm exec electron-builder --linux $eb_targets --publish never
+        # Embedded AppImageUpdate info + .zsync (docs/RELEASE.md "AppImage
+        # specifics"): electron-builder 26 dropped the updateInformation
+        # option, so the embedding post-processes the finished AppImage.
+        case "$eb_targets" in
+            *AppImage*) bash scripts/embed-appimage-update-info.sh ;;
+        esac
+    fi
+    if [ "$want_flatpak" = true ]; then
+        bash scripts/package-flatpak.sh
+    fi
 
 # Packaging regression gate (docs/RELEASE.md): verifies the deb built by
 # `just package` — control metadata, payload (Electron + sidecar + PDFium),
@@ -243,13 +272,28 @@ check-appimage:
     bash scripts/check-appimage.sh
 
 # Regenerate the Flathub manifest's generated source JSONs
-# (packaging/flatpak/{generated,cargo}-sources.json) from the CURRENT
-# lockfiles. The committed files must match the release tag the manifest
-# pins: regenerate on the release commit before bumping the tag in the
-# manifest (packaging/flatpak/README.md). Needs flatpak-node-generator
-# (uv tool install, exact pin in the script) and uv.
-flatpak-gen-sources:
-    bash scripts/gen-flatpak-sources.sh
+# (packaging/flatpak/{generated,cargo}-sources.json) from the lockfiles of
+# SOURCE_ROOT (default: this checkout). The committed files must match the
+# release tag the manifest pins: regenerate on the release commit before
+# bumping the tag in the manifest (packaging/flatpak/README.md). Needs
+# flatpak-node-generator (uv tool install, exact pin in the script) and uv.
+flatpak-gen-sources SOURCE_ROOT="{{root}}":
+    bash scripts/gen-flatpak-sources.sh "{{SOURCE_ROOT}}"
+
+# Flatpak packaging gate (docs/RELEASE.md "Flatpak specifics"): installs
+# the bundle built by `just package Flatpak` into a throwaway flatpak user
+# installation and boot-probes it under Xvfb with the exoshelf:// probe
+# (the tuxbooks-0f36.5 pattern). Needs flatpak + xvfb.
+check-flatpak:
+    bash scripts/check-flatpak.sh
+
+# Flatpak manifest gate, the PR-job slice of check-flatpak: the heavy
+# flatpak-builder build is release-only, so pull requests validate the
+# recipe instead — the manifest parses with the real builder, pins
+# package.json's version, and the source generators produce byte-identical
+# JSONs at the pinned commit across two runs.
+check-flatpak-manifest:
+    bash scripts/check-flatpak-manifest.sh
 
 # Build the classic-confinement snap (bd tuxbooks-6g1): snapcraft packs
 # electron-builder's linux-unpacked tree per snap/snapcraft.yaml on this host

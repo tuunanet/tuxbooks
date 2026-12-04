@@ -115,3 +115,30 @@ one-time copy-over, documented.
   while `build/appstream/com.exoshelf.app.appdata.xml` keeps the native
   ID.
 - Each release gains one more PR to merge: the flathub-bot version bump.
+
+## Update: self-distribution, Flathub store deferred (2026-12-04)
+
+The channel decision changed the same day: the Flathub store submission is
+deferred (bd tuxbooks-0f36.6), and the Flatpak ships as a
+self-distributed GitHub release artifact instead (bd tuxbooks-0f36.8).
+The cause is Flathub's Generative AI policy, which forbids AI-authored
+content in submitted manifests: the manifest recipe here is
+agent-validated (tuxbooks-0f36.5), and re-authoring the submitted
+manifest by hand is the user's call, not the agent's. The submission can
+be revisited when the policy changes or that re-authoring happens.
+
+Standing: the app ID (D1), the build-from-source manifest (D2), the 26.08
+runtime (D3), the permission set (D4), and the app-data separation (D6)
+are unchanged — they shape the self-distributed bundle exactly as they
+shaped the planned submission. The manifest keeps `x-checker-data` for
+the day the submission happens.
+
+Changed: D5's mechanics for this channel. While self-distributed there is
+no flathub bot to open version-bump PRs, so the one maintainer step per
+release is: re-pin the manifest to the new tag, regenerate the two source
+JSONs at that commit (`just flatpak-gen-sources`), and commit both with
+the version bump; the release workflow builds and gates the bundle, so
+"there is no `release.yml` wiring" no longer holds. Users update by
+re-downloading the release's `.flatpak` — no delta, no auto-update
+channel (docs/RELEASE.md "Flatpak specifics") — so D5's bot-driven update
+story applies only to the future store path.

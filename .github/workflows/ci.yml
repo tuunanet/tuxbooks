@@ -77,12 +77,13 @@ jobs:
           fi
           # Packaging-relevant paths: anything that lands in, or configures,
           # the payload the packaging gates inspect (Electron shell, sidecar,
-          # builder config). A frontend-only change cannot alter what
-          # check-deb.sh, check-pacman.sh or check-appimage.sh verifies, so
-          # the build job skips the packaged builds and compiles the sidecar
-          # on the host instead of in the pinned container.
+          # builder config, the Flatpak manifest set). A frontend-only
+          # change cannot alter what check-deb.sh, check-pacman.sh,
+          # check-appimage.sh or check-flatpak-manifest.sh verifies, so the
+          # build job skips the packaged builds and compiles the sidecar on
+          # the host instead of in the pinned container.
           if printf '%s\n' "$changed" \
-            | grep -qE '^(electron/|sidecar/|build/|scripts/(check-deb\.sh|check-pacman\.sh|check-pacman-arch\.sh|check-appimage\.sh|build-sidecar-release\.sh|sidecar-build\.Dockerfile|build-electron\.mjs|fetch-pdfium\.sh)|electron-builder\.yml|package\.json|pnpm-lock\.yaml|justfile|\.github/workflows/release\.yml)'; then
+            | grep -qE '^(electron/|sidecar/|build/|packaging/flatpak/|scripts/(check-deb\.sh|check-pacman\.sh|check-pacman-arch\.sh|check-appimage\.sh|check-flatpak\.sh|check-flatpak-manifest\.sh|package-flatpak\.sh|gen-flatpak-sources\.sh|build-sidecar-release\.sh|sidecar-build\.Dockerfile|build-electron\.mjs|fetch-pdfium\.sh)|electron-builder\.yml|package\.json|pnpm-lock\.yaml|justfile|\.github/workflows/release\.yml)'; then
             echo "packaging=true" >> "$GITHUB_OUTPUT"
           else
             echo "packaging=false" >> "$GITHUB_OUTPUT"
@@ -394,6 +395,21 @@ jobs:
           just check-pacman
           just check-pacman-arch
           just check-appimage
+
+      # Flatpak PR-gate slice (tuxbooks-0f36.8): the heavy flatpak-builder
+      # source build is release-only (release.yml) — it would roughly double
+      # this job's runtime for every packaging-relevant change — so pull
+      # requests validate the recipe instead: the manifest parses with the
+      # real builder, pins package.json's version, and the source
+      # generators are deterministic at the pinned commit. The full install
+      # + boot gate (just check-flatpak) runs on release builds.
+      - name: Validate the Flatpak manifest and source generation
+        if: needs.changes.outputs.packaging == 'true'
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends flatpak flatpak-builder
+          pip install uv
+          uv tool install 'git+https://github.com/flatpak/flatpak-builder-tools@9d86d336a39b9af38b86f114b6ce5820fe260f91#subdirectory=node'
+          just check-flatpak-manifest
 
   # The single required branch-protection check. It runs on every PR and main
   # push (`if: always()`), and it fails if any job above failed or was

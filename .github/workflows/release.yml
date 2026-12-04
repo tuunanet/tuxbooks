@@ -133,9 +133,9 @@ jobs:
           if-no-files-found: ignore
 
   publish:
-    name: Release build (deb, pacman, AppImage, Snap)
+    name: Release build (deb, pacman, AppImage, Snap, Flatpak)
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 90
     needs: [verify]
     environment: release
     permissions:
@@ -253,6 +253,58 @@ jobs:
       - name: Check the snap payload
         run: just check-snap
 
+      # The Flatpak ships on the same release as a single-file bundle
+      # (ADR 0021 as amended: self-distribution; the Flathub store
+      # submission is deferred, bd tuxbooks-0f36.6). The manifest rebuilds
+      # the app from source inside the sandbox, so this does not reuse the
+      # electron-builder payload above — it is the one artifact whose build
+      # exists only here and in `just package Flatpak` locally.
+      - name: Install Flatpak tooling
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends flatpak flatpak-builder
+
+      # The runtimes the manifest pins (freedesktop 26.08 set, ~2 GB)
+      # download from the flathub remote once and ride this cache; the key
+      # follows the runtime versions the manifest pins, and flatpak object
+      # stores only accumulate, so an exact-key cache never goes stale.
+      - name: Cache Flatpak runtimes
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ~/.local/share/flatpak
+          key: flatpak-${{ runner.os }}-freedesktop-26.08-electronjs-26.08
+
+      # node24 is the manifest's second sdk-extension (the SDK-side Node
+      # for the renderer build steps); it rides the same remote.
+      - name: Add the flathub remote and install the 26.08 runtime set
+        run: |
+          flatpak --user remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak --user install -y --noninteractive \
+            org.freedesktop.Platform//26.08 \
+            org.freedesktop.Sdk//26.08 \
+            org.freedesktop.Sdk.Extension.rust-stable//26.08 \
+            org.freedesktop.Sdk.Extension.node24//26.08 \
+            org.electronjs.Electron2.BaseApp//26.08
+
+      # The generators behind `just flatpak-gen-sources` /
+      # scripts/gen-flatpak-sources.sh: uv runs the pinned cargo generator,
+      # flatpak-node-generator comes from the pinned flatpak-builder-tools
+      # commit.
+      - name: Install the Flatpak source generators
+        run: |
+          pip install uv
+          uv tool install 'git+https://github.com/flatpak/flatpak-builder-tools@9d86d336a39b9af38b86f114b6ce5820fe260f91#subdirectory=node'
+
+      # Regenerates the source JSONs at the manifest's pinned commit (on a
+      # release build HEAD is that commit), runs flatpak-builder, and
+      # exports dist-packages/exoshelf-<version>-x86_64.flatpak.
+      - name: Build the Flatpak bundle
+        run: just package Flatpak
+
+      # The same gate the repo runs locally (just check-flatpak): install
+      # into a throwaway user installation and boot-probe under Xvfb before
+      # anything is attached to the release.
+      - name: Check the Flatpak payload
+        run: just check-flatpak
+
       # SBOM / dependency inventory (issue #89, S-4): CycloneDX over the
       # npm and Rust trees, uploaded with the release and covered by
       # SHA256SUMS.txt (docs/SUPPLY_CHAIN.md).
@@ -269,7 +321,7 @@ jobs:
       - name: Write SHA256SUMS.txt
         run: |
           cd dist-packages
-          sha256sum exoshelf_*.deb exoshelf-*.pkg.tar.zst exoshelf-*.AppImage exoshelf-*.AppImage.zsync exoshelf_*_amd64.snap SBOM-exoshelf-*.cdx.json > SHA256SUMS.txt
+          sha256sum exoshelf_*.deb exoshelf-*.pkg.tar.zst exoshelf-*.AppImage exoshelf-*.AppImage.zsync exoshelf_*_amd64.snap exoshelf-*.flatpak SBOM-exoshelf-*.cdx.json > SHA256SUMS.txt
 
       - name: Publish GitHub release
         env:
@@ -303,6 +355,7 @@ jobs:
             "dist-packages/exoshelf-${version}-x86_64.AppImage" \
             "dist-packages/exoshelf-${version}-x86_64.AppImage.zsync" \
             "dist-packages/exoshelf_${version}_amd64.snap" \
+            "dist-packages/exoshelf-${version}-x86_64.flatpak" \
             "dist-packages/SBOM-exoshelf-${version}.cdx.json" \
             "dist-packages/SHA256SUMS.txt"
 

@@ -27,6 +27,11 @@ TOOLS_REF="9d86d336a39b9af38b86f114b6ce5820fe260f91" # flatpak-builder-tools mas
 TOOLS_URL="https://github.com/flatpak/flatpak-builder-tools"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="$ROOT/packaging/flatpak"
+# Optional checkout whose lockfiles are read (default: this one).
+# scripts/package-flatpak.sh and check-flatpak-manifest.sh pass a worktree
+# at the manifest's pinned commit, because the lockfiles drift on main
+# between releases (packaging/flatpak/README.md).
+SRC_ROOT="${1:-$ROOT}"
 
 if ! command -v flatpak-node-generator >/dev/null 2>&1; then
   echo "gen-flatpak-sources: flatpak-node-generator not found. Install it with:" >&2
@@ -38,8 +43,8 @@ if ! command -v uv >/dev/null 2>&1; then
   exit 1
 fi
 
-echo "gen-flatpak-sources: pnpm sources from pnpm-lock.yaml"
-(cd "$ROOT" && flatpak-node-generator -o "$OUT/generated-sources.json" pnpm pnpm-lock.yaml)
+echo "gen-flatpak-sources: pnpm sources from pnpm-lock.yaml (source root: $SRC_ROOT)"
+(cd "$SRC_ROOT" && flatpak-node-generator -o "$OUT/generated-sources.json" pnpm pnpm-lock.yaml)
 
 echo "gen-flatpak-sources: cargo sources from sidecar/Cargo.lock"
 tmp="$(mktemp -d)"
@@ -47,4 +52,4 @@ trap 'rm -rf "$tmp"' EXIT
 curl -fsSL "$TOOLS_URL/raw/$TOOLS_REF/cargo/flatpak-cargo-generator.py" -o "$tmp/flatpak-cargo-generator.py"
 uv run --python 3.12 --with aiohttp --with tomlkit \
   python "$tmp/flatpak-cargo-generator.py" \
-  "$ROOT/sidecar/Cargo.lock" -o "$OUT/cargo-sources.json"
+  "$SRC_ROOT/sidecar/Cargo.lock" -o "$OUT/cargo-sources.json"

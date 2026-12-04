@@ -12,13 +12,14 @@ ID Flathub's rules require and ships from source on the
 | `io.github.tuunanet.exoshelf.yml`          | the manifest; the file a flathub/flathub submission PR carries                                                                     |
 | `io.github.tuunanet.exoshelf.metainfo.xml` | AppStream metadata, ID matched to the app ID; derived from `build/appstream/com.exoshelf.app.appdata.xml`, which stays native-only |
 | `io.github.tuunanet.exoshelf.desktop`      | desktop entry (`StartupWMClass=exoshelf`)                                                                                          |
-| `generated-sources.json`                   | npm/pnpm dependency sources, generated from `pnpm-lock.yaml`; branch-local, not committed                                          |
-| `cargo-sources.json`                       | crate sources, generated from `sidecar/Cargo.lock`; branch-local, not committed                                                    |
+| `generated-sources.json`                   | npm/pnpm dependency sources, generated from `pnpm-lock.yaml`; gitignored build output (regenerable byte-for-byte)                  |
+| `cargo-sources.json`                       | crate sources, generated from `sidecar/Cargo.lock`; gitignored build output (regenerable byte-for-byte)                            |
 
-The two generated files stay out of git history: the repo's push gate
-caps files at 500 lines and these run 4k-6k. Regenerate them on the
-commit the manifest pins (below) before building, and carry them in the
-flathub/flathub submission PR.
+The two generated files are build outputs, not sources: the repo's push
+gate caps files at 500 lines and these run 4k-6k, and the manifest pins
+the tag they must match, so they regenerate on demand
+(`git check-ignore` keeps them out of `git status`) and are carried in
+the flathub/flathub submission PR when that happens.
 
 ## Regenerating the sources files
 
@@ -40,6 +41,13 @@ drifts between releases.
 
 ## Building locally
 
+The packaging pipeline wraps the whole flow: `just package Flatpak`
+(scripts/package-flatpak.sh) regenerates the sources at the pinned commit,
+runs flatpak-builder, and exports
+`dist-packages/exoshelf-<version>-x86_64.flatpak`; `just check-flatpak`
+installs that bundle into a throwaway user installation and boot-probes it
+(docs/BUILD.md "Flatpak packaging"). The manual path:
+
 With flatpak + flatpak-builder installed and the 26.08 runtime set
 present (`org.freedesktop.Platform`/`Sdk` //26.08,
 `org.electronjs.Electron2.BaseApp` //26.08,
@@ -59,5 +67,7 @@ Lint before submitting (what flathub's review runs):
 uvx flatpak-builder-lint packaging/flatpak/io.github.tuunanet.exoshelf.yml
 ```
 
-Submission (the flathub/flathub PR) is the next ticket after this one;
-the files here are its payload.
+Submission (the flathub/flathub PR) is deferred, not dead: the Generative
+AI policy pause is recorded in bd tuxbooks-0f36.6 and ADR 0021's
+"Update" section, and until it resolves the bundle ships as a GitHub
+release artifact built from these files (bd tuxbooks-0f36.8).
