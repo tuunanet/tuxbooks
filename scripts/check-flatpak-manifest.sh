@@ -5,8 +5,9 @@
 # change — so pull requests validate the recipe instead:
 #   1. the manifest parses with the real builder (--show-manifest);
 #   2. the manifest pins package.json's version (no drift);
-#   3. regenerating the two generated source JSONs at the commit the
-#      manifest pins is deterministic: two runs, byte-identical output.
+#   3. regenerating the two generated source JSONs at the pinned tag's
+#      commit (at HEAD before the tag exists) is deterministic: two runs,
+#      byte-identical output.
 # scripts/check-flatpak.sh still exercises the full install + boot path on
 # release builds.
 set -euo pipefail
@@ -33,8 +34,29 @@ pinned_tag="$(grep -m1 -E '^[[:space:]]+tag: v' "$MANIFEST" | awk '{print $2}')"
   fail "manifest has no pinned tag"
 [ "$pinned_tag" = "v$declared_version" ] ||
   fail "manifest pins $pinned_tag but package.json declares $declared_version"
-pinned_commit="$(grep -m1 -E '^[[:space:]]+commit: [0-9a-f]{40}$' "$MANIFEST" | awk '{print $2}')" ||
-  fail "manifest has no pinned commit"
+pinned_commit="$(grep -m1 -E '^[[:space:]]+commit: [0-9a-f]{40}$' "$MANIFEST" | awk '{print $2}')" || true
+if [ -n "$pinned_commit" ]; then
+  # `commit:` is optional (packaging/flatpak/README.md). flatpak-builder
+  # resolves the pinned tag and rejects a commit that differs from it, and
+  # the tagged commit cannot contain its own SHA, so release manifests pin
+  # the tag alone. When the field is present it must match the tag: the
+  # same assertion the builder makes, made here so it fails on a pull
+  # request instead of mid-release.
+  tag_commit="$(git -C "$ROOT" rev-parse -q --verify "refs/tags/$pinned_tag^{commit}" 2>/dev/null || true)"
+  if [ -z "$tag_commit" ]; then
+    git -C "$ROOT" fetch --depth 1 origin "refs/tags/$pinned_tag:refs/tags/$pinned_tag" >/dev/null 2>&1 || true
+    tag_commit="$(git -C "$ROOT" rev-parse -q --verify "refs/tags/$pinned_tag^{commit}" 2>/dev/null || true)"
+  fi
+  [ -n "$tag_commit" ] ||
+    fail "manifest carries a commit but $pinned_tag does not exist yet; pin the tag alone"
+  [ "$pinned_commit" = "$tag_commit" ] ||
+    fail "manifest pins commit $pinned_commit but $pinned_tag resolves to $tag_commit; flatpak-builder rejects the pair"
+else
+  # Tag-only pin: generate at the tag once it exists (the release build),
+  # and at HEAD before it is cut, where HEAD carries the version the pin
+  # names.
+  pinned_commit="$(git -C "$ROOT" rev-parse -q --verify "refs/tags/$pinned_tag^{commit}" 2>/dev/null || git -C "$ROOT" rev-parse HEAD)"
+fi
 
 # Regenerate at the pinned commit (see scripts/package-flatpak.sh): a
 # throwaway worktree when HEAD is elsewhere, fetching the single tag first

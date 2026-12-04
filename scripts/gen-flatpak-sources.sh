@@ -11,7 +11,7 @@
 #
 # Both generators are pinned to one flatpak-builder-tools commit below.
 # The committed JSONs must match the tag the manifest pins: regenerate on
-# the release commit before bumping the tag/commit in
+# the release commit before bumping the tag in
 # packaging/flatpak/io.github.tuunanet.exoshelf.yml, never against a
 # main-only lockfile (the deps bump that landed after v0.2.3 changes
 # pnpm-lock.yaml).
@@ -29,8 +29,9 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="$ROOT/packaging/flatpak"
 # Optional checkout whose lockfiles are read (default: this one).
 # scripts/package-flatpak.sh and check-flatpak-manifest.sh pass a worktree
-# at the manifest's pinned commit, because the lockfiles drift on main
-# between releases (packaging/flatpak/README.md).
+# at the pinned tag's commit (or at HEAD before the tag exists), because
+# the lockfiles drift on main between releases
+# (packaging/flatpak/README.md).
 SRC_ROOT="${1:-$ROOT}"
 
 if ! command -v flatpak-node-generator >/dev/null 2>&1; then
