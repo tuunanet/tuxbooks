@@ -16,6 +16,9 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
+      - name: Install Flatpak tooling
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends flatpak flatpak-builder elfutils xvfb
+
       - name: Runner diagnostics
         run: |
           echo "== kernel =="
@@ -33,10 +36,8 @@ jobs:
           id
           echo "== apparmor =="
           cat /sys/module/apparmor/parameters/enabled 2>/dev/null || true
-          ls /etc/apparmor.d 2>/dev/null | head -20 || true
-
-      - name: Install Flatpak tooling
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends flatpak flatpak-builder elfutils xvfb
+          ls /etc/apparmor.d 2>/dev/null | head -30 || true
+          aa-enabled 2>&1 || true
 
       - name: Install just
         run: |
@@ -49,6 +50,8 @@ jobs:
           flatpak install --user -y --noninteractive flathub \
             org.freedesktop.Platform//26.08 \
             org.freedesktop.Sdk//26.08 \
+            org.freedesktop.Sdk.Extension.rust-stable//26.08 \
+            org.freedesktop.Sdk.Extension.node24//26.08 \
             org.electronjs.Electron2.BaseApp//26.08
 
       - name: Install the source generators
