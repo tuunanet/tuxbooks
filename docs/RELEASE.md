@@ -10,15 +10,16 @@ packaging-gate philosophy carry over from the earlier releases.
 
 ## Artifacts
 
-| Artifact                                  | Built by               | Purpose                                                                                                                                 |
-| ----------------------------------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `exoshelf_<version>_amd64.deb`            | release workflow (tag) | Primary target: Ubuntu/Debian install via `sudo apt install ./…`                                                                        |
-| `exoshelf-<version>-1-x86_64.pkg.tar.zst` | release workflow (tag) | Arch/Manjaro install via `sudo pacman -U ./…`                                                                                           |
-| `exoshelf-<version>-x86_64.AppImage`      | release workflow (tag) | Portable single-file build for other Linux setups, no installation, no host libfuse2; the artifact the appimage.github.io catalog lists |
-| `exoshelf_<version>_amd64.snap`           | release workflow (tag) | Snap Store upload; published to `latest/edge`, `stable` promotion is manual                                                             |
-| `SBOM-exoshelf-<version>.cdx.json`        | release workflow (tag) | CycloneDX dependency inventory (issue #89, S-4), docs/SUPPLY_CHAIN.md                                                                   |
-| `SHA256SUMS.txt`                          | release workflow (tag) | Checksums for the installers and the SBOM                                                                                               |
-| deb + pacman + AppImage                   | `just package` (local) | Local packaging verification; same artifacts as the release                                                                             |
+| Artifact                                   | Built by               | Purpose                                                                                                                                 |
+| ------------------------------------------ | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `exoshelf_<version>_amd64.deb`             | release workflow (tag) | Primary target: Ubuntu/Debian install via `sudo apt install ./…`                                                                        |
+| `exoshelf-<version>-1-x86_64.pkg.tar.zst`  | release workflow (tag) | Arch/Manjaro install via `sudo pacman -U ./…`                                                                                           |
+| `exoshelf-<version>-x86_64.AppImage`       | release workflow (tag) | Portable single-file build for other Linux setups, no installation, no host libfuse2; the artifact the appimage.github.io catalog lists |
+| `exoshelf-<version>-x86_64.AppImage.zsync` | release workflow (tag) | AppImageUpdate delta metadata for the AppImage; consumed transparently, nothing to install                                              |
+| `exoshelf_<version>_amd64.snap`            | release workflow (tag) | Snap Store upload; published to `latest/edge`, `stable` promotion is manual                                                             |
+| `SBOM-exoshelf-<version>.cdx.json`         | release workflow (tag) | CycloneDX dependency inventory (issue #89, S-4), docs/SUPPLY_CHAIN.md                                                                   |
+| `SHA256SUMS.txt`                           | release workflow (tag) | Checksums for the installers and the SBOM                                                                                               |
+| deb + pacman + AppImage                    | `just package` (local) | Local packaging verification; same artifacts as the release                                                                             |
 
 Every package ships the desktop entry
 (`usr/share/applications/exoshelf.desktop`), hicolor icons, the Electron
@@ -228,8 +229,12 @@ listing page from what is inside it. What the image carries for that:
   `appstreamcli validate-tree` when installed;
 - the boot probe above, mirroring what the bot does before it screenshots.
 
-Embedded update information (zsync) and a GPG signature remain deferred
-("Deliberate deferrals"); the catalog treats both as warnings only.
+Embedded update information is in: the image carries a
+`gh-releases-zsync` string pointing at the release's
+`.AppImage.zsync` asset, so AppImageUpdate (and app stores that support
+it) can delta-update an installed copy. A GPG signature remains deferred
+("Deliberate deferrals"); the catalog treats a missing signature as a
+warning only.
 
 ## Pacman specifics
 
@@ -294,11 +299,15 @@ first `stable` promotion are tracked separately (bd tuxbooks-6g1.5).
   pre-1.0 baseline. Provenance today: every release artifact is built by
   the release workflow from an immutable `v*` tag of this repository, with
   the SBOM (S-4) publishing the exact dependency set the build resolved.
-- **Update strategy:** none built. deb installs upgrade in place via `apt`
-  and pacman via `pacman -U` (same package name and identifier), AppImage is
-  replaced by downloading the newer file. If auto-update is ever required,
-  that is `electron-updater` with signed manifests — a later decision
-  (ROADMAP: "update strategy if later required").
+- **Update strategy:** AppImages embed update information and publish a
+  `.AppImage.zsync` per release, so AppImageUpdate can delta-update an
+  installed copy from the latest stable release. In-app auto-update is
+  not built: deb installs upgrade in place via `apt` and pacman via
+  `pacman -U` (same package name and identifier), AppImage is replaced by
+  downloading the newer file or delta-updated by AppImageUpdate. If
+  in-app auto-update is ever required, that is `electron-updater` with
+  signed manifests — a later decision (ROADMAP: "update strategy if
+  later required").
 - **Flatpak:** not planned; Ubuntu/Debian and Arch are served by the native
   packages, the other Linux setups by the AppImage, and Snap by the store
   (see "Snap specifics" above). The `exoshelf` snap name was registered on

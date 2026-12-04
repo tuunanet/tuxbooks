@@ -212,6 +212,11 @@ build: fetch-pdfium
 # release.yml cuts the release itself via `gh release create`.
 package TARGETS="deb pacman AppImage": build
     pnpm exec electron-builder --linux {{TARGETS}} --publish never
+    # Embedded AppImageUpdate info + .zsync (docs/RELEASE.md "AppImage
+    # specifics"): electron-builder 26 dropped the updateInformation option,
+    # so the embedding post-processes the finished AppImage. Only when the
+    # AppImage target is among the selected ones.
+    if echo "{{TARGETS}}" | grep -q AppImage; then bash scripts/embed-appimage-update-info.sh; fi
 
 # Packaging regression gate (docs/RELEASE.md): verifies the deb built by
 # `just package` — control metadata, payload (Electron + sidecar + PDFium),

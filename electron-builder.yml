@@ -16,6 +16,11 @@ copyright: GPL-3.0-or-later
 # sections, and linux.artifactName would also rename the deb.
 appImage:
   artifactName: exoshelf-${version}-x86_64.${ext}
+  # No updateInformation here: electron-builder 26 dropped the option (its
+  # update story targets electron-updater's channel YAML). The AppImage
+  # gains embedded AppImageUpdate info and a .zsync delta-metadata asset in
+  # scripts/embed-appimage-update-info.sh, which `just package` runs after
+  # this tool (docs/RELEASE.md "AppImage specifics").
 
 # The Arch/Manjaro package (electron-builder's pacman target, beta upstream).
 # fpm assembles it, so the build host needs bsdtar and zstd (Debian/Ubuntu:

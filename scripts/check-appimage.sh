@@ -56,6 +56,22 @@ fi
 file "$image" | grep -q 'static-pie linked' ||
   fail "runtime is not statically linked: $(file -b "$image")"
 
+# --- update information ------------------------------------------------------
+# Embedded update info is what AppImageUpdate consumes for delta downloads
+# and what the appimage.github.io listing reads (docs/RELEASE.md "AppImage
+# specifics"). The runtime prints the embedded string, "false" (or fails)
+# when there is none; the .zsync release asset must match it.
+update_info="$("$image" --appimage-updateinformation 2>/dev/null)" || update_info=""
+if [ -z "$update_info" ] || [ "$update_info" = "false" ]; then
+  fail "no update information embedded in the AppImage (AppImageUpdate cannot delta-update it; docs/RELEASE.md \"AppImage specifics\")"
+fi
+printf '%s\n' "$update_info" |
+  grep -q '^gh-releases-zsync|tuunanet|exoshelf|latest|exoshelf-.*-x86_64\.AppImage\.zsync$' ||
+  fail "unexpected embedded update information: $update_info"
+[ -f "$IMAGE_DIR/exoshelf-$declared_version-x86_64.AppImage.zsync" ] ||
+  fail "missing .AppImage.zsync delta metadata next to the image (scripts/embed-appimage-update-info.sh)"
+echo "check-appimage: embedded update information OK ($update_info)"
+
 # --- payload ----------------------------------------------------------------
 # `--appimage-extract` runs without mounting, so the gate works in containers
 # and on hosts without FUSE.
