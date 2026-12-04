@@ -112,7 +112,7 @@ extraResources:
 # must stay warning-free — scripts/check-appimage.sh asserts both, plus that
 # the desktop copy never drifts from the generated exoshelf.desktop. The
 # copy mirrors the GENERATED root desktop file: for AppImage,
-# electron-builder writes linux.category ("Utility;") and StartupWMClass
+# electron-builder writes linux.category ("Office;") and StartupWMClass
 # into it, not the desktop.entry.Categories the deb carries.
 # extraFiles is shared across the Linux targets, so the deb also carries
 # harmless copies under /opt/ExoShelf/usr/share/ (nothing reads them there;
@@ -125,7 +125,13 @@ extraFiles:
     to: usr/share/applications/com.exoshelf.app.desktop
 
 linux:
-  category: Utility
+  # Office rather than Utility: the appimage.github.io catalog's category
+  # pages match the desktop file's Categories by exact string, single value
+  # (multi-value strings match nothing), and Office is the page titled
+  # "Productivity" where readers are browsed (Joplin sits there too). The
+  # deb's Section follows this field; its richer human-facing Categories
+  # list stays in desktop.entry below.
+  category: Office
   maintainer: Tuomo Tuunanen <47913151+tuunanet@users.noreply.github.com>
   vendor: exoshelf
   description: Local-first ebook library and reader

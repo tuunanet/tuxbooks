@@ -5,6 +5,6 @@ Terminal=false
 Type=Application
 Icon=exoshelf
 StartupWMClass=exoshelf
-Categories=Utility;
+Categories=Office;
 Keywords=ebook;epub;pdf;library;reader;
 Comment=Local-first ebook library and reader
