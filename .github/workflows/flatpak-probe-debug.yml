@@ -46,13 +46,23 @@ jobs:
 
       - name: Install the 26.08 runtime set
         run: |
-          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-          flatpak install --user -y --noninteractive flathub \
-            org.freedesktop.Platform//26.08 \
-            org.freedesktop.Sdk//26.08 \
-            org.freedesktop.Sdk.Extension.rust-stable//26.08 \
-            org.freedesktop.Sdk.Extension.node24//26.08 \
-            org.electronjs.Electron2.BaseApp//26.08
+          # dl.flathub.org has failed this fetch twice in a row on the
+          # runner (empty error, then "Number of redirects hit maximum
+          # amount"); the release runs pass the same install, so retry.
+          for attempt in 1 2 3 4; do
+            if flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo &&
+              flatpak install --user -y --noninteractive flathub \
+                org.freedesktop.Platform//26.08 \
+                org.freedesktop.Sdk//26.08 \
+                org.freedesktop.Sdk.Extension.rust-stable//26.08 \
+                org.freedesktop.Sdk.Extension.node24//26.08 \
+                org.electronjs.Electron2.BaseApp//26.08; then
+              exit 0
+            fi
+            echo "attempt $attempt failed, retrying in 30s"
+            sleep 30
+          done
+          exit 1
 
       - name: Install the source generators
         run: |
