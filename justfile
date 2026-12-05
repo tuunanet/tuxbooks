@@ -433,6 +433,163 @@ snap-install:
     echo "snap-install: try it: snap run exoshelf"
     echo "snap-install: remove it: sudo snap remove exoshelf"
 
+# Pack the strict-confinement experiment snap (bd tuxbooks-6g1.7) from the
+# same linux-unpacked byproduct the classic snap dumps. snapcraft discovers
+# exactly one recipe per project root, so the strict recipe lives in its own
+# project directory (snap-strict/snap/snapcraft.yaml) and this recipe runs
+# with cwd = snap-strict/: craft-parts resolves the recipe's relative source
+# (../dist-packages/linux-unpacked) against the CWD, so the same recipe path
+# works on the host and inside the container fallback below. Same
+# 24.04-vs-host dance as `snap` (craft-application refuses destructive
+# core24 off a 24.04 host; the container pins snapcraft 9.2.2), except the
+# container mounts the repository root so both ../dist-packages hops - the
+# dump source and the pack output - stay inside the mount.
+snap-strict:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    cd "{{root}}"
+    if [ ! -x dist-packages/linux-unpacked/exoshelf ]; then
+        echo "snap-strict: dist-packages/linux-unpacked is missing; building it first (just build + just package AppImage)"
+        just build
+        just package "AppImage"
+    fi
+    cd snap-strict
+    pack_log="$(mktemp)"
+    # snapcraft refuses an --output outside the project tree ("Cannot create
+    # packages outside of the project tree"), so the pack lands here in
+    # snap-strict/ and the artifact moves into dist-packages/ afterwards.
+    if snapcraft pack --destructive-mode 2>&1 | tee "$pack_log"; then
+        :
+    elif grep -q "cannot be performed on this" "$pack_log"; then
+        engine="$(command -v podman || command -v docker || true)"
+        if [ -z "$engine" ]; then
+            echo >&2 "snap-strict: this host cannot build core24 snaps destructively and no podman or docker was found"
+            echo >&2 "snap-strict: install podman (or docker), or run on an ubuntu:24.04 host"
+            exit 1
+        fi
+        echo "snap-strict: host release differs from build-base core24; packing in an ubuntu:24.04 container"
+        # A separate tag from `snap`'s image (exoshelf-snapcraft:24.04) so
+        # the two Dockerfile definitions never fight over one tag. This
+        # variant adds the linters' tools — patchelf (classic linter) and
+        # binutils' strip/objdump (library linter) — which the metadata
+        # linter needs once a recipe carries stage-packages, and which the
+        # classic image, staging nothing, does not install. Same pinned
+        # snapcraft 9.2.2; the mount is the repository root and the workdir
+        # the project directory, so the recipe's ../dist-packages source and
+        # the ../dist-packages output both resolve inside the mount.
+        printf '%s\n' \
+            'FROM ubuntu:24.04' \
+            'ENV DEBIAN_FRONTEND=noninteractive' \
+            'RUN apt-get update \' \
+            ' && apt-get install -y --no-install-recommends python3 python3-venv python3-pip python3-apt git ca-certificates squashfs-tools snapd jq binutils patchelf \' \
+            ' && rm -rf /var/lib/apt/lists/* \' \
+            ' && python3 -m venv --system-site-packages /opt/venv \' \
+            ' && /opt/venv/bin/pip install --no-input "snapcraft @ git+https://github.com/canonical/snapcraft.git@9.2.2"' \
+            'ENV PATH=/opt/venv/bin:$PATH' \
+            | "$engine" build -q -t exoshelf-snapcraft-strict:24.04 -
+        "$engine" run --rm -v "$(cd .. && pwd)":/repo -w /repo/snap-strict \
+            exoshelf-snapcraft-strict:24.04 \
+            snapcraft pack --destructive-mode
+    elif grep -q "Error installing snap" "$pack_log" && command -v sudo >/dev/null 2>&1; then
+        echo "snap-strict: base-snap install failed without root; retrying with sudo (the destructive pack installs base snaps through snapd)"
+        sudo snapcraft pack --destructive-mode
+    else
+        echo "snap-strict: snapcraft pack failed (log below)" >&2
+        cat "$pack_log" >&2
+        exit 1
+    fi
+    rm -f "$pack_log"
+    # Move the packed snap next to the other artifacts (the gate and the
+    # sideload probe read dist-packages/). sudo covers the root-owned file
+    # the sudo retry path leaves behind.
+    mv -f exoshelf-strict_*.snap ../dist-packages/ 2>/dev/null ||
+        sudo mv -f exoshelf-strict_*.snap ../dist-packages/
+    # The sudo retry's lifecycle dirs (parts/prime/stage) are root-owned:
+    # plain rm covers the container path (rootless engines map the files to
+    # the invoking user), sudo covers the runner path. They land in
+    # snap-strict/ (the project directory), not the checkout root.
+    rm -rf parts prime stage 2>/dev/null || sudo rm -rf parts prime stage
+
+# Strict snap packaging gate: the mirror image of check-snap. Where classic
+# asserts chrome-sandbox's setuid bit, this asserts the opposite world -
+# strict bans setuid, so the payload must carry NO privilege-carrying file
+# and NO chrome-sandbox at all (a present-but-misconfigured helper makes
+# Chromium refuse to start outright instead of falling back to user
+# namespaces). Also verifies the exoshelf-strict identity, strict/stable
+# metadata, the Electron payload (sidecar + document worker + PDFium), the
+# desktop entry + icon, and the package.json version. All unprivileged:
+# `unsquashfs -ll` shows the permissions AS STORED in the image.
+check-snap-strict:
+    bash scripts/check-snap-strict.sh
+
+# Sideload the packed strict snap and boot-probe it (bd tuxbooks-6g1.7).
+# User-run like `snap-install` because it needs sudo. Installs with
+# --dangerous (no --classic: this snap is strict), then runs the same
+# EXOSHELF_BOOT_PROBE=1 harness under Xvfb. Since ADR 0022 the snap
+# launches with --no-sandbox - the 2026-12-05 probe measured Chromium's
+# namespace sandbox denied under strict (credentials.cc EPERM), and the
+# deliberate trade is review-free publishing over renderer isolation - so
+# this probe verifies the app boots, mounts the shell, and answers the
+# exoshelf:// probe inside the strict confinement. Two strict-specific
+# differences from `snap-install`:
+#   - the scratch profile must live inside the snap's own writable data dir
+#     (~/snap/exoshelf-strict/common/...): snapd remaps $HOME for strict
+#     snaps and gives them a private /tmp, so the classic probe's /tmp
+#     scratch is invisible to the confined app, and TEST_* paths outside the
+#     snap data dirs would be denied;
+#   - the command is the snap's --no-sandbox launcher, so the
+#     sandbox-fallback signature grep that guarded the sandbox-or-stop
+#     experiment is gone: booting at all is now the expected behavior.
+snap-install-strict:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    cd "{{root}}"
+    fail() {
+        echo >&2 "snap-install-strict: FAIL: $*"
+        exit 1
+    }
+    shopt -s nullglob
+    snaps=(dist-packages/exoshelf-strict_*.snap)
+    shopt -u nullglob
+    if [ "${#snaps[@]}" -ne 1 ]; then
+        fail "expected exactly one dist-packages/exoshelf-strict_*.snap, found ${#snaps[@]}; run just snap-strict first"
+    fi
+    if snap list exoshelf-strict >/dev/null 2>&1; then
+        fail "exoshelf-strict is already installed; remove it first (sudo snap remove exoshelf-strict) so the probe tests the freshly packed snap"
+    fi
+    if ! command -v xvfb-run >/dev/null 2>&1; then
+        fail "xvfb-run is required for the headless boot probe (install the xvfb package; see docs/TESTING.md)"
+    fi
+    echo "snap-install-strict: installing ${snaps[0]} (sudo)"
+    sudo snap install --dangerous "${snaps[0]}"
+    # The scratch profile lives inside the snap's own writable data dir (see
+    # above): snapd remaps $HOME and the snap sees a private /tmp, so the
+    # classic probe's /tmp scratch is invisible to the confined app. Start
+    # fresh, and clean up on exit like `snap-install` does.
+    probe_root="$HOME/snap/exoshelf-strict/common/probe"
+    rm -rf "$probe_root"
+    mkdir -p "$probe_root/config" "$probe_root/library"
+    trap 'rm -rf "$probe_root"' EXIT
+    probe_log="$probe_root/probe.log"
+    echo "snap-install-strict: boot-probing the installed snap (180s bound; the probe does not exit on its own)"
+    set +e
+    timeout --kill-after=15 180 env -u WAYLAND_DISPLAY ELECTRON_OZONE_PLATFORM_HINT=x11 \
+        xvfb-run --auto-servernum env \
+        EXOSHELF_BOOT_PROBE=1 \
+        TEST_DATABASE_PATH="$probe_root/catalog.db" \
+        TEST_LIBRARY_PATH="$probe_root/library" \
+        XDG_CONFIG_HOME="$probe_root/config" \
+        snap run exoshelf-strict >"$probe_log" 2>&1
+    set -e
+    cat "$probe_log"
+    grep -q '\[boot\] renderer mounted' "$probe_log" ||
+        fail "the installed snap did not mount the app shell (probe log above)"
+    grep -q '\[boot\] exoshelf://book/1 ->' "$probe_log" ||
+        fail "the installed snap did not answer the exoshelf:// probe (probe log above)"
+    echo "snap-install-strict: OK (renderer mounted, exoshelf:// probe answered, --no-sandbox per ADR 0022)"
+    echo "snap-install-strict: try it: snap run exoshelf-strict"
+    echo "snap-install-strict: remove it: sudo snap remove exoshelf-strict"
+
 # Draft the next release's GitHub notes into docs/release-notes/vX.Y.Z.md
 # (docs/RELEASE.md "Cutting a release"): groups the user-facing commits
 # since the last tag into New / Changed / Fixed, plus the install and

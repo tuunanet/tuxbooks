@@ -1,0 +1,174 @@
+# Hand-authored strict-confinement snap (bd tuxbooks-6g1.7): the bounded
+# revisit of ADR 0020's rejected alternative 1. Everything the classic
+# recipe (snap/snapcraft.yaml) deliberately relies on inverts here:
+#
+#   - strict cannot see host libraries, so `base: bare` becomes `base:
+#     core24` and the payload gains stage-packages for the Electron ELF
+#     requirements (the deb rides electron-builder's default depends and the
+#     pacman list is Arch names, so this set starts from the known Electron
+#     strict-snaps set; the sideload probe arbitrates completeness)
+#   - strict bans setuid, so chrome-sandbox is deleted from the payload,
+#     and the renderer sandbox question was measured on 2026-12-05: under
+#     strict, Chromium's namespace sandbox is denied (credentials.cc EPERM
+#     on Ubuntu 26.04 / snapd 2.78). The maintainer took the explicit
+#     decision ADR 0022 records: this snap launches with --no-sandbox, so
+#     the renderer runs unsandboxed inside the strict AppArmor confinement.
+#     The classic snap remains the renderer-sandboxed entry; the trade is
+#     review-free store publishing over renderer isolation.
+#   - the store identity is exoshelf-strict (separate from the classic snap,
+#     whose edge release is gated on the classic-confinement review), listed
+#     under the plain title ExoShelf: names are immutable, titles editable
+#     (maintainer choice 2026-12-05)
+#
+# This file lives in its own project directory because snapcraft discovers
+# exactly one recipe per project root (a sibling of snap/snapcraft.yaml
+# would be shadowed by it). `just snap-strict` therefore runs with cwd =
+# snap-strict/: craft-parts resolves the relative source below against the
+# CWD, so `../dist-packages` reaches the repository root's build byproduct
+# both on the host and inside the recipe's ubuntu:24.04 container fallback,
+# whose mount is the repository root with -w /repo/snap-strict.
+name: exoshelf-strict
+title: ExoShelf
+# base: core24 implies its own build-base; snapcraft rejects an explicit
+# build-base alongside a distro base ("cannot specify a core 'build-base'
+# alongside a 'base'"). The classic recipe needs one only because bare
+# carries no build environment of its own.
+base: core24
+
+adopt-info: exoshelf-strict
+
+summary: Local-first ebook library and reader
+description: |
+  ExoShelf is a local-first ebook library manager (bookshelf style) built
+  with Electron + React + a Rust sidecar.
+
+  Import your EPUB and PDF books, organize them with pinned collections and
+  an All Books grid, and read in a distraction-free reader: reflowable EPUB,
+  PDF rendering, cover extraction, and reading progress.
+
+  The catalog lives in a local SQLite database managed by the bundled Rust
+  sidecar — no account, no telemetry; your library stays on your machine.
+
+license: GPL-3.0-or-later
+contact: https://github.com/tuunanet/exoshelf
+website: https://github.com/tuunanet/exoshelf
+source-code: https://github.com/tuunanet/exoshelf
+issues: https://github.com/tuunanet/exoshelf/issues
+
+confinement: strict
+grade: stable
+
+# Releases build x64 only (the electron-builder artifacts are amd64).
+platforms:
+  amd64:
+
+apps:
+  # The app name matches the snap name so the command is the plain
+  # `exoshelf-strict` (snap run exoshelf-strict, /snap/bin/exoshelf-strict);
+  # a differently-named app would expose the awkward
+  # `exoshelf-strict.exoshelf` dotted form.
+  exoshelf-strict:
+    # The command is the --no-sandbox launcher (ADR 0022), not the payload
+    # binary: the decision lives in exactly one file, and the recipe's
+    # override-build owns the wrapper.
+    command: exoshelf-strict-launcher
+    desktop: meta/gui/exoshelf-strict.desktop
+    # The boot-probeable minimum for an Electron desktop app under strict:
+    # desktop brings the XDG/portal/font plumbing, x11+wayland the display
+    # servers, opengl GPU compositing, network the sidecar's HTTP client
+    # traffic, network-bind the sidecar's 127.0.0.1 listener (strict blocks
+    # binding without it - a documented sidecar requirement, not a guess),
+    # home the user's book folders. The probe arbitrates: add an interface
+    # only when a probed failure names it (nothing ships audio yet, so
+    # audio-playback waits for such a failure).
+    plugs:
+      - desktop
+      - x11
+      - wayland
+      - opengl
+      - network
+      - network-bind
+      - home
+
+parts:
+  exoshelf-strict:
+    plugin: dump
+    source: ../dist-packages/linux-unpacked
+    override-pull: |
+      craftctl default
+      # The version's source of truth is the repository root's package.json
+      # (AGENTS.md); adopt-info reads it at pack time instead of hardcoding
+      # it here. The project directory is snap-strict/, so the repository
+      # root is one level up.
+      version="$(jq -r .version "$SNAPCRAFT_PROJECT_DIR/../package.json")"
+      craftctl set version="$version"
+    override-build: |
+      craftctl default
+      # Strict bans setuid, and this snap launches with --no-sandbox (ADR
+      # 0022), which never consults the helper - delete it: shipping an
+      # unusable SUID binary would be payload lies and would trip the
+      # store's security scan.
+      rm -f "$CRAFT_PART_INSTALL/chrome-sandbox"
+      # The --no-sandbox launcher (ADR 0022): a two-line wrapper so the
+      # flag is visible at the recipe level and the payload binary stays
+      # untouched for sideload debugging without it. Chromium ignores
+      # ELECTRON_OZONE_PLATFORM_HINT inside the snap runtime (measured
+      # 2026-12-05: with the hint at x11 it still attempted Wayland and
+      # exited), so the hint is translated into the authoritative
+      # --ozone-platform flag instead. x11 rides XWayland - the same path
+      # the classic snap, the probe, and the E2E harness use; native
+      # wayland stays an opt-in by exporting the hint.
+      cat > "$CRAFT_PART_INSTALL/exoshelf-strict-launcher" <<'EOF'
+      #!/bin/sh
+      exec "$SNAP/exoshelf" --no-sandbox --ozone-platform="${ELECTRON_OZONE_PLATFORM_HINT:-x11}" "$@"
+      EOF
+      chmod 755 "$CRAFT_PART_INSTALL/exoshelf-strict-launcher"
+      install -d -m 755 "$CRAFT_PART_INSTALL/meta/gui"
+      install -m 644 "$SNAPCRAFT_PROJECT_DIR/../build/icons/512x512.png" \
+        "$CRAFT_PART_INSTALL/meta/gui/icon.png"
+      # Mirrors the deb's desktop entry (electron-builder.yml linux.desktop);
+      # the file name matches the app name (snapd rewrites Exec/Icon only
+      # for the matching pair), with Exec/Icon in the snap forms: snapd
+      # rewrites Exec to the app launcher and expands ${SNAP} to the
+      # /snap/exoshelf-strict/current mount dir.
+      cat > "$CRAFT_PART_INSTALL/meta/gui/exoshelf-strict.desktop" <<'EOF'
+      [Desktop Entry]
+      Type=Application
+      Name=ExoShelf
+      Comment=Local-first ebook library and reader
+      Exec=exoshelf
+      Icon=${SNAP}/meta/gui/icon.png
+      Terminal=false
+      Categories=Office;Viewer;Literature;
+      Keywords=ebook;epub;pdf;library;reader;
+      StartupWMClass=exoshelf
+      EOF
+    stage-packages:
+      # Noble (24.04) package names for the Electron payload's shared
+      # libraries — the t64 renames of the 24.04 time64 transition included
+      # (alsa, atk, cups, gtk3, glib). The base ships glibc/X-transport
+      # basics; these cover the X/GTK/audio/nss stack Electron links and the
+      # Mesa GL path opengl compositing needs.
+      - libasound2t64
+      - libatk-bridge2.0-0t64
+      - libatk1.0-0t64
+      - libcairo2
+      - libcups2t64
+      - libdbus-1-3
+      - libdrm2
+      - libegl1
+      - libgbm1
+      - libgl1
+      - libgtk-3-0t64
+      - libnspr4
+      - libnss3
+      - libpango-1.0-0
+      - libwayland-client0
+      - libx11-6
+      - libxcb1
+      - libxcomposite1
+      - libxdamage1
+      - libxext6
+      - libxfixes3
+      - libxkbcommon0
+      - libxrandr2

@@ -286,20 +286,32 @@ app starts without `--no-sandbox` (docs/BUILD.md "Packaging", ADR 0020 D3).
 Channels: the release workflow packs, gates and attaches the `.snap` but
 never touches the store; the store publish is **Snap Store publish**
 (`.github/workflows/snap-publish.yml`), a manual dispatch run after a
-release with the tag and the channel as inputs. `edge` is the default; a
-publish to `beta`, `candidate` or `stable` is accepted deliberately (the
-workflow announces the deviation, ADR 0020 D4). The workflow verifies the
-asset against the release's `SHA256SUMS.txt` and confirms on the store
-info API that the chosen channel serves the release's version before it
-reports success. It is also `workflow_call`-able — the seam for calling it
-from `release.yml` if the strict-confinement experiment (bd
-tuxbooks-6g1.7) ever enables unattended publishing. Promotion as a separate
-act — moving an uploaded revision between channels store-side — stays a
-deliberate manual store step. Publishing authenticates with the
-`SNAPCRAFT_STORE_CREDENTIALS` secret, a `snapcraft export-login` export
-scoped to the package_access, package_push, package_update and
-package_release ACLs, enough to upload and release on a channel and
-nothing broader.
+release with the store identity, the tag, and the channel as inputs.
+`edge` is the default; a publish to `beta`, `candidate` or `stable` is
+accepted deliberately (the workflow announces the deviation, ADR 0020 D4).
+The workflow confirms on the store info API that the chosen channel serves
+the release's version before it reports success. It is also
+`workflow_call`-able, the seam for calling it from `release.yml` if
+publishing ever moves in-run (unattended strict publishing, ADR 0022).
+Promotion as a separate act, moving an uploaded revision between channels
+store-side, stays a deliberate manual store step. Publishing authenticates
+with a snap-scoped credential secret (`SNAPCRAFT_STORE_CREDENTIALS` for
+`exoshelf`, `SNAPCRAFT_STORE_CREDENTIALS_EXOSHELF_STRICT` for the strict
+entry), a `snapcraft export-login` export scoped to the package_access,
+package_push, package_update and package_release ACLs, enough to upload
+and release on a channel and nothing broader.
+
+The strict entry: `exoshelf-strict` (same ExoShelf title) ships the same
+payload under strict confinement on a core24 base with staged libraries,
+launching with `--no-sandbox` (ADR 0022: the probe measured Chromium's
+namespace sandbox denied under strict, and the deliberate trade is
+review-free publishing over renderer isolation; the classic snap stays the
+renderer-sandboxed entry). It is not a release-workflow artifact: `just
+snap-strict` packs it locally, `just check-snap-strict` gates it (zero
+setuid/setgid entries, no chrome-sandbox), and publishing is manual:
+attach the packed snap to the release (`gh release upload <tag> <snap>`)
+and dispatch the Snap Store publish workflow with
+`snap-name: exoshelf-strict`.
 
 Classic confinement gets a manual store review: the request is a forum
 store-requests topic, and reviews start within roughly two weeks of filing.
