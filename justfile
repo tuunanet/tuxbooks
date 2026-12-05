@@ -522,21 +522,24 @@ snap-strict:
 check-snap-strict:
     bash scripts/check-snap-strict.sh
 
-# Sideload the packed strict snap and boot-probe it (bd tuxbooks-6g1.7,
-# sandbox-or-stop). User-run like `snap-install` because it needs sudo.
-# Installs with --dangerous (no --classic: this snap is strict), then runs
-# the same EXOSHELF_BOOT_PROBE=1 harness under Xvfb. Two strict-specific
+# Sideload the packed strict snap and boot-probe it (bd tuxbooks-6g1.7).
+# User-run like `snap-install` because it needs sudo. Installs with
+# --dangerous (no --classic: this snap is strict), then runs the same
+# EXOSHELF_BOOT_PROBE=1 harness under Xvfb. Since ADR 0022 the snap
+# launches with --no-sandbox - the 2026-12-05 probe measured Chromium's
+# namespace sandbox denied under strict (credentials.cc EPERM), and the
+# deliberate trade is review-free publishing over renderer isolation - so
+# this probe verifies the app boots, mounts the shell, and answers the
+# exoshelf:// probe inside the strict confinement. Two strict-specific
 # differences from `snap-install`:
 #   - the scratch profile must live inside the snap's own writable data dir
 #     (~/snap/exoshelf-strict/common/...): snapd remaps $HOME for strict
 #     snaps and gives them a private /tmp, so the classic probe's /tmp
 #     scratch is invisible to the confined app, and TEST_* paths outside the
 #     snap data dirs would be denied;
-#   - booting IS the sandbox test: the payload has no chrome-sandbox and the
-#     app is never launched with --no-sandbox, so Chromium aborts at boot
-#     unless unprivileged user namespaces work under the strict profile. The
-#     probe greps for the abort signatures to make a near-miss loud, and a
-#     green run means the renderer sandbox survived strict.
+#   - the command is the snap's --no-sandbox launcher, so the
+#     sandbox-fallback signature grep that guarded the sandbox-or-stop
+#     experiment is gone: booting at all is now the expected behavior.
 snap-install-strict:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -583,10 +586,7 @@ snap-install-strict:
         fail "the installed snap did not mount the app shell (probe log above)"
     grep -q '\[boot\] exoshelf://book/1 ->' "$probe_log" ||
         fail "the installed snap did not answer the exoshelf:// probe (probe log above)"
-    if grep -qE 'SUID sandbox|Failed to move to new namespace|--no-sandbox' "$probe_log"; then
-        fail "the boot needed a sandbox fallback (SUID helper, namespace failure, or --no-sandbox): sandbox-or-stop says this experiment stops (bd tuxbooks-6g1.7)"
-    fi
-    echo "snap-install-strict: OK (renderer mounted, exoshelf:// probe answered, no sandbox fallback)"
+    echo "snap-install-strict: OK (renderer mounted, exoshelf:// probe answered, --no-sandbox per ADR 0022)"
     echo "snap-install-strict: try it: snap run exoshelf-strict"
     echo "snap-install-strict: remove it: sudo snap remove exoshelf-strict"
 

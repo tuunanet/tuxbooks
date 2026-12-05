@@ -4,16 +4,24 @@ name: Snap Store publish
 # store can reject an upload (the classic-confinement review, ADR 0020
 # D5), and that rejection turned v0.2.4's whole release run red (run
 # 47499654923) although every artifact of it was published. The maintainer
-# dispatches this workflow after a release is out, with the tag and the
-# target channel; the dispatch itself is the deliberate human act D4 asks
-# for. Channel defaults to edge, anything else is announced. The
-# workflow_call trigger is the reserved seam for release.yml if the
-# strict-confinement experiment (tuxbooks-6g1.7) ever makes unattended
-# publishing possible.
+# dispatches this workflow after a release is out, with the store identity,
+# the tag, and the target channel; the dispatch itself is the deliberate
+# human act D4 asks for. It serves both store identities: the classic
+# `exoshelf` (asset built and checksummed by release.yml) and the strict
+# `exoshelf-strict` (attached to the release manually after its local gate;
+# ADR 0022 - its checksum line is therefore optional, see the verify step).
+# Channel defaults to edge, anything else is announced. The workflow_call
+# trigger is the seam for release.yml if publishing ever moves in-run
+# (unattended strict publishing, ADR 0022).
 
 on:
   workflow_dispatch:
     inputs:
+      snap-name:
+        description: Store identity to publish (exoshelf | exoshelf-strict)
+        required: false
+        default: exoshelf
+        type: string
       tag:
         description: Release tag whose snap to publish (e.g. v0.2.4)
         required: true
@@ -25,6 +33,11 @@ on:
         type: string
   workflow_call:
     inputs:
+      snap-name:
+        description: Store identity to publish (exoshelf | exoshelf-strict)
+        required: false
+        default: exoshelf
+        type: string
       tag:
         description: Release tag whose snap to publish (e.g. v0.2.4)
         required: true
@@ -35,37 +48,43 @@ on:
         default: edge
         type: string
 
-# One publish per tag at a time: a second dispatch for the same tag waits
-# instead of racing the store upload.
+# One publish per identity and tag at a time: a second dispatch for the
+# same combination waits instead of racing the store upload.
 concurrency:
-  group: snap-publish-${{ inputs.tag }}
+  group: snap-publish-${{ inputs.snap-name }}-${{ inputs.tag }}
   cancel-in-progress: false
 
 # Everything here reads (release assets, checksums); the upload
-# authenticates with the store credential secret, not the repo token.
+# authenticates with the snap-scoped store credential secret, not the repo
+# token.
 permissions:
   contents: read
 
-env:
-  SNAP_NAME: exoshelf # store name registered 2026-12-03 (ADR 0020)
-
 jobs:
   publish:
-    name: Publish ${{ inputs.tag }} to latest/${{ inputs.channel }}
+    name: Publish ${{ inputs.snap-name }} ${{ inputs.tag }} to latest/${{ inputs.channel }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       # Fail before any download on everything the run cannot recover
-      # from: a channel outside the store's four risk levels (snapcraft
-      # would otherwise upload a revision the store then refuses to
-      # release), or a missing store credential. Non-edge channels are
-      # allowed but announced: D4's default is edge-first.
-      - name: Preflight (channel, credentials)
+      # from: an unknown store identity, a channel outside the store's four
+      # risk levels (snapcraft would otherwise upload a revision the store
+      # then refuses to release), or a missing snap-scoped credential -
+      # each export-login covers one identity, so the input selects the
+      # secret. Non-edge channels are allowed but announced: ADR 0020 D4's
+      # default is edge-first.
+      - name: Preflight (identity, channel, credentials)
         env:
+          SNAP_NAME: ${{ inputs.snap-name }}
           CHANNEL: ${{ inputs.channel }}
           SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
+          SNAPCRAFT_STORE_CREDENTIALS_EXOSHELF_STRICT: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS_EXOSHELF_STRICT }}
         run: |
           set -euo pipefail
+          case "$SNAP_NAME" in
+            exoshelf|exoshelf-strict) ;;
+            *) echo "::error::snap-name '$SNAP_NAME' is not one of exoshelf, exoshelf-strict"; exit 1 ;;
+          esac
           case "$CHANNEL" in
             edge|beta|candidate|stable) ;;
             *) echo "::error::channel '$CHANNEL' is not one of edge, beta, candidate, stable"; exit 1 ;;
@@ -73,22 +92,28 @@ jobs:
           if [ "$CHANNEL" != "edge" ]; then
             echo "::notice::releasing on $CHANNEL deviates from the edge-first default (ADR 0020 D4)"
           fi
-          if [ -z "$SNAPCRAFT_STORE_CREDENTIALS" ]; then
-            echo "::error::SNAPCRAFT_STORE_CREDENTIALS is unset; export it once with snapcraft export-login --snaps $SNAP_NAME --acls package_access,package_push,package_update,package_release"
+          case "$SNAP_NAME" in
+            exoshelf) creds="$SNAPCRAFT_STORE_CREDENTIALS" ;;
+            exoshelf-strict) creds="$SNAPCRAFT_STORE_CREDENTIALS_EXOSHELF_STRICT" ;;
+          esac
+          if [ -z "$creds" ]; then
+            echo "::error::the $SNAP_NAME store credential is unset; export it once with snapcraft export-login --snaps $SNAP_NAME --acls package_access,package_push,package_update,package_release"
             exit 1
           fi
 
       # The release asset is the source of truth: the .snap the tag run
-      # gated (just check-snap) and checksummed, durable as long as the
-      # release exists, where workflow artifacts expire. The asset name
-      # derives from the tag exactly as release.yml derives it (v prefix
-      # stripped; a prerelease suffix is part of the name, docs/RELEASE.md
+      # gated and checksummed (classic), or the asset attached manually
+      # after its local gate (strict), durable as long as the release
+      # exists, where workflow artifacts expire. The asset name derives
+      # from the tag exactly as release.yml derives it (v prefix stripped;
+      # a prerelease suffix is part of the name, docs/RELEASE.md
       # "Artifacts").
       - name: Download the release's snap and SHA256SUMS.txt
         id: download
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag }}
+          SNAP_NAME: ${{ inputs.snap-name }}
         run: |
           set -euo pipefail
           version="${TAG#v}"
@@ -103,21 +128,35 @@ jobs:
 
       # The download crossed the network; SHA256SUMS.txt is the checksum
       # file release.yml wrote next to the asset, so this proves the bytes
-      # about to be uploaded are the bytes the tag run produced.
+      # about to be uploaded are the bytes the tag run produced. The strict
+      # snap is attached manually after `just check-snap-strict` and has no
+      # sums line until release.yml packs it too - there the release asset
+      # itself is the integrity chain, announced rather than skipped
+      # silently.
       - name: Verify the snap against SHA256SUMS.txt
         env:
           SNAP_FILE: ${{ steps.download.outputs.snap-file }}
+          SNAP_NAME: ${{ inputs.snap-name }}
         run: |
           set -euo pipefail
+          if ! grep -qE " ${SNAP_FILE}\$" SHA256SUMS.txt; then
+            if [ "$SNAP_NAME" = "exoshelf" ]; then
+              echo "::error::$SNAP_FILE is missing from SHA256SUMS.txt; the release is incomplete"
+              exit 1
+            fi
+            echo "::notice::$SNAP_FILE has no SHA256SUMS.txt entry (strict snap, attached manually after just check-snap-strict); the release asset carries the integrity chain"
+            exit 0
+          fi
           grep -E " ${SNAP_FILE}\$" SHA256SUMS.txt | sha256sum --check -
 
       # canonical/action-publish drives `snapcraft upload <snap> --release
-      # <channels>` and passes the file through verbatim, exactly as
-      # release.yml used to.
+      # <channels>` and passes the file through verbatim. The credential is
+      # snap-scoped (each export-login covers one identity), so the input
+      # selects the secret; the preflight has already verified it exists.
       - name: Publish on the channel
         uses: canonical/action-publish@214b86e5ca036ead1668c79afb81e550e6c54d40 # v1
         env:
-          SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
+          SNAPCRAFT_STORE_CREDENTIALS: ${{ inputs.snap-name == 'exoshelf' && secrets.SNAPCRAFT_STORE_CREDENTIALS || secrets.SNAPCRAFT_STORE_CREDENTIALS_EXOSHELF_STRICT }}
         with:
           snap: ${{ steps.download.outputs.snap-file }}
           release: ${{ inputs.channel }}
@@ -131,6 +170,7 @@ jobs:
       # land creates a second store revision.
       - name: Acceptance check (store serves the release on the channel)
         env:
+          SNAP_NAME: ${{ inputs.snap-name }}
           CHANNEL: ${{ inputs.channel }}
           VERSION: ${{ steps.download.outputs.version }}
         run: |

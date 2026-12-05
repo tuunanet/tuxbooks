@@ -1,19 +1,20 @@
-# Hand-authored strict-confinement experiment snap (bd tuxbooks-6g1.7): the
-# bounded revisit of ADR 0020's rejected alternative 1. Everything the
-# classic recipe (snap/snapcraft.yaml) deliberately relies on inverts here:
+# Hand-authored strict-confinement snap (bd tuxbooks-6g1.7): the bounded
+# revisit of ADR 0020's rejected alternative 1. Everything the classic
+# recipe (snap/snapcraft.yaml) deliberately relies on inverts here:
 #
 #   - strict cannot see host libraries, so `base: bare` becomes `base:
 #     core24` and the payload gains stage-packages for the Electron ELF
 #     requirements (the deb rides electron-builder's default depends and the
 #     pacman list is Arch names, so this set starts from the known Electron
 #     strict-snaps set; the sideload probe arbitrates completeness)
-#   - strict bans setuid, so chrome-sandbox is deleted from the payload and
-#     Chromium's renderer sandbox can only come from unprivileged user
-#     namespaces. Without a working sandbox Chromium aborts at boot rather
-#     than run unsandboxed, so `just snap-install-strict` is a clean
-#     sandbox-or-stop test: if it boots, the sandbox survived; if not, the
-#     experiment stops and --no-sandbox would need an explicit, documented
-#     decision (tuxbooks-6g1.7)
+#   - strict bans setuid, so chrome-sandbox is deleted from the payload,
+#     and the renderer sandbox question was measured on 2026-12-05: under
+#     strict, Chromium's namespace sandbox is denied (credentials.cc EPERM
+#     on Ubuntu 26.04 / snapd 2.78). The maintainer took the explicit
+#     decision ADR 0022 records: this snap launches with --no-sandbox, so
+#     the renderer runs unsandboxed inside the strict AppArmor confinement.
+#     The classic snap remains the renderer-sandboxed entry; the trade is
+#     review-free store publishing over renderer isolation.
 #   - the store identity is exoshelf-strict (separate from the classic snap,
 #     whose edge release is gated on the classic-confinement review), listed
 #     under the plain title ExoShelf: names are immutable, titles editable
@@ -63,7 +64,10 @@ platforms:
 
 apps:
   exoshelf:
-    command: exoshelf
+    # The command is the --no-sandbox launcher (ADR 0022), not the payload
+    # binary: the decision lives in exactly one file, and the recipe's
+    # override-build owns the wrapper.
+    command: exoshelf-strict-launcher
     desktop: meta/gui/exoshelf.desktop
     # The boot-probeable minimum for an Electron desktop app under strict:
     # desktop brings the XDG/portal/font plumbing, x11+wayland the display
@@ -96,12 +100,19 @@ parts:
       craftctl set version="$version"
     override-build: |
       craftctl default
-      # Strict bans setuid, and a present-but-misconfigured chrome-sandbox
-      # makes Chromium refuse to start outright instead of falling back to
-      # user namespaces — so the helper is deleted, not merely chmod'd.
-      # WITHOUT a working namespace sandbox the app aborts at boot, which is
-      # exactly what the sideload probe must show (sandbox-or-stop).
+      # Strict bans setuid, and this snap launches with --no-sandbox (ADR
+      # 0022), which never consults the helper - delete it: shipping an
+      # unusable SUID binary would be payload lies and would trip the
+      # store's security scan.
       rm -f "$CRAFT_PART_INSTALL/chrome-sandbox"
+      # The --no-sandbox launcher (ADR 0022): a two-line wrapper so the
+      # flag is visible at the recipe level and the payload binary stays
+      # untouched for sideload debugging without it.
+      cat > "$CRAFT_PART_INSTALL/exoshelf-strict-launcher" <<'EOF'
+      #!/bin/sh
+      exec "$SNAP/exoshelf" --no-sandbox "$@"
+      EOF
+      chmod 755 "$CRAFT_PART_INSTALL/exoshelf-strict-launcher"
       install -d -m 755 "$CRAFT_PART_INSTALL/meta/gui"
       install -m 644 "$SNAPCRAFT_PROJECT_DIR/../build/icons/512x512.png" \
         "$CRAFT_PART_INSTALL/meta/gui/icon.png"

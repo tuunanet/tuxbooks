@@ -329,11 +329,12 @@ _Avoid_: release (for a channel move), push
 **Classic snap**:
 The store entry named `exoshelf`. It runs the app against the host's
 libraries with the host's authority, and its store release waits on the
-manual classic-confinement review.
+manual classic-confinement review. It is the renderer-sandboxed entry.
 _Avoid_: the snap (ambiguous now that two entries exist), edge snap
 
 **Strict snap**:
 The store entry named `exoshelf-strict`, shown in the store under the same
 ExoShelf title. It runs the app inside the snap's own confined runtime
-instead of against the host's libraries.
+instead of against the host's libraries, and its renderer runs without
+Chromium's sandbox (ADR 0022).
 _Avoid_: strict variant, sandboxed snap
