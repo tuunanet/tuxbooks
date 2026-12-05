@@ -69,6 +69,39 @@ jobs:
           pip install uv
           uv tool install 'git+https://github.com/flatpak/flatpak-builder-tools@9d86d336a39b9af38b86f114b6ce5820fe260f91#subdirectory=node'
 
+      # Everything below mirrors the release job's order so the payload gate
+      # sees the same machine state: the gate passes in a bare job and fails
+      # in the release job (v0.2.4), so the difference lives in what runs
+      # before it.
+      - name: Set up vp
+        uses: voidzero-dev/setup-vp@6a033122543ee100d01838245fe74a26a038da6d # v1.21.2
+        with:
+          node-version: 24
+          cache: true
+
+      - name: Install dependencies
+        run: vp install
+
+      - name: Install packaging tooling
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libarchive-tools zstd squashfs-tools desktop-file-utils appstream zsync
+
+      - name: Build deb, pacman and AppImage bundles
+        run: just package "deb pacman AppImage"
+
+      - name: Install snapcraft
+        run: sudo snap install snapcraft --classic
+
+      - name: Pack the snap
+        run: just snap
+
+      - name: Check the snap payload
+        run: just check-snap
+
+      - name: Host state before the flatpak gate
+        run: |
+          df -h
+          free -m
+
       - name: Build the bundle
         run: just package Flatpak
 
@@ -80,7 +113,16 @@ jobs:
       # only in the throwaway case ("app ... not installed"), so run the
       # gate first to reproduce it on this runner.
       - name: Probe via the repo gate (reproduction)
-        run: dbus-run-session -- just check-flatpak
+        run: |
+          if dbus-run-session -- just check-flatpak; then
+            exit 0
+          fi
+          echo "== gate failed; host state =="
+          df -h
+          free -m
+          flatpak --user list || true
+          ls -la "$HOME/.local/share/flatpak/app" || true
+          exit 1
 
       - name: Probe the installed app manually (verbose, bounded)
         if: failure()
