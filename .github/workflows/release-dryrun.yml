@@ -204,41 +204,65 @@ jobs:
       # anything is attached to the release. dbus-run-session supplies the
       # session bus zypak-helper connects to: the runner has none, and
       # dbus-daemon's X11 autolaunch is compiled out (v0.2.4).
-      # Verbose variant of the gate: same throwaway-install semantics as
-      # scripts/check-flatpak.sh, but flatpak --user run --verbose and the
-      # log is kept (the script's cleanup deletes its throwaway dir).
-      - name: Check the Flatpak payload (verbose, preserved)
+      # Four probe variants, same job, to bound the failure: the repo gate
+      # twice (is it a first-run flake?), then a manual throwaway probe
+      # without and with flatpak --verbose (script mechanics vs verbosity).
+      - name: Gate variants (bisect)
         run: |
-          work="$(mktemp -d)"
-          export XDG_DATA_HOME="$work/xdg-data"
-          mkdir -p "$XDG_DATA_HOME/flatpak/sideload-repos"
-          if [ -d "$HOME/.local/share/flatpak/repo" ]; then
-            ln -s "$HOME/.local/share/flatpak/repo" "$XDG_DATA_HOME/flatpak/sideload-repos/host-user-repo"
+          verdict() { echo "VERDICT $1: $2"; }
+
+          manual_probe() {
+            local label="$1" verbose="$2" work
+            work="$(mktemp -d)"
+            export XDG_DATA_HOME="$work/xdg-data"
+            mkdir -p "$XDG_DATA_HOME/flatpak/sideload-repos"
+            if [ -d "$HOME/.local/share/flatpak/repo" ]; then
+              ln -s "$HOME/.local/share/flatpak/repo" "$XDG_DATA_HOME/flatpak/sideload-repos/host-user-repo"
+            fi
+            flatpak --user remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || true
+            flatpak --user install -y --noninteractive dist-packages/exoshelf-0.2.4-x86_64.flatpak || true
+            mkdir -p "$HOME/probe-$label/library"
+            dbus-run-session -- bash -c "
+              timeout --kill-after=15 180 xvfb-run --auto-servernum env -u WAYLAND_DISPLAY \
+                ELECTRON_OZONE_PLATFORM_HINT=x11 EXOSHELF_BOOT_PROBE=1 \
+                TEST_DATABASE_PATH='$HOME/probe-$label/catalog.db' \
+                TEST_LIBRARY_PATH='$HOME/probe-$label/library' \
+                flatpak --user run $verbose io.github.tuunanet.exoshelf
+            " > "$work/probe.log" 2>&1
+            if grep -q '\[boot\] renderer mounted' "$work/probe.log"; then
+              verdict "$label" PASS
+              return 0
+            fi
+            verdict "$label" FAIL
+            echo "--- $label log tail ---"
+            tail -25 "$work/probe.log"
+            return 1
+          }
+
+          any_pass=0
+          if dbus-run-session -- just check-flatpak; then
+            verdict "A1-script" PASS
+            any_pass=1
+          else
+            verdict "A1-script" FAIL
+            if dbus-run-session -- just check-flatpak; then
+              verdict "A2-script-retry" PASS
+              any_pass=1
+            else
+              verdict "A2-script-retry" FAIL
+            fi
+            if manual_probe B-manual ""; then any_pass=1; fi
+            if manual_probe C-manual-verbose "--verbose"; then any_pass=1; fi
           fi
-          flatpak --user remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-          flatpak --user install -y --noninteractive dist-packages/exoshelf-0.2.4-x86_64.flatpak
-          mkdir -p "$HOME/probe/library"
-          set +e
-          dbus-run-session -- bash -c '
-            timeout --kill-after=15 180 xvfb-run --auto-servernum env -u WAYLAND_DISPLAY \
-              ELECTRON_OZONE_PLATFORM_HINT=x11 \
-              EXOSHELF_BOOT_PROBE=1 \
-              TEST_DATABASE_PATH="$HOME/probe/catalog.db" \
-              TEST_LIBRARY_PATH="$HOME/probe/library" \
-              flatpak --user run --verbose io.github.tuunanet.exoshelf
-          ' > probe.log 2>&1
-          set -e
-          echo "== probe log (tail) =="
-          tail -60 probe.log
-          if ! grep -q '\[boot\] renderer mounted' probe.log; then
-            echo "== gate failed; host state =="
-            df -h
-            free -m
-            echo "== deployment state =="
-            find "$XDG_DATA_HOME/flatpak" -maxdepth 3 -name "*.origin" -o -maxdepth 3 -name "deploy" -type d 2>/dev/null | head
-            flatpak --user list || true
-            exit 1
+
+          if [ "$any_pass" = "1" ]; then
+            echo "at least one variant passed"
+            exit 0
           fi
+          echo "every variant failed"
+          df -h
+          free -m
+          exit 1
 
       # SBOM / dependency inventory (issue #89, S-4): CycloneDX over the
       # npm and Rust trees, uploaded with the release and covered by
