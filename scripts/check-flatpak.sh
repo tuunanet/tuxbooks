@@ -79,17 +79,23 @@ flatpak --user install -y --noninteractive "$bundle" ||
 # Scratch paths live under $HOME because the sandbox's only filesystem
 # grants are home and /run/media (ADR 0021 D4) — a /tmp path is invisible
 # to the app under probe.
+#
+# The session bus wraps only the probe. Running install and probe under one
+# continuous bus hung the app on GitHub runners (silent 180s, then
+# "error: app ... not installed") while the same bundle booted fine when
+# the probe ran under a fresh bus (v0.2.4, bd tuxbooks-k7ld), so
+# dbus-run-session starts here, after the install.
 boot_log="$work/boot.log"
 mkdir -p "$probe_home/library"
 echo "check-flatpak: boot-probing the installed app (180s bound)"
 set +e
+TEST_DATABASE_PATH="$probe_home/catalog.db" \
+TEST_LIBRARY_PATH="$probe_home/library" \
+ELECTRON_OZONE_PLATFORM_HINT=x11 \
+EXOSHELF_BOOT_PROBE=1 \
 timeout --kill-after=15 180 env -u WAYLAND_DISPLAY \
-  ELECTRON_OZONE_PLATFORM_HINT=x11 \
-  EXOSHELF_BOOT_PROBE=1 \
-  TEST_DATABASE_PATH="$probe_home/catalog.db" \
-  TEST_LIBRARY_PATH="$probe_home/library" \
   xvfb-run --auto-servernum \
-  flatpak --user run "$APP_ID" >"$boot_log" 2>&1
+  dbus-run-session flatpak --user run "$APP_ID" >"$boot_log" 2>&1
 set -e
 cat "$boot_log"
 grep -q '\[boot\] renderer mounted' "$boot_log" ||

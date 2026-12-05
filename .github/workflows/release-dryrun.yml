@@ -204,69 +204,20 @@ jobs:
       # anything is attached to the release. dbus-run-session supplies the
       # session bus zypak-helper connects to: the runner has none, and
       # dbus-daemon's X11 autolaunch is compiled out (v0.2.4).
-      # Isolate which script mechanic triggers the gate failure. All four
-      # run in one job against the same bundle:
-      #   P0 script verbatim           (control: known FAIL here)
-      #   P1 install inside bus + script-style probe  (faithful reimpl)
-      #   P2 install inside bus + manual-style probe  (delta vs passing B: the bus)
-      #   P3 install outside bus + script-style probe (delta vs passing B: env order)
-      - name: Gate variants (bisect)
+      # Verify the script's probe fix (bus wraps only the probe, bd
+      # tuxbooks-k7ld) in the release-faithful environment: same command as
+      # the real release job.
+      - name: Check the Flatpak payload
         run: |
-          verdict() { echo "VERDICT $1: $2"; }
-
-          throwaway() {
-            work="$(mktemp -d)"
-            export XDG_DATA_HOME="$work/xdg-data"
-            mkdir -p "$XDG_DATA_HOME/flatpak/sideload-repos"
-            if [ -d "$HOME/.local/share/flatpak/repo" ]; then
-              ln -s "$HOME/.local/share/flatpak/repo" "$XDG_DATA_HOME/flatpak/sideload-repos/host-user-repo"
-            fi
-          }
-
-          # $1 label, $2 install scope (in|out), $3 probe style (script|manual)
-          probe_variant() {
-            local label="$1" scope="$2" style="$3"
-            throwaway
-            local remote="flatpak --user remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo"
-            local install="flatpak --user install -y --noninteractive dist-packages/exoshelf-0.2.4-x86_64.flatpak"
-            if [ "$scope" = "in" ]; then
-              dbus-run-session -- bash -c "$remote && $install" > "$work/pre.log" 2>&1 || true
-            else
-              bash -c "$remote" > "$work/pre.log" 2>&1 || true
-              bash -c "$install" >> "$work/pre.log" 2>&1 || true
-            fi
-            mkdir -p "$HOME/p-$label/library"
-            local vars="-u WAYLAND_DISPLAY ELECTRON_OZONE_PLATFORM_HINT=x11 EXOSHELF_BOOT_PROBE=1 TEST_DATABASE_PATH='$HOME/p-$label/catalog.db' TEST_LIBRARY_PATH='$HOME/p-$label/library'"
-            local body
-            if [ "$style" = "script" ]; then
-              body="timeout --kill-after=15 180 env $vars xvfb-run --auto-servernum flatpak --user run io.github.tuunanet.exoshelf"
-            else
-              body="timeout --kill-after=15 180 xvfb-run --auto-servernum env $vars flatpak --user run io.github.tuunanet.exoshelf"
-            fi
-            dbus-run-session -- bash -c "$body" > "$work/$label.log" 2>&1
-            if grep -q '\[boot\] renderer mounted' "$work/$label.log"; then
-              verdict "$label" PASS
-              return 0
-            fi
-            verdict "$label" FAIL
-            tail -12 "$work/$label.log"
-            return 1
-          }
-
-          any_pass=0
-          if dbus-run-session -- just check-flatpak; then
-            verdict "P0-script" PASS; any_pass=1
-          else
-            verdict "P0-script" FAIL
-          fi
-          probe_variant P1 in   script  && any_pass=1
-          probe_variant P2 in   manual  && any_pass=1
-          probe_variant P3 out  script  && any_pass=1
-
-          if [ "$any_pass" = "1" ]; then echo "at least one variant passed"; exit 0; fi
-          echo "every variant failed"
           df -h
           free -m
+          if dbus-run-session -- just check-flatpak; then
+            exit 0
+          fi
+          echo "== gate failed; host state =="
+          df -h
+          free -m
+          flatpak --user list || true
           exit 1
 
       # SBOM / dependency inventory (issue #89, S-4): CycloneDX over the
