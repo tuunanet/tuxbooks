@@ -313,3 +313,15 @@ _Avoid_: Spotlight (the Apple feature it borrows its interaction from), search d
 A native GNOME Papers build used as the authority for what correct view geometry
 is. Tests compare the reimplemented geometry against it.
 _Avoid_: reference implementation
+
+## Snap Store distribution
+
+**Publish**:
+Upload a revision of the snap to the Snap Store and release it on one chosen
+channel in a single store action.
+_Avoid_: upload (ambiguous about whether a channel was chosen), deploy
+
+**Promote**:
+Move an already-uploaded revision between channels store-side, without a new
+upload. Promotion to `stable` is always deliberate.
+_Avoid_: release (for a channel move), push

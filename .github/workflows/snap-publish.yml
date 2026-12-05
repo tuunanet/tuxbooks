@@ -1,0 +1,154 @@
+name: Snap Store publish
+
+# The Snap Store publish is deliberately not a step in release.yml: the
+# store can reject an upload (the classic-confinement review, ADR 0020
+# D5), and that rejection turned v0.2.4's whole release run red (run
+# 47499654923) although every artifact of it was published. The maintainer
+# dispatches this workflow after a release is out, with the tag and the
+# target channel; the dispatch itself is the deliberate human act D4 asks
+# for. Channel defaults to edge, anything else is announced. The
+# workflow_call trigger is the reserved seam for release.yml if the
+# strict-confinement experiment (tuxbooks-6g1.7) ever makes unattended
+# publishing possible.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag whose snap to publish (e.g. v0.2.4)
+        required: true
+        type: string
+      channel:
+        description: Snap channel to release on
+        required: false
+        default: edge
+        type: string
+  workflow_call:
+    inputs:
+      tag:
+        description: Release tag whose snap to publish (e.g. v0.2.4)
+        required: true
+        type: string
+      channel:
+        description: Snap channel to release on
+        required: false
+        default: edge
+        type: string
+
+# One publish per tag at a time: a second dispatch for the same tag waits
+# instead of racing the store upload.
+concurrency:
+  group: snap-publish-${{ inputs.tag }}
+  cancel-in-progress: false
+
+# Everything here reads (release assets, checksums); the upload
+# authenticates with the store credential secret, not the repo token.
+permissions:
+  contents: read
+
+env:
+  SNAP_NAME: exoshelf # store name registered 2026-12-03 (ADR 0020)
+
+jobs:
+  publish:
+    name: Publish ${{ inputs.tag }} to latest/${{ inputs.channel }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      # Fail before any download on everything the run cannot recover
+      # from: a channel outside the store's four risk levels (snapcraft
+      # would otherwise upload a revision the store then refuses to
+      # release), or a missing store credential. Non-edge channels are
+      # allowed but announced: D4's default is edge-first.
+      - name: Preflight (channel, credentials)
+        env:
+          CHANNEL: ${{ inputs.channel }}
+          SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
+        run: |
+          set -euo pipefail
+          case "$CHANNEL" in
+            edge|beta|candidate|stable) ;;
+            *) echo "::error::channel '$CHANNEL' is not one of edge, beta, candidate, stable"; exit 1 ;;
+          esac
+          if [ "$CHANNEL" != "edge" ]; then
+            echo "::notice::releasing on $CHANNEL deviates from the edge-first default (ADR 0020 D4)"
+          fi
+          if [ -z "$SNAPCRAFT_STORE_CREDENTIALS" ]; then
+            echo "::error::SNAPCRAFT_STORE_CREDENTIALS is unset; export it once with snapcraft export-login --snaps $SNAP_NAME --acls package_access,package_push,package_update,package_release"
+            exit 1
+          fi
+
+      # The release asset is the source of truth: the .snap the tag run
+      # gated (just check-snap) and checksummed, durable as long as the
+      # release exists, where workflow artifacts expire. The asset name
+      # derives from the tag exactly as release.yml derives it (v prefix
+      # stripped; a prerelease suffix is part of the name, docs/RELEASE.md
+      # "Artifacts").
+      - name: Download the release's snap and SHA256SUMS.txt
+        id: download
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          version="${TAG#v}"
+          snap_file="${SNAP_NAME}_${version}_amd64.snap"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "snap-file=$snap_file" >> "$GITHUB_OUTPUT"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            echo "::error::no release for tag $TAG; cut the release first (docs/RELEASE.md \"Cutting a release\")"
+            exit 1
+          fi
+          gh release download "$TAG" --pattern "$snap_file" --pattern "SHA256SUMS.txt" --clobber
+
+      # The download crossed the network; SHA256SUMS.txt is the checksum
+      # file release.yml wrote next to the asset, so this proves the bytes
+      # about to be uploaded are the bytes the tag run produced.
+      - name: Verify the snap against SHA256SUMS.txt
+        env:
+          SNAP_FILE: ${{ steps.download.outputs.snap-file }}
+        run: |
+          set -euo pipefail
+          grep -E " ${SNAP_FILE}\$" SHA256SUMS.txt | sha256sum --check -
+
+      # canonical/action-publish drives `snapcraft upload <snap> --release
+      # <channels>` and passes the file through verbatim, exactly as
+      # release.yml used to.
+      - name: Publish on the channel
+        uses: canonical/action-publish@214b86e5ca036ead1668c79afb81e550e6c54d40 # v1
+        env:
+          SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
+        with:
+          snap: ${{ steps.download.outputs.snap-file }}
+          release: ${{ inputs.channel }}
+
+      # A successful upload ack is not the store serving the revision. The
+      # acceptance check used all session: the public info API must show
+      # the chosen channel serving this release's version. The retry loop
+      # absorbs propagation lag between the upload ack and the channel
+      # metadata; the budget is generous (10 x 30 s) because a red exit
+      # here tempts a re-dispatch, and re-dispatching an upload that did
+      # land creates a second store revision.
+      - name: Acceptance check (store serves the release on the channel)
+        env:
+          CHANNEL: ${{ inputs.channel }}
+          VERSION: ${{ steps.download.outputs.version }}
+        run: |
+          set -euo pipefail
+          channel_key="latest/$CHANNEL"
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
+            serve=""
+            if serve="$(curl -fsS -H "Snap-Device-Series: 16" -H "Snap-Device-Channel: $CHANNEL" \
+                "https://api.snapcraft.io/v2/snaps/info/$SNAP_NAME" \
+                | jq -r --arg ch "$channel_key" --arg v "$VERSION" '.channels[$ch].version // empty')" \
+               && [ "$serve" = "$VERSION" ]; then
+              echo "$channel_key serves $SNAP_NAME $VERSION: published"
+              exit 0
+            fi
+            echo "attempt $attempt: $channel_key does not serve $VERSION yet (serves '${serve:-nothing}')"
+            if [ "$attempt" -lt 10 ]; then
+              sleep 30
+            fi
+          done
+          echo "::error::the store does not serve $VERSION on $channel_key within 5 minutes of the upload. Check the revision history at https://snapcraft.io/$SNAP_NAME before re-dispatching: if the upload landed, re-dispatching creates a second revision."
+          exit 1

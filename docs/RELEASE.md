@@ -10,17 +10,17 @@ packaging-gate philosophy carry over from the earlier releases.
 
 ## Artifacts
 
-| Artifact                                   | Built by               | Purpose                                                                                                                                  |
-| ------------------------------------------ | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `exoshelf_<version>_amd64.deb`             | release workflow (tag) | Primary target: Ubuntu/Debian install via `sudo apt install ./…`                                                                         |
-| `exoshelf-<version>-1-x86_64.pkg.tar.zst`  | release workflow (tag) | Arch/Manjaro install via `sudo pacman -U ./…`                                                                                            |
-| `exoshelf-<version>-x86_64.AppImage`       | release workflow (tag) | Portable single-file build for other Linux setups, no installation, no host libfuse2; the artifact the appimage.github.io catalog lists  |
-| `exoshelf-<version>-x86_64.AppImage.zsync` | release workflow (tag) | AppImageUpdate delta metadata for the AppImage; consumed transparently, nothing to install                                               |
-| `exoshelf_<version>_amd64.snap`            | release workflow (tag) | Snap Store upload; published to `latest/edge`, `stable` promotion is manual                                                              |
-| `exoshelf-<version>-x86_64.flatpak`        | release workflow (tag) | Flatpak single-file bundle (`flatpak install ./…`); self-distributed from the release, not a store submission (docs/ADR/0021 as amended) |
-| `SBOM-exoshelf-<version>.cdx.json`         | release workflow (tag) | CycloneDX dependency inventory (issue #89, S-4), docs/SUPPLY_CHAIN.md                                                                    |
-| `SHA256SUMS.txt`                           | release workflow (tag) | Checksums for the installers and the SBOM                                                                                                |
-| deb + pacman + AppImage + Flatpak          | `just package` (local) | Local packaging verification; same artifacts as the release                                                                              |
+| Artifact                                   | Built by               | Purpose                                                                                                                                     |
+| ------------------------------------------ | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `exoshelf_<version>_amd64.deb`             | release workflow (tag) | Primary target: Ubuntu/Debian install via `sudo apt install ./…`                                                                            |
+| `exoshelf-<version>-1-x86_64.pkg.tar.zst`  | release workflow (tag) | Arch/Manjaro install via `sudo pacman -U ./…`                                                                                               |
+| `exoshelf-<version>-x86_64.AppImage`       | release workflow (tag) | Portable single-file build for other Linux setups, no installation, no host libfuse2; the artifact the appimage.github.io catalog lists     |
+| `exoshelf-<version>-x86_64.AppImage.zsync` | release workflow (tag) | AppImageUpdate delta metadata for the AppImage; consumed transparently, nothing to install                                                  |
+| `exoshelf_<version>_amd64.snap`            | release workflow (tag) | Input of the manual Snap Store publish workflow (`.github/workflows/snap-publish.yml`), released on a chosen channel, default `latest/edge` |
+| `exoshelf-<version>-x86_64.flatpak`        | release workflow (tag) | Flatpak single-file bundle (`flatpak install ./…`); self-distributed from the release, not a store submission (docs/ADR/0021 as amended)    |
+| `SBOM-exoshelf-<version>.cdx.json`         | release workflow (tag) | CycloneDX dependency inventory (issue #89, S-4), docs/SUPPLY_CHAIN.md                                                                       |
+| `SHA256SUMS.txt`                           | release workflow (tag) | Checksums for the installers and the SBOM                                                                                                   |
+| deb + pacman + AppImage + Flatpak          | `just package` (local) | Local packaging verification; same artifacts as the release                                                                                 |
 
 Every package ships the desktop entry
 (`usr/share/applications/exoshelf.desktop`), hicolor icons, the Electron
@@ -165,6 +165,12 @@ releases, `0.y.0` for milestone-scale points, `1.0.0` at exit criteria):
      page when it reaches the environment gate. Self-approval is enabled
      because the repository has one maintainer; the gate makes publishing an
      explicit step.
+6. Publish the snap: dispatch **Snap Store publish**
+   (`.github/workflows/snap-publish.yml`) with the new tag. It downloads
+   the release's `.snap`, verifies it against `SHA256SUMS.txt`, and
+   publishes it on the chosen channel (default `latest/edge`; see
+   "Snap specifics" for the deliberate channel choice). Step 5 never
+   touches the store, so a store rejection cannot fail the release run.
 
 ### Pre-releases
 
@@ -277,12 +283,23 @@ binary, `app.asar`, and `resources/sidecar/exoshelf`, `exoshelf-worker` and
 root:root 4755, so Chromium's renderer sandbox works under classic and the
 app starts without `--no-sandbox` (docs/BUILD.md "Packaging", ADR 0020 D3).
 
-Channels: every tagged release is published to `latest/edge` by the release
-workflow; `stable` is promoted by a deliberate manual store step. Publishing
-authenticates with the `SNAPCRAFT_STORE_CREDENTIALS` secret, a `snapcraft
-export-login` export scoped to the package_access, package_push,
-package_update and package_release ACLs, enough to upload and release on a
-channel and nothing broader.
+Channels: the release workflow packs, gates and attaches the `.snap` but
+never touches the store; the store publish is **Snap Store publish**
+(`.github/workflows/snap-publish.yml`), a manual dispatch run after a
+release with the tag and the channel as inputs. `edge` is the default; a
+publish to `beta`, `candidate` or `stable` is accepted deliberately (the
+workflow announces the deviation, ADR 0020 D4). The workflow verifies the
+asset against the release's `SHA256SUMS.txt` and confirms on the store
+info API that the chosen channel serves the release's version before it
+reports success. It is also `workflow_call`-able — the seam for calling it
+from `release.yml` if the strict-confinement experiment (bd
+tuxbooks-6g1.7) ever enables unattended publishing. Promotion as a separate
+act — moving an uploaded revision between channels store-side — stays a
+deliberate manual store step. Publishing authenticates with the
+`SNAPCRAFT_STORE_CREDENTIALS` secret, a `snapcraft export-login` export
+scoped to the package_access, package_push, package_update and
+package_release ACLs, enough to upload and release on a channel and
+nothing broader.
 
 Classic confinement gets a manual store review: the request is a forum
 store-requests topic, and reviews start within roughly two weeks of filing.
@@ -335,7 +352,7 @@ into a throwaway flatpak user installation, and boot-probes the installed
 app under Xvfb (`EXOSHELF_BOOT_PROBE=1`, the exoshelf:// probe). CI pull
 requests run only `just check-flatpak-manifest` (manifest parses, pin
 matches, source generation deterministic); the full build + gate runs in
-the release workflow, like the Snap Store upload path.
+the release workflow, like the snap's pack-and-gate path.
 
 ## Deliberate deferrals
 
