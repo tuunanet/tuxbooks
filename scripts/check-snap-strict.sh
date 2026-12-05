@@ -58,6 +58,7 @@ fi
 
 for entry in \
   exoshelf \
+  exoshelf-strict-launcher \
   resources/sidecar/exoshelf \
   resources/sidecar/exoshelf-worker \
   resources/sidecar/libpdfium.so \
@@ -71,7 +72,7 @@ done
 extract="$(mktemp -d)"
 trap 'rm -rf "$extract"' EXIT
 unsquashfs -no-progress -d "$extract" "$snap" \
-  meta/snap.yaml meta/gui/exoshelf-strict.desktop resources/sidecar >/dev/null ||
+  meta/snap.yaml meta/gui/exoshelf-strict.desktop exoshelf-strict-launcher resources/sidecar >/dev/null ||
   fail "unsquashfs could not extract the snap metadata"
 
 snap_name="$(sed -n 's/^name: *//p' "$extract/meta/snap.yaml" | head -n1)"
@@ -97,6 +98,12 @@ grep -q '^Type=Application' "$desktop" || fail "desktop entry is not Type=Applic
 grep -q '^Terminal=false' "$desktop" || fail "desktop entry does not set Terminal=false"
 grep -q '^Categories=Office;Viewer;Literature;' "$desktop" ||
   fail "desktop entry Categories do not mirror the deb"
+
+# ADR 0022's flag is the decision the whole variant rests on, so the gate
+# locks it into the launcher: silent removal would put the snap back on the
+# namespace-denied abort path the probe measured.
+grep -q -- '--no-sandbox' "$extract/exoshelf-strict-launcher" ||
+  fail "the launcher lost --no-sandbox (ADR 0022)"
 
 # Portability check shared with check-deb.sh: the sidecar + worker must stay
 # within the pinned glibc floor (docs/BUILD.md "Release sidecar ABI floor").

@@ -111,10 +111,16 @@ parts:
       rm -f "$CRAFT_PART_INSTALL/chrome-sandbox"
       # The --no-sandbox launcher (ADR 0022): a two-line wrapper so the
       # flag is visible at the recipe level and the payload binary stays
-      # untouched for sideload debugging without it.
+      # untouched for sideload debugging without it. Chromium ignores
+      # ELECTRON_OZONE_PLATFORM_HINT inside the snap runtime (measured
+      # 2026-12-05: with the hint at x11 it still attempted Wayland and
+      # exited), so the hint is translated into the authoritative
+      # --ozone-platform flag instead. x11 rides XWayland - the same path
+      # the classic snap, the probe, and the E2E harness use; native
+      # wayland stays an opt-in by exporting the hint.
       cat > "$CRAFT_PART_INSTALL/exoshelf-strict-launcher" <<'EOF'
       #!/bin/sh
-      exec "$SNAP/exoshelf" --no-sandbox "$@"
+      exec "$SNAP/exoshelf" --no-sandbox --ozone-platform="${ELECTRON_OZONE_PLATFORM_HINT:-x11}" "$@"
       EOF
       chmod 755 "$CRAFT_PART_INSTALL/exoshelf-strict-launcher"
       install -d -m 755 "$CRAFT_PART_INSTALL/meta/gui"
