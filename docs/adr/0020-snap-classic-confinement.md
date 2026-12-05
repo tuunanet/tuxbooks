@@ -123,3 +123,29 @@ filing. Until the review passes, distribution is edge plus sideload.
   promotion.
 - The deb, pacman and AppImage channels are unchanged; the snap adds a
   channel, it does not replace one.
+
+## Update: the store publish moves out of the release workflow (2026-12-05)
+
+The first tagged release whose upload reached the store (v0.2.4) failed as
+a release: the store rejected the upload while the classic-confinement
+review was pending (D5), and that rejection turned the whole release run
+red (run 47499654923) although every other artifact was published. The
+release workflow now stops at packing, gating (`just check-snap`) and
+attaching `exoshelf_<version>_amd64.snap` to the GitHub release; the store
+upload lives in `.github/workflows/snap-publish.yml`, a manually
+dispatched (and `workflow_call`-able) workflow run after a release with
+the tag and the channel as inputs. Verification rides with it: checksum
+against the release's `SHA256SUMS.txt`, then a store info API check that
+the chosen channel serves the release's version.
+
+Standing: D1–D3 and D5 are untouched — confinement, payload, SUID helper,
+and the manual classic review all hold. D4's principle holds too:
+publishing stays a deliberate human act, and the deliberate step is now
+the dispatch itself, channel choice included (`edge` is the default;
+publishing straight to another risk level is accepted but announced).
+Changed: D4's mechanism — "the release workflow … publishes it to
+`latest/edge`" no longer holds; the edge publish happens when the
+maintainer runs the dispatch, not when the tag does. The `workflow_call`
+trigger is reserved for the strict-confinement experiment (bd
+tuxbooks-6g1.7): strict would remove D5's manual review, which is the only
+thing standing between this store target and unattended publishing.
