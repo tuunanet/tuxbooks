@@ -204,18 +204,41 @@ jobs:
       # anything is attached to the release. dbus-run-session supplies the
       # session bus zypak-helper connects to: the runner has none, and
       # dbus-daemon's X11 autolaunch is compiled out (v0.2.4).
-      - name: Check the Flatpak payload
+      # Verbose variant of the gate: same throwaway-install semantics as
+      # scripts/check-flatpak.sh, but flatpak --user run --verbose and the
+      # log is kept (the script's cleanup deletes its throwaway dir).
+      - name: Check the Flatpak payload (verbose, preserved)
         run: |
-          df -h
-          free -m
-          if dbus-run-session -- just check-flatpak; then
-            exit 0
+          work="$(mktemp -d)"
+          export XDG_DATA_HOME="$work/xdg-data"
+          mkdir -p "$XDG_DATA_HOME/flatpak/sideload-repos"
+          if [ -d "$HOME/.local/share/flatpak/repo" ]; then
+            ln -s "$HOME/.local/share/flatpak/repo" "$XDG_DATA_HOME/flatpak/sideload-repos/host-user-repo"
           fi
-          echo "== gate failed; host state =="
-          df -h
-          free -m
-          flatpak --user list || true
-          exit 1
+          flatpak --user remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak --user install -y --noninteractive dist-packages/exoshelf-0.2.4-x86_64.flatpak
+          mkdir -p "$HOME/probe/library"
+          set +e
+          dbus-run-session -- bash -c '
+            timeout --kill-after=15 180 xvfb-run --auto-servernum env -u WAYLAND_DISPLAY \
+              ELECTRON_OZONE_PLATFORM_HINT=x11 \
+              EXOSHELF_BOOT_PROBE=1 \
+              TEST_DATABASE_PATH="$HOME/probe/catalog.db" \
+              TEST_LIBRARY_PATH="$HOME/probe/library" \
+              flatpak --user run --verbose io.github.tuunanet.exoshelf
+          ' > probe.log 2>&1
+          set -e
+          echo "== probe log (tail) =="
+          tail -60 probe.log
+          if ! grep -q '\[boot\] renderer mounted' probe.log; then
+            echo "== gate failed; host state =="
+            df -h
+            free -m
+            echo "== deployment state =="
+            find "$XDG_DATA_HOME/flatpak" -maxdepth 3 -name "*.origin" -o -maxdepth 3 -name "deploy" -type d 2>/dev/null | head
+            flatpak --user list || true
+            exit 1
+          fi
 
       # SBOM / dependency inventory (issue #89, S-4): CycloneDX over the
       # npm and Rust trees, uploaded with the release and covered by
