@@ -1,0 +1,236 @@
+name: Release dry run
+
+# Tags are immutable release points. Cut a release by: bumping the version
+# in all manifests on main, drafting the release notes for that version
+# (scripts/release-notes.sh) and committing them with the bump, letting CI
+# go green, then tagging that commit (e.g. `git tag -a v0.1.1 && git
+# push origin v0.1.1`). The workflow refuses a tag outside main, waits for
+# approval of the `release` environment, and refuses to publish unless the
+# tag exactly matches the version bundled below and the committed notes
+# file exists. A `vX.Y.Z-pre.N` or `vX.Y.Z-rc.N` tag publishes a GitHub
+# pre-release; a stable tag publishes a normal release. A stale or reused
+# version, or a forgotten New/Changed/Fixed note, can never produce a
+# release. See docs/RELEASE.md and the versioning policy under Milestone 11
+# in ROADMAP.md.
+
+on:
+  pull_request:
+    branches: [main]
+
+# Throwaway copy of release.yml for diagnosing the Flatpak payload gate
+# (bd tuxbooks-k7ld): same jobs and steps as a real release run, minus the
+# verify job (it asserts a tag), the release-environment approval, and every
+# publishing step. Delete once the gate passes in a real release.
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  publish:
+    name: Release build (deb, pacman, AppImage, Snap, Flatpak)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    steps:
+      # Full history: package-flatpak reads the lockfiles at the commit the
+      # manifest pins, and that commit is an ancestor of this tag rather
+      # than the tag itself (the pin lands in its own commit after the
+      # version bump). A depth-1 clone of the tag cannot check it out, and
+      # fetching the tag returns this tag's commit, not the pin (v0.2.4).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+
+      # electron-builder re-downloads Electron and its helper tooling on every
+      # release. Cache the downloads; the key follows the lockfile and
+      # builder config that pin the versions. Restored before setup-vp so
+      # vp install's electron postinstall reads the warm cache too.
+      - name: Cache Electron downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: |
+            ~/.cache/electron
+            ~/.cache/electron-builder
+          key: ${{ runner.os }}-electron-${{ hashFiles('pnpm-lock.yaml', 'package.json', 'electron-builder.yml') }}
+          restore-keys: |
+            ${{ runner.os }}-electron-
+
+      # Installs vp (the version pinned by the project catalog), its Node.js
+      # runtime, pnpm, and the frozen dependencies (vp install runs frozen
+      # under CI); cache: true caches the package-manager store. just
+      # recipes call bare vp and pnpm --filter internally, which works with
+      # the managed pnpm.
+      - name: Install vp toolchain
+        uses: voidzero-dev/setup-vp@6a033122543ee100d01838245fe74a26a038da6d # v1.21.2
+        with:
+          node-version: 24
+          cache: true
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@686976e191b89faba57d3206551f0f330d8cb249 # stable
+        with:
+          toolchain: stable
+
+      - name: Cache Rust build artifacts
+        uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+        with:
+          workspaces: sidecar
+
+      # just comes from scripts/install-just.sh (see the verify job): pinned
+      # + checksum-verified tarball whose curl retry rides out the
+      # GitHub-releases 504 brownouts that killed setup-just twice.
+      - name: Install just
+        run: |
+          bash scripts/install-just.sh
+          echo "$GITHUB_WORKSPACE/.build/bin" >> "$GITHUB_PATH"
+
+      # The pinned-glibc sidecar container builds under BuildKit; this gives
+      # its layer cache a home in the Actions cache.
+      - name: Set up Buildx (sidecar container cache)
+        uses: docker/setup-buildx-action@594f3bf4285d9ea8dc53c9a0c9c4092420091003 # v4.4.0
+
+      - name: Report bundled version (dry run)
+        run: echo "dry run for $(jq -r .version package.json)"
+
+      # The deb, pacman and AppImage targets are self-contained.
+      # electron-builder builds pacman packages with fpm, which needs bsdtar
+      # (for .MTREE) and zstd (the tarball). Debian/Ubuntu ship bsdtar in
+      # libarchive-tools. AppImage bundling runs FUSE-free via
+      # APPIMAGE_EXTRACT_AND_RUN. The published image embeds AppImage's
+      # static type2-runtime, so running it needs no host libfuse2, only a
+      # fusermount3 helper (or the extract-and-run fallback). The snap gate
+      # (just check-snap) unpacks the squashfs with unsquashfs
+      # (squashfs-tools) and validates the desktop entry with
+      # desktop-file-validate (desktop-file-utils); the AppImage gate
+      # validates the metainfo with appstreamcli (appstream), boots the
+      # image under Xvfb (xvfb), and its update-info embed needs
+      # zsyncmake (zsync); riding this step shares one apt-get update
+      # across all packaging tooling.
+      - name: Install packaging tooling (pacman, snap gate)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libarchive-tools zstd squashfs-tools desktop-file-utils appstream xvfb zsync
+
+      # deb for Ubuntu/Debian, pacman for Arch/Manjaro, AppImage for other
+      # Linux setups. electron-builder wires the sidecar binary and the
+      # PDFium library into resources/sidecar (electron-builder.yml); the
+      # packaging gates re-verify the payload before anything publishes.
+      - name: Build deb, pacman and AppImage bundles
+        env:
+          EXOSHELF_SIDECAR_CACHE: gha
+        run: |
+          # Quoted: `package` takes one TARGETS argument; unquoted, just
+          # would read the second token as another recipe to run.
+          just package "deb pacman AppImage"
+
+      # The snap packages electron-builder's dist-packages/linux-unpacked
+      # byproduct of the step above (tuxbooks-6g1): the hand-authored
+      # snap/snapcraft.yaml dumps that tree, so packing builds nothing new.
+      # Store snapcraft is classic-confined and the runners ship snapd with
+      # passwordless sudo.
+      - name: Install snapcraft
+        run: sudo snap install snapcraft --classic
+
+      # Pack the snap from the linux-unpacked byproduct instead of running
+      # electron-builder's snap target (tuxbooks-6g1.1): no second Electron
+      # build, and none of electron-builder#9704's classic-launcher breakage.
+      # Destructive mode is fine on a disposable runner; the recipe handles
+      # the flag.
+      - name: Pack the snap
+        run: just snap
+
+      # The same gate the repo runs locally (just check-snap): unpack the
+      # squashfs, validate the desktop entry and meta/snap.yaml, before
+      # anything is attached to the release or pushed to the store.
+      - name: Check the snap payload
+        run: just check-snap
+
+      # The Flatpak ships on the same release as a single-file bundle
+      # (ADR 0021 as amended: self-distribution; the Flathub store
+      # submission is deferred, bd tuxbooks-0f36.6). The manifest rebuilds
+      # the app from source inside the sandbox, so this does not reuse the
+      # electron-builder payload above — it is the one artifact whose build
+      # exists only here and in `just package Flatpak` locally.
+      # elfutils (eu-strip) is a Recommends of flatpak-builder, and
+      # --no-install-recommends drops it: the strip step that runs after
+      # each module then dies with 'Failed to execute child process
+      # "eu-strip"' (v0.2.4).
+      - name: Install Flatpak tooling
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends flatpak flatpak-builder elfutils
+
+      # The runtimes the manifest pins (freedesktop 26.08 set, ~2 GB)
+      # download from the flathub remote once and ride this cache; the key
+      # follows the runtime versions the manifest pins, and flatpak object
+      # stores only accumulate, so an exact-key cache never goes stale.
+      - name: Cache Flatpak runtimes
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ~/.local/share/flatpak
+          key: flatpak-${{ runner.os }}-freedesktop-26.08-electronjs-26.08
+
+      # node24 is the manifest's second sdk-extension (the SDK-side Node
+      # for the renderer build steps); it rides the same remote.
+      - name: Add the flathub remote and install the 26.08 runtime set
+        run: |
+          flatpak --user remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak --user install -y --noninteractive \
+            org.freedesktop.Platform//26.08 \
+            org.freedesktop.Sdk//26.08 \
+            org.freedesktop.Sdk.Extension.rust-stable//26.08 \
+            org.freedesktop.Sdk.Extension.node24//26.08 \
+            org.electronjs.Electron2.BaseApp//26.08
+
+      # The generators behind `just flatpak-gen-sources` /
+      # scripts/gen-flatpak-sources.sh: uv runs the pinned cargo generator,
+      # flatpak-node-generator comes from the pinned flatpak-builder-tools
+      # commit.
+      - name: Install the Flatpak source generators
+        run: |
+          pip install uv
+          uv tool install 'git+https://github.com/flatpak/flatpak-builder-tools@9d86d336a39b9af38b86f114b6ce5820fe260f91#subdirectory=node'
+
+      # Regenerates the source JSONs at the manifest's pinned commit (on a
+      # release build HEAD is that commit), runs flatpak-builder, and
+      # exports dist-packages/exoshelf-<version>-x86_64.flatpak.
+      - name: Build the Flatpak bundle
+        run: just package Flatpak
+
+      # The same gate the repo runs locally (just check-flatpak): install
+      # into a throwaway user installation and boot-probe under Xvfb before
+      # anything is attached to the release. dbus-run-session supplies the
+      # session bus zypak-helper connects to: the runner has none, and
+      # dbus-daemon's X11 autolaunch is compiled out (v0.2.4).
+      - name: Check the Flatpak payload
+        run: |
+          df -h
+          free -m
+          if dbus-run-session -- just check-flatpak; then
+            exit 0
+          fi
+          echo "== gate failed; host state =="
+          df -h
+          free -m
+          flatpak --user list || true
+          exit 1
+
+      # SBOM / dependency inventory (issue #89, S-4): CycloneDX over the
+      # npm and Rust trees, uploaded with the release and covered by
+      # SHA256SUMS.txt (docs/SUPPLY_CHAIN.md).
+      - name: Generate SBOM
+        run: just sbom
+
+      - name: Verify packaging payloads
+        run: |
+          just check-deb
+          just check-pacman
+          just check-pacman-arch
+          just check-appimage
+
+      - name: Write SHA256SUMS.txt
+        run: |
+          cd dist-packages
+          sha256sum exoshelf_*.deb exoshelf-*.pkg.tar.zst exoshelf-*.AppImage exoshelf-*.AppImage.zsync exoshelf_*_amd64.snap exoshelf-*.flatpak SBOM-exoshelf-*.cdx.json > SHA256SUMS.txt
