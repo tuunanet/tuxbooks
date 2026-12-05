@@ -50,7 +50,9 @@ grep -q 'rwsr-xr-x' <<<"$chrome_line" ||
 
 # chrome-sandbox must stay the only privilege-carrying binary: anything else
 # shipped setuid/setgid would silently widen what a classic snap may do.
-setuid_lines="$(awk '/^[-bd]..[sS]|^[-bd]......[sS]/ {print}' <<<"$listing" |
+# Column math: setuid lives in column 4 (owner-execute), setgid in column 7
+# (group-execute) - the two alternatives anchor those slots.
+setuid_lines="$(awk '/^[-bd]..[sS]|^[-bd].....[sS]/ {print}' <<<"$listing" |
   grep -v ' squashfs-root/chrome-sandbox$' || true)"
 [ -z "$setuid_lines" ] || fail "unexpected setuid/setgid payload entries (chrome-sandbox must be the only one): $setuid_lines"
 
