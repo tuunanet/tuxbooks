@@ -63,12 +63,16 @@ platforms:
   amd64:
 
 apps:
-  exoshelf:
+  # The app name matches the snap name so the command is the plain
+  # `exoshelf-strict` (snap run exoshelf-strict, /snap/bin/exoshelf-strict);
+  # a differently-named app would expose the awkward
+  # `exoshelf-strict.exoshelf` dotted form.
+  exoshelf-strict:
     # The command is the --no-sandbox launcher (ADR 0022), not the payload
     # binary: the decision lives in exactly one file, and the recipe's
     # override-build owns the wrapper.
     command: exoshelf-strict-launcher
-    desktop: meta/gui/exoshelf.desktop
+    desktop: meta/gui/exoshelf-strict.desktop
     # The boot-probeable minimum for an Electron desktop app under strict:
     # desktop brings the XDG/portal/font plumbing, x11+wayland the display
     # servers, opengl GPU compositing, network the sidecar's HTTP client
@@ -117,9 +121,11 @@ parts:
       install -m 644 "$SNAPCRAFT_PROJECT_DIR/../build/icons/512x512.png" \
         "$CRAFT_PART_INSTALL/meta/gui/icon.png"
       # Mirrors the deb's desktop entry (electron-builder.yml linux.desktop);
-      # Exec/Icon use the snap forms: snapd rewrites Exec to the app launcher
-      # and expands ${SNAP} to the /snap/exoshelf-strict/current mount dir.
-      cat > "$CRAFT_PART_INSTALL/meta/gui/exoshelf.desktop" <<'EOF'
+      # the file name matches the app name (snapd rewrites Exec/Icon only
+      # for the matching pair), with Exec/Icon in the snap forms: snapd
+      # rewrites Exec to the app launcher and expands ${SNAP} to the
+      # /snap/exoshelf-strict/current mount dir.
+      cat > "$CRAFT_PART_INSTALL/meta/gui/exoshelf-strict.desktop" <<'EOF'
       [Desktop Entry]
       Type=Application
       Name=ExoShelf

@@ -62,7 +62,7 @@ for entry in \
   resources/sidecar/exoshelf-worker \
   resources/sidecar/libpdfium.so \
   resources/icons/512x512.png \
-  meta/gui/exoshelf.desktop \
+  meta/gui/exoshelf-strict.desktop \
   meta/gui/icon.png; do
   grep -q " squashfs-root/$entry\$" <<<"$listing" || fail "expected payload entry missing: $entry"
 done
@@ -71,7 +71,7 @@ done
 extract="$(mktemp -d)"
 trap 'rm -rf "$extract"' EXIT
 unsquashfs -no-progress -d "$extract" "$snap" \
-  meta/snap.yaml meta/gui/exoshelf.desktop resources/sidecar >/dev/null ||
+  meta/snap.yaml meta/gui/exoshelf-strict.desktop resources/sidecar >/dev/null ||
   fail "unsquashfs could not extract the snap metadata"
 
 snap_name="$(sed -n 's/^name: *//p' "$extract/meta/snap.yaml" | head -n1)"
@@ -86,8 +86,8 @@ snap_version="$(sed -n 's/^version: *//p' "$extract/meta/snap.yaml" | head -n1)"
 [ "$snap_version" = "$declared_version" ] ||
   fail "meta/snap.yaml version $snap_version does not match package.json $declared_version"
 
-desktop="$extract/meta/gui/exoshelf.desktop"
-[ -f "$desktop" ] || fail "desktop entry missing (meta/gui/exoshelf.desktop)"
+desktop="$extract/meta/gui/exoshelf-strict.desktop"
+[ -f "$desktop" ] || fail "desktop entry missing (meta/gui/exoshelf-strict.desktop)"
 grep -q '^Exec=exoshelf' "$desktop" || fail "desktop entry has no Exec=exoshelf line"
 grep -q '^Name=ExoShelf' "$desktop" ||
   fail "desktop entry Name is not ExoShelf (launcher identity)"
